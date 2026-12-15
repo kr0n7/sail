@@ -367,9 +367,13 @@
       position: absolute; inset: 0; border: 0; box-shadow: none;
       container-type: size; display: block; background: #0a3d91;
     }
-    /* Campo a pantalla completa: en apaisado casi nativo y en vertical
-       se estira la proporción 8:5 para que deje de ser enano. */
-    canvas { width: 100%; height: 100%; }
+    /* Campo a pantalla completa, sin deformar: la resolución interna
+       del lienzo se adapta a la proporción del teléfono (fitField),
+       en vertical el campo es alto y en apaisado ancho. Absoluto con
+       inset 0, porque height:100% dentro del contenedor con
+       container-type:size no resolvía y el campo quedaba en una
+       banda de su proporción 8:5 arriba, con el resto vacío. */
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     .overlay {
       overscroll-behavior: contain; touch-action: pan-y;
       justify-content: flex-start; justify-content: safe center;
@@ -783,6 +787,81 @@
   var BUOYS = CLASSIC_BUOYS, ROCKS = CLASSIC_ROCKS;
   var START_SLOTS = [[240, 250], [80, 250], [160, 250], [320, 250], [400, 250],
                      [40, 278], [120, 278], [200, 278], [280, 278], [360, 278]];
+
+  /* ---------- tamaño del campo ----------
+     En escritorio el campo es el clásico 480x300. En móvil (la misma
+     media query del CSS) el escenario ocupa toda la pantalla y la
+     resolución interna sigue su proporción, con el lado corto fijo en
+     300: en vertical el campo es alto (p. ej. 300x649) y en apaisado
+     ancho (649x300), sin estirar barcos ni boyas. Las distancias del
+     juego (tramos, radios, velocidades) no cambian; el generador de
+     mapas reparte las boyas en una rejilla transpuesta en vertical.
+     Al girar el teléfono en plena regata, todo se reescala en
+     proporción y la regata sigue donde iba. */
+  var mobileMq = window.matchMedia("(max-width: 900px), (max-height: 540px) and (orientation: landscape)");
+  var mobileField = false, fieldPortrait = false;
+  var hintY = 14, countdownTitleY = 40;
+  function computeStartSlots(fw, fh, mobile) {
+    if (!mobile) {
+      return [[240, 250], [80, 250], [160, 250], [320, 250], [400, 250],
+              [40, 278], [120, 278], [200, 278], [280, 278], [360, 278]];
+    }
+    // Parrilla por encima de los controles superpuestos: en vertical
+    // el timón ocupa las esquinas inferiores y en apaisado también,
+    // así que la salida no nace escondida tras los botones.
+    var xs = [0.5, 1 / 6, 1 / 3, 2 / 3, 5 / 6].map(function (f) { return Math.round(f * fw); });
+    var rows = fh > fw ? [fh - 132, fh - 98] : [fh - 96, fh - 64];
+    var slots = [];
+    rows.forEach(function (y) { xs.forEach(function (x) { slots.push([x, y]); }); });
+    return slots;
+  }
+  // Zonas donde una boya o roca quedaría tapada por lo que flota
+  // encima del campo: rosa, clasificación y esquinas del timón.
+  function avoidFieldSpot(x, y) {
+    if (!mobileField) return x < 128 && y < 118; // bajo la rosa, en escritorio
+    if (fieldPortrait) {
+      return (x < 108 && y < 148) || (x > W - 82 && y < 98) ||
+             (y > H - 100 && (x < 88 || x > W - 88));
+    }
+    return (x < 96 && y < 100) || (x > W - 82 && y < 80) ||
+           (y > H - 82 && (x < 88 || x > W - 88));
+  }
+  function fitField() {
+    var stage = canvas.parentNode;
+    var mobile = mobileMq.matches;
+    var newW = 480, newH = 300;
+    if (mobile && stage.clientWidth > 0 && stage.clientHeight > 0) {
+      var a = stage.clientWidth / stage.clientHeight;
+      a = Math.max(0.40, Math.min(2.30, a));
+      if (a >= 1) { newH = 300; newW = Math.round(300 * a); }
+      else { newW = 300; newH = Math.round(300 / a); }
+    }
+    mobileField = mobile;
+    fieldPortrait = newH > newW;
+    // Avisos del lienzo bajo el HUD superpuesto, no tras él.
+    hintY = !mobile ? 14 : (fieldPortrait ? Math.round(newH * 0.24) : 56);
+    countdownTitleY = !mobile ? 40 : (fieldPortrait ? Math.round(newH * 0.24) : 72);
+    START_SLOTS = computeStartSlots(newW, newH, mobile);
+    if (newW === W && newH === H && canvas.width === W && canvas.height === H) return;
+    var sx = newW / W, sy = newH / H;
+    if (typeof racers !== "undefined" && racers) {
+      racers.forEach(function (r) { r.x *= sx; r.y *= sy; });
+    }
+    BUOYS = BUOYS.map(function (b) { return [b[0] * sx, b[1] * sy]; });
+    ROCKS = ROCKS.map(function (r) { return [r[0] * sx, r[1] * sy, r[2]]; });
+    if (typeof particles !== "undefined" && particles) {
+      particles.forEach(function (p) { p.x *= sx; p.y *= sy; });
+    }
+    if (typeof wake !== "undefined" && wake) {
+      wake.forEach(function (p) { p.x *= sx; p.y *= sy; });
+    }
+    if (typeof windStreaks !== "undefined" && windStreaks) {
+      windStreaks.forEach(function (s) { s.x *= sx; s.y *= sy; });
+    }
+    W = newW; H = newH;
+    canvas.width = W; canvas.height = H;
+    ctx.imageSmoothingEnabled = false; // cambiar el tamaño lo reinicia
+  }
   /* Campeonato: 10 pantallas (regatas), mapa aleatorio en cada una y
      puntos por puesto que se suman de regata en regata. Al acabar la
      décima, entrega de premios con podio para los tres primeros.
@@ -1035,21 +1114,32 @@
     return total;
   }
   function generateMap() {
-    // Una boya por zona (4x2) con jitter, y el orden de paso barajado
+    // Una boya por zona (4x2, transpuesta 2x4 en el campo alto del
+    // móvil en vertical) con jitter, y el orden de paso barajado
     // hasta que los tramos salen navegables: así el mapa cubre todo el
-    // campo como el clásico, pero nunca se repite el recorrido.
+    // campo como el clásico, pero nunca se repite el recorrido. Las
+    // zonas van en fracciones del campo; en 480x300 son las de siempre.
+    var portrait = H > W;
     var cells = [];
-    [48, 150].forEach(function (cy) {
-      [55, 155, 245, 345].forEach(function (cx) { cells.push([cx, cy]); });
-    });
+    if (portrait) {
+      [0.115, 0.323, 0.510, 0.719].forEach(function (cy) {
+        [0.16, 0.5].forEach(function (cx) { cells.push([cx * W, cy * H]); });
+      });
+    } else {
+      [0.16, 0.5].forEach(function (cy) {
+        [0.115, 0.323, 0.510, 0.719].forEach(function (cx) { cells.push([cx * W, cy * H]); });
+      });
+    }
+    var jitterX = (portrait ? 0.307 : 0.171) * W;
+    var jitterY = (portrait ? 0.171 : 0.307) * H;
     for (var attempt = 0; attempt < 240; attempt++) {
       var points = [], cellOk = true;
       for (var ci = 0; ci < cells.length && cellOk; ci++) {
         var placed = null;
         for (var t = 0; t < 90 && !placed; t++) {
-          var x = cells[ci][0] + Math.random() * 82;
-          var y = cells[ci][1] + Math.random() * 92;
-          if (x < 128 && y < 118) continue; // bajo la rosa no se esconde nada
+          var x = cells[ci][0] + Math.random() * jitterX;
+          var y = cells[ci][1] + Math.random() * jitterY;
+          if (avoidFieldSpot(x, y)) continue; // nada escondido tras rosa, chips o timón
           var ok = true, i;
           for (i = 0; i < START_SLOTS.length && ok; i++) {
             if (dist2(x, y, START_SLOTS[i][0], START_SLOTS[i][1]) < 52 * 52) ok = false;
@@ -1069,7 +1159,8 @@
           var sj = Math.floor(Math.random() * (si + 1));
           var tmp = order[si]; order[si] = order[sj]; order[sj] = tmp;
         }
-        if (Math.hypot(order[0][0] - 240, order[0][1] - 250) < 128) continue;
+        if (Math.hypot(order[0][0] - START_SLOTS[0][0],
+                       order[0][1] - START_SLOTS[0][1]) < 128) continue;
         var legsOk = true;
         for (var li = 1; li < order.length && legsOk; li++) {
           var leg = Math.hypot(order[li][0] - order[li - 1][0],
@@ -1094,9 +1185,9 @@
       for (var gi = 1; gi < buoys.length; gi++) legs.push([buoys[gi - 1], buoys[gi]]);
       var rocks = [], rtries = 0;
       while (rocks.length < 5 && rtries++ < 420) {
-        var rx = 46 + Math.random() * 388, ry = 46 + Math.random() * 208;
+        var rx = 46 + Math.random() * (W - 92), ry = 46 + Math.random() * (H - 92);
         var rr = 11 + Math.round(Math.random() * 8);
-        if (rx < 128 && ry < 118) continue;
+        if (avoidFieldSpot(rx, ry)) continue;
         var rok = true, j;
         for (j = 0; j < buoys.length && rok; j++) {
           if (dist2(rx, ry, buoys[j][0], buoys[j][1]) < 52 * 52) rok = false;
@@ -1115,7 +1206,14 @@
       if (rocks.length < 5) continue;
       return { buoys: buoys, rocks: rocks, length: courseLength(buoys) };
     }
-    return { buoys: CLASSIC_BUOYS, rocks: CLASSIC_ROCKS, length: courseLength(CLASSIC_BUOYS) };
+    // Reserva: el mapa clásico reescalado al campo actual.
+    var classicBuoys = CLASSIC_BUOYS.map(function (b) {
+      return [Math.round(b[0] * W / 480), Math.round(b[1] * H / 300)];
+    });
+    var classicRocks = CLASSIC_ROCKS.map(function (r) {
+      return [Math.round(r[0] * W / 480), Math.round(r[1] * H / 300), r[2]];
+    });
+    return { buoys: classicBuoys, rocks: classicRocks, length: courseLength(classicBuoys) };
   }
   // Prepara la pantalla actual: sede que toca, luz nueva y mapa al azar.
   function setupRaceMap() {
@@ -1230,6 +1328,14 @@
     }
     clearInput(); // ninguna regata arranca con el timón metido de antes
   }
+  // Campo a la proporción real antes de generar el primer mapa, y
+  // reajuste al girar el teléfono o entrar/salir de pantalla completa.
+  fitField();
+  var fitTimer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(fitField, 120);
+  });
   resetChampionship();
 
   function beginRace() {
@@ -1820,7 +1926,8 @@
   function drawSea() {
     px(0, 0, W, H, currentTheme.sea);
     // bandas de profundidad, con la luz de esta pantalla
-    px(0, 0, W, 70, currentTheme.top); px(0, 230, W, 70, currentTheme.bottom);
+    var band = Math.round(Math.min(W, H) * 70 / 300);
+    px(0, 0, W, band, currentTheme.top); px(0, H - band, W, band, currentTheme.bottom);
     // Olas: crestas pixeladas perpendiculares al viento que viajan
     // hacia donde sopla (seaX/seaY ya integran direccion y fuerza).
     // Mas viento, cresta mas larga y gruesa. Antes derivaban siempre
@@ -1830,8 +1937,8 @@
     var seaAng = Math.atan2(wv.y, wv.x); // eje local +x = hacia donde sopla
     var crestLen = 7 + wind.knots * 0.55;
     var crestThick = wind.knots > 12 ? 3 : 2;
-    for (var gy = 0; gy < 17; gy++) {
-      for (var gx = 0; gx < 26; gx++) {
+    for (var gy = 0; gy < Math.ceil((H + 40) / 20); gy++) {
+      for (var gx = 0; gx < Math.ceil((W + 40) / 20); gx++) {
         var seed = (gx * 73 + gy * 149) % 97;
         if (seed % 3 !== 0) continue;
         var x = gx * 20 + (seed % 9) + seaX;
@@ -2018,10 +2125,10 @@
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillStyle = "#ffffff";
     ctx.font = "15px 'Press Start 2P', monospace";
-    ctx.fillText("REGATA " + raceNumber + "/" + TOTAL_RACES, W / 2, 40);
+    ctx.fillText("REGATA " + raceNumber + "/" + TOTAL_RACES, W / 2, countdownTitleY);
     ctx.fillStyle = "#a9ccff";
     ctx.font = "10px 'Press Start 2P', monospace";
-    ctx.fillText(currentVenue.name + " · MAPA NUEVO", W / 2, 64);
+    ctx.fillText(currentVenue.name + " · MAPA NUEVO", W / 2, countdownTitleY + 24);
     ctx.fillStyle = "#ffd23f";
     ctx.font = "64px 'Press Start 2P', monospace";
     ctx.fillText(n > 0 ? String(n) : "¡VAMOS!", W / 2, H / 2 + 18);
@@ -2037,7 +2144,7 @@
     var text = "APROADO: DEJA CAER LA PROA" + arrow;
     ctx.font = "8px 'Press Start 2P', monospace";
     var w = Math.ceil(ctx.measureText(text).width) + 18;
-    var x = Math.round((W - w) / 2), y = 14;
+    var x = Math.round((W - w) / 2), y = hintY;
     ctx.fillStyle = "rgba(4,12,38,0.88)";
     ctx.fillRect(x, y, w, 22);
     ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 2;
