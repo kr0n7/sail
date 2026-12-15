@@ -46,7 +46,9 @@
   .hud .value { font-size: 15px; line-height: 1.25; color: #fff; white-space: nowrap; }
   .hud .value.warn { color: #ffd23f; }
   .hud .value.danger { color: #ff5964; }
-  #windArrow { display: inline-block; color: #ffd23f; transition: transform .3s linear; }
+  /* Sin transicion: se recoloca cada fotograma y al cruzar 360->0
+     una transicion la haria girar al reves un instante. */
+  #windArrow { display: inline-block; color: #ffd23f; }
   .wind-forecast { font-size: 8px; color: #7fb2ff; margin-top: 7px; line-height: 1.5; white-space: nowrap; }
   .wind-forecast.shift { color: #ffd23f; }
   .hud .cell:nth-child(4) .value { font-size: 11px; white-space: normal; line-height: 1.5; }
@@ -340,7 +342,7 @@
     <div class="cell"><div class="label">TIEMPO</div><div class="value" id="hudTime">--</div></div>
     <div class="cell"><div class="label">BOYA</div><div class="value" id="hudBuoy">-/8</div></div>
     <div class="cell"><div class="label">PUNTOS</div><div class="value" id="hudScore">0</div></div>
-    <div class="cell"><div class="label">VIENTO</div><div class="value"><span id="windArrow">➤</span> <span id="hudWind">—</span></div><div class="wind-forecast" id="windForecast" title="Rolada prevista en los próximos 20 segundos; ▲▼ indica si la fuerza media sube o baja">PREVISIÓN —</div></div>
+    <div class="cell"><div class="label">VIENTO DE</div><div class="value"><span id="windArrow" title="La flecha apunta hacia dónde sopla; el nombre es de dónde viene">➤</span> <span id="hudWind">—</span></div><div class="wind-forecast" id="windForecast" title="Rolada prevista en los próximos 20 segundos; ▲▼ indica si la fuerza media sube o baja">PREVISIÓN —</div></div>
     <div class="cell"><div class="label">NAVEGACIÓN</div><div class="value" id="sailPoint">—</div></div>
   </section>
 
@@ -348,7 +350,7 @@
     <canvas id="game" width="480" height="300" aria-label="Juego Sailmaniac: guía el velero por las boyas en orden"></canvas>
 
     <figure class="compass" id="compass" role="img"
-      aria-label="Rosa de los vientos del Mediterráneo: la flecha amarilla indica hacia dónde sopla el viento, el nombre resaltado es el viento local de procedencia y la marca blanca del borde es el rumbo del barco">
+      aria-label="Rosa de los vientos del Mediterráneo: la flecha amarilla indica hacia dónde sopla el viento, el círculo amarillo del borde y el nombre resaltado marcan de dónde viene, y la marca blanca es el rumbo del barco">
       <svg viewBox="0 0 180 180" aria-hidden="true" focusable="false">
         <defs>
           <polygon id="rosePointLong" points="90,50 97,90 90,83 83,90"></polygon>
@@ -397,6 +399,12 @@
           <polygon points="90,36 96,48 84,48" fill="#ffffff" stroke="#040a20" stroke-width="2"
             shape-rendering="crispEdges"></polygon>
         </g>
+        <!-- procedencia: circulo amarillo en el borde, sobre el sector
+             de donde viene el viento (el nombre resaltado) -->
+        <g id="compassWindFrom">
+          <circle cx="90" cy="40" r="5" fill="rgba(7,18,46,0.55)" stroke="#ffd23f" stroke-width="3"></circle>
+          <circle cx="90" cy="40" r="1.6" fill="#ffd23f"></circle>
+        </g>
         <!-- viento: flecha amarilla hacia donde sopla, cola hacia su procedencia -->
         <g id="compassWindArrow">
           <polygon points="90,50 99,68 93.5,68 93.5,110 102,121 90,115 78,121 86.5,110 86.5,68 81,68"
@@ -404,7 +412,7 @@
         </g>
         <rect x="85" y="85" width="10" height="10" fill="#e63946" stroke="#ffffff" stroke-width="2"></rect>
       </svg>
-      <figcaption aria-hidden="true"><span class="key-wind">➤ VIENTO</span> <span class="key-boat">▲ BARCO</span></figcaption>
+      <figcaption aria-hidden="true"><span class="key-wind">➤ SOPLA ○ VIENE</span></figcaption>
     </figure>
 
     <div class="overlay" id="menu">
@@ -417,8 +425,8 @@
         Cada boya suma <b>+6 segundos</b>. Ojo con las rocas: <b>-3 segundos</b>.<br>
         El viento rola despacio, como el de verdad: la <b>previsión</b> del marcador
         anuncia la rolada de los próximos 20 s. Anticípate. En la <b>rosa</b> de la
-        esquina, la flecha amarilla marca hacia dónde sopla, el nombre resaltado
-        es su procedencia y la marca blanca, tu rumbo.<br>
+        esquina, la flecha amarilla y las olas marcan hacia dónde sopla; el
+        círculo y el nombre resaltado, de dónde viene. La marca blanca, tu rumbo.<br>
         De <b>popa</b> vuelas; de <b>proa al viento</b> te paras. Entra en cada virada con
         <b>arrancada</b>: sin velocidad el timón no manda. Si quedas <b>aproado</b>, deja
         caer la proa a sotavento hasta coger viento. Y ojo con la <b>escora</b> en las
@@ -490,6 +498,13 @@
   // Lebeche o Garbí, Poniente y Mistral. El marcador usa la forma de
   // Cartagena (Jaloque, Mediodía, Lebeche); la rosa muestra ambas.
   var WINDS = ["TRAMONTANA", "GREGAL", "LEVANTE", "JALOQUE", "MEDIODÍA", "LEBECHE", "PONIENTE", "MISTRAL"];
+  /* Convencion de viento, unica para todo el juego:
+     - wind.from es la PROCEDENCIA (de donde viene), en grados de brujula:
+       0=N, 90=E... El nombre local es el de ese sector (Levante = del este).
+     - Hacia donde SOPLA es from+180. La flecha de la rosa, la del marcador,
+       las rachas y las olas se mueven/apuntan hacia ahi, nunca al reves.
+     - La fisica (angulo al viento, zona muerta, caida a sotavento) usa
+       siempre la procedencia: proa a wind.from = proa al viento. */
   var BUOYS = [
     [240, 62], [412, 78], [420, 222], [240, 148],
     [62, 222], [60, 78], [240, 232], [240, 52]
@@ -522,6 +537,12 @@
     syncInput();
   }
   var tGlobal = 0;
+  // Mar integrado fotograma a fotograma: seaX/seaY acumulan el avance de
+  // las olas y cada racha guarda su posicion. Asi una rolada curva el
+  // movimiento poco a poco en vez de teletransportar el dibujo (con
+  // posicion = tGlobal * direccion, girar el viento movia las rachas
+  // cientos de pixeles de golpe y cambiar la fuerza las hacia retroceder).
+  var seaX = 0, seaY = 0, windStreaks = [];
 
   /* ---------- sonido 8-bit: efectos + musiquita chiptune ----------
      Todo generado por código con WebAudio, sin ficheros externos.
@@ -743,6 +764,11 @@
     wind.knots = Math.max(5, wind.meanKnots + Math.sin(wind.gustPhase) * 1.5 + Math.sin(wind.phase1) * 0.9);
     timeLeft = 75; score = 0; buoyIdx = 0; elapsed = 0;
     particles = []; wake = []; flash = 0; ironsTimer = 0;
+    windStreaks = [];
+    for (var wi = 0; wi < 26; wi++) {
+      windStreaks.push({ x: Math.random() * W, y: Math.random() * H,
+                         f: 0.7 + Math.random() * 0.6 });
+    }
     clearInput(); // ninguna regata arranca con el timón metido de antes
   }
   reset();
@@ -879,6 +905,32 @@
 
   function signedDiff(a, b) { return ((a - b + 540) % 360) - 180; }
 
+  // Hacia donde sopla: rumbo opuesto a la procedencia, como vector del
+  // lienzo (x al este, y al sur). Levante (from 90) sopla hacia el oeste:
+  // vector (-1, 0). Todo lo que se mueve con el viento usa esto.
+  function windVector() {
+    var to = norm360(wind.from + 180), rad = to * Math.PI / 180;
+    return { to: to, x: Math.sin(rad), y: -Math.cos(rad) };
+  }
+
+  // Olas y rachas avanzan hacia donde sopla, mas rapido cuanto mas
+  // viento. Se integra con el viento de cada fotograma: las roladas y
+  // las rachas de fuerza (suaves de por si) curvan y aceleran el mar
+  // sin saltos.
+  function advanceSea(dt) {
+    var wv = windVector();
+    var waveSpeed = 2.5 + wind.knots * 0.85;
+    seaX += wv.x * waveSpeed * dt;
+    seaY += wv.y * waveSpeed * dt;
+    var gustSpeed = 16 + wind.knots * 3.4;
+    windStreaks.forEach(function (s) {
+      s.x += wv.x * gustSpeed * s.f * dt;
+      s.y += wv.y * gustSpeed * s.f * dt;
+      if (s.x < -24) s.x += W + 48; else if (s.x > W + 24) s.x -= W + 48;
+      if (s.y < -24) s.y += H + 48; else if (s.y > H + 24) s.y -= H + 48;
+    });
+  }
+
   // Física común a toda la flota: mismo viento, misma polar, misma
   // inercia, escora, abatimiento y zona muerta para ti y para los rivales.
   // trim (<1) es solo el trimado del rival según su pericia.
@@ -929,10 +981,10 @@
     r.x += Math.sin(courseRad) * r.speed * dt;
     r.y -= Math.cos(courseRad) * r.speed * dt;
     if (rel < 40) {
-      var wrad = norm360(wind.from + 180) * Math.PI / 180;
+      var wv = windVector(); // deriva a sotavento: hacia donde sopla
       var drift = 7 * (1 - Math.min(1, r.speed / 30));
-      r.x += Math.sin(wrad) * drift * dt;
-      r.y -= Math.cos(wrad) * drift * dt;
+      r.x += wv.x * drift * dt;
+      r.y += wv.y * drift * dt;
     }
     r.x = Math.max(14, Math.min(W - 14, r.x));
     r.y = Math.max(14, Math.min(H - 14, r.y));
@@ -1134,6 +1186,7 @@
 
   function update(dt) {
     tGlobal += dt;
+    if (state !== "paused") advanceSea(dt);
     // partículas y estela siempre
     particles = particles.filter(function (p) {
       p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 60 * dt;
@@ -1211,30 +1264,49 @@
     px(0, 0, W, H, "#0a3d91");
     // bandas de profundidad
     px(0, 0, W, 70, "#0d47a8"); px(0, 230, W, 70, "#083371");
-    // olas pixeladas deterministas
-    for (var gy = 0; gy < 15; gy++) {
-      for (var gx = 0; gx < 24; gx++) {
+    // Olas: crestas pixeladas perpendiculares al viento que viajan
+    // hacia donde sopla (seaX/seaY ya integran direccion y fuerza).
+    // Mas viento, cresta mas larga y gruesa. Antes derivaban siempre
+    // hacia el este a velocidad fija: con Levante iban contra la
+    // flecha de la rosa y despistaban.
+    var wv = windVector();
+    var seaAng = Math.atan2(wv.y, wv.x); // eje local +x = hacia donde sopla
+    var crestLen = 7 + wind.knots * 0.55;
+    var crestThick = wind.knots > 12 ? 3 : 2;
+    for (var gy = 0; gy < 17; gy++) {
+      for (var gx = 0; gx < 26; gx++) {
         var seed = (gx * 73 + gy * 149) % 97;
         if (seed % 3 !== 0) continue;
-        var off = Math.floor(tGlobal * 6 + seed) % 12;
-        var x = gx * 20 + (seed % 9) + off - 6;
-        var y = gy * 20 + (seed % 13);
-        px(x, y, 8, 2, seed % 2 ? "#1565d8" : "#2f7fe8");
-        px(x + 2, y + 3, 4, 2, "#0d47a8");
+        var x = gx * 20 + (seed % 9) + seaX;
+        var y = gy * 20 + (seed % 13) + seaY;
+        x = ((x % (W + 40)) + W + 40) % (W + 40) - 20;
+        y = ((y % (H + 40)) + H + 40) % (H + 40) - 20;
+        ctx.save();
+        ctx.translate(Math.round(x), Math.round(y));
+        ctx.rotate(seaAng);
+        ctx.fillStyle = seed % 2 ? "#1565d8" : "#2f7fe8";
+        ctx.fillRect(-crestThick / 2, -crestLen / 2, crestThick, crestLen);
+        ctx.fillStyle = "#0d47a8"; // cresta secundaria, a barlovento
+        ctx.fillRect(-crestThick / 2 - 5, -crestLen * 0.3, 2, crestLen * 0.6);
+        ctx.restore();
       }
     }
-    // rachas de viento
-    var wrad = norm360(wind.from + 180) * Math.PI / 180;
-    var wdx = Math.sin(wrad), wdy = -Math.cos(wrad);
-    ctx.fillStyle = "rgba(255,255,255,0.35)";
-    for (var i = 0; i < 26; i++) {
-      var s = (i * 137) % 480, s2 = (i * 89) % 300;
-      var travel = (tGlobal * (14 + wind.knots * 2.2) + i * 61) % 560 - 40;
-      var x2 = s + wdx * travel, y2 = s2 + wdy * travel;
-      x2 = ((x2 % (W + 40)) + W + 40) % (W + 40) - 20;
-      y2 = ((y2 % (H + 40)) + H + 40) % (H + 40) - 20;
-      ctx.fillRect(Math.round(x2), Math.round(y2), Math.max(2, Math.abs(wdx) * 12), Math.max(2, Math.abs(wdy) * 12));
-    }
+    // Rachas de viento: estelas con la cabeza a sotavento y la cola
+    // desvaneciendose a barlovento, mas largas con mas nudos. Se mueven
+    // con el mismo vector que la flecha de la rosa.
+    windStreaks.forEach(function (s) {
+      var len = (9 + wind.knots * 1.15) * s.f;
+      ctx.save();
+      ctx.translate(Math.round(s.x), Math.round(s.y));
+      ctx.rotate(seaAng);
+      ctx.fillStyle = "rgba(255,255,255,0.12)";
+      ctx.fillRect(-len, -1, len, 2);
+      ctx.fillStyle = "rgba(255,255,255,0.28)";
+      ctx.fillRect(-len * 0.55, -1, len * 0.55, 2);
+      ctx.fillStyle = "rgba(255,255,255,0.5)";
+      ctx.fillRect(-4, -1.5, 4, 3); // cabeza: hacia donde sopla
+      ctx.restore();
+    });
     // marco de arena
     px(0, 0, W, 6, "#e8c872"); px(0, H - 6, W, 6, "#e8c872");
     px(0, 0, 6, H, "#e8c872"); px(W - 6, 0, 6, H, "#e8c872");
@@ -1346,7 +1418,9 @@
     ctx.fillStyle = c.accent;
     ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(-side * 5, -2); ctx.lineTo(0, -2); ctx.closePath(); ctx.fill();
     px(-1, -15, 2, 26, "#8a5a2b"); // mástil
-    px(-1, -17, 6, 3, c.hull);     // gallardete
+    // gallardete: vuela a sotavento, como las rachas; aproado, flamea
+    var flagSide = rel < 40 ? (Math.sin(tGlobal * 18 + r.idx) > 0 ? 1 : -1) : side;
+    px(flagSide > 0 ? -1 : -5, -17, 6, 3, c.hull);
     ctx.restore();
   }
 
@@ -1456,6 +1530,7 @@
   /* ---------- rosa de los vientos ---------- */
   var compassEl = document.getElementById("compass");
   var compassWindArrow = document.getElementById("compassWindArrow");
+  var compassWindFrom = document.getElementById("compassWindFrom");
   var compassBoat = document.getElementById("compassBoat");
   var roseLabels = Array.prototype.slice.call(document.querySelectorAll(".compass [data-sector]"));
   var lastRoseSector = -1;
@@ -1467,6 +1542,9 @@
     // Apunta hacia donde sopla (como la flecha del marcador y las rachas
     // del mar); la cola y el nombre resaltado marcan la procedencia.
     compassWindArrow.setAttribute("transform", "rotate(" + norm360(wind.from + 180) + " 90 90)");
+    // El circulo marca la procedencia instantanea: queda justo sobre el
+    // sector del nombre resaltado y enfrente de la punta de la flecha.
+    compassWindFrom.setAttribute("transform", "rotate(" + norm360(wind.from) + " 90 90)");
     compassBoat.setAttribute("transform", "rotate(" + boat.heading + " 90 90)");
     // El sector resaltado sigue al nombre sostenido del marcador
     // (wind.nameIdx, con histéresis), no a cada rolada corta.
