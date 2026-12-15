@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07122e">
-<meta name="description" content="Regata retro de vela latina de 21 palmos del CN Santa Lucía: 8 boyas, viento del Mar Menor y la flota al completo.">
+<meta name="description" content="Campeonato retro de vela latina de 21 palmos del CN Santa Lucía: 10 regatas con mapa aleatorio, puntos acumulados y podio final para los tres primeros.">
 <!-- Añadir a pantalla de inicio: manifiesto e iconos. Sin service worker:
      en este artefacto estático quedaría confinado a assets/ y no podría
      controlar la página; el manifiesto basta para instalar el acceso. -->
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="manifest" href="data:application/octet-stream;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiIzA3MTIyZSIsImRlc2NyaXB0aW9uIjoiUmVnYXRhIHJldHJvIGRlIHZlbGEgbGF0aW5hIGRlIDIxIHBhbG1vcyBkZWwgQ04gU2FudGEgTHVjw61hOiA4IGJveWFzLCB2aWVudG8gZGVsIE1hciBNZW5vciB5IGxhIGZsb3RhIGFsIGNvbXBsZXRvLiIsImRpc3BsYXkiOiJmdWxsc2NyZWVuIiwiaWNvbnMiOlt7InB1cnBvc2UiOiJhbnkiLCJzaXplcyI6IjE5MngxOTIiLCJzcmMiOiJpY29uLTE5Mi5wbmciLCJ0eXBlIjoiaW1hZ2UvcG5nIn0seyJwdXJwb3NlIjoiYW55Iiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsicHVycG9zZSI6Im1hc2thYmxlIiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi1tYXNrYWJsZS01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9XSwiaWQiOiIuLi9pbmRleC5odG1sIiwibGFuZyI6ImVzIiwibmFtZSI6IlNhaWxtYW5pYWMgOC1iaXQiLCJvcmllbnRhdGlvbiI6ImxhbmRzY2FwZSIsInNjb3BlIjoiLi4vIiwic2hvcnRfbmFtZSI6IlNhaWxtYW5pYWMiLCJzdGFydF91cmwiOiIuLi9pbmRleC5odG1sIiwidGhlbWVfY29sb3IiOiIjMDcxMjJlIn0=">
+<link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAFQklEQVR4nO3dP4gcZRzG8YsEm4NrFNHCRggpYm1hkcJGgxZBi4DXySEYwSIQrIJKGmVBMJAIFnYWFoqFkNhJICJWFlocggQsjIXNwaUQFItd34s3e7Nz+33n/TffTzXcbnbmuIffw29273Li3veXNqR1PZT7AlQ3AyTEAAkxQEIMkBADJMQACTFAQk72PHbqnWeSXYdK9st7Pxz1kBNIiAES0ldhqsLe7OM1/tXW5TeinN0JJMQACTFAQgyQEAMkpP0t7MojV+cHV/+8svLJu3ufRjnp6a3XorxO13o715DXWW8vcwIJMUBCmq2w0FzdrwzpMg3kBBJigIQ0W2Ghp+yyUTmBhBggIc1WWHCsLnviu28OPWfrhc/HvLrqOYGEGCAh7VdYMKTLZtuLg8uf/ZTswqrmBBJigIRMqMKCni7r2rt1YX7gOraUE0iIARIyxQpbj122lBNIiAESYoUtN9t+en7gHcV+TiAhBkiIFbZCt8tcxx7kBBJigIRYYUPZZUs5gYQYICFW2HKhp0JzBXnvMXb/hoZ/I1EVM0BCplhhYebP3l/95CFdtndr8ZwJrmNOICEGSMgUK2w9Q7psYyPDn/uItU+txwkkxAAJ6auwv+//kew6Eti//mWU1+npsvDu2ObZa1HOVT4nkBADJMQtLKZQavu3FzXXfJc5gYQYICHtV1is5atr2K3F10c6eyGcQEIMkJD2KyyBni5798lPFge/tdllTiAhBkhIsxUGl6/fn31+ftD92/U9JthlTiAhBkhIsxWW13S6zAkkxAAJaa3Cor/ztd46FjTfZU4gIQZISGsVNh67bCknkBADJKSRChvvY4fRNdZlTiAhBkhIIxWWElzHgp4uq4gTSIgBElJ3heVdvmJ1WVdF65gTSIgBElJlhZV223DKb5M5gYQYICFVVlgCoYxCPSVQY5c5gYQYICE1VVhpy1dXgrfJSusyJ5AQAySkpgrLYr11bDpd5gQSYoCEVFBhhSxfWW4tBsV2mRNIiAESUkGFVS36pxZDT4XmOngoR5c5gYQYICHlVlghy1dX3luL+7ffmh9snl18pdtlKTmBhBggIeVWWPny3loMXTbbzrmOOYGEGCAhxVVYsctXLI3dWnQCCTFAQoqrsBqVf2txvC5zAgkxQEJKqbA2lq8JdpkTSIgBElJKhWkM3XuMbmEqiwESkrnC2li+uopZx67ND3wvTIUyQEIyV9jmmy9nPHvPx9HD8KdOvrjOv4p19vE5gYQYICHRKuzUcxdWPufOzm6s00Vy46gHLqa8ioQee/XHuC/oBBJigIQYICEGSIgBEtK3hf1z/+7wF9r9+oPVT9o5P/wFNYZj/UwfcOKoB5xAQgyQkKTvhT16/qtDX/n14Z9TXsDUPPXXmbFP4QQSYoCEZP44R5ixdllECZorcAIJMUBCSvm9MLuMS9lcgRNIiAESUkqFBXbZcWVprsAJJMQACTFAQgyQEAMkZNAWdvqlt6OcbNCnFv/jOtYv7/IVOIGEGCAhxd1I7Aqz+sa9m3mvpAQXHz+X+xL+xwkkxAAJGVRhx9qexhOm9wS77KOdbxdHZfwsAieQEAMkpIItrKu7iTRWageFVTwnkBADJKTKCutqY0E7qObCVq0eTiAhBkhI5gq7+cWHsV/y8Auee+VS7FPE0f3eo7dvgu/dCSTEAAlpZAvTUvCjpEPeA3UCCTFAQjJXWLErUgLjfe+xfgliCCeQEAMkxC2sQSk/QeoEEmKAhPRV2N3rR/4XG9KcE0iIARJigIQYICEGSIgBEmKAhBggIf8C3ouXi8t6bXwAAAAASUVORK5CYII=">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAFWklEQVR4nO3cP4gUZxzG8dcgNgfXJART2ATEQusUKSxsjGghSSHkunAENJBCkFQSxSZhQVBQIUW6FCkSUgQ0XRAMIVUKLY5AECw0RZqDswhELN6913Vmn5nbeef9O99PtbeuM3P643nmnZ3dfc9+v2iAZd5IfQDIF8MBieGAxHBAYjggMRyQGA5I+9UfHP7yvZjHgYT+uvrH0udJDkgMByRZK8jK9uzOqn9l/dJ5z52SHJAYDkgMBySGAxLDAanC1crlN6/ZB9f+vdz9yq3tb/13d2T9E/+NNAxYm/RuZMDiheSAxHBAqqpWXKE0fuztFyxFckBiOCBVVSu2PhrlYuiXoUgOSFUlh+XioTdC3vntl8YL1j/4PvDRlYTkgMRwQKqwVpzefpltzJ+/9N3DmAdWCpIDEsMBqeZacTr6pWH73jn7gGWLITnQgeGANIlaGYB+MSQHOjAckKgVY4yZbRyzD7gatojkgERyvKYdIfbMdJqnpSQHJIYDErWyXKNfpnnZg+SAxHBAolaMWVibuDZx7DORr3+0P9fKN/sgLwwHpEnUisvk2Vc9r1T94n7cvjd/wRSWLSQHJIYD0iRqZYDefjEm6sdu/ZceA5AckGRy/P/8n5jHEcLOrR/9N2IjpH39w11QXzt+038veSI5IDEckDghHcgVzc79+alrff1CckBiOCBVWCujLFIaet+2NcYY8+no+02L5IDEcECqsFaC6uiXK4e+mT94Ukm/kByQGA5IVdXK4HXK0/dP2gftbyZVevulgnIhOSAxHJCqqpUkVL9UsHghOSDVkBwjXi8fcGbq1BchJAckhgNSDbUSgn+/VHB9neSAxHBAKrhWQtzUM6IK3r8lOSAxHJAKrpU47LJlwJrF6eiXzJEckBgOSOXVSpJFis81sQ6Z3xZEckAqJjkyuaoxqbdtSQ5IDAekYmolKNcRrjWCKqVfSA5IDAek3Gslk0VK2yhXPjK/LYjkgMRwQMq9ViIbsGzx75dsbwsiOSAxHJDyrZW065TIl8Ws3L7WgeSAlG9yFGfEez5cQrgT0saPcSKE5IDEcEDKrlZyu15uO2Kl01L/G9Z37n9uH6wdnz/T6Jc4SA5IDAek7GolT0kue5iFfpltJFi2kByQGA5IudRKbosUf+N+DsrWR3vNErRfSA5IDAekXGqlFEnuBjK7y5aOa2Ih+oXkgMRwQEpcK+UuUpL0y17ecxmxX0gOSJyQlq19WxAnpIiB4YCUplbKPQ9tS31metM+4PI5omI4IKWplbXPPkyyX3UnpgtnL/tPr/xXRtlvMCQHJIYD0ji1cvjEue4XPNjcGmVH3m4vffZC5KMI6e2P/xxrUyQHJIYDEsMBieGAJE9IXzx/vPetbP38dc8rNs/ufWvwsdJ/3K59S58lOSAxHJAiXT5/6+xPiz/+feBRnP1W793/jobbOMkBieGAlOZdWReG9MswQdvEITkgMRyQEn80gX5ZSZw2cUgOSAwHpFw+8Ua/dItcKBbJAYnhgMRwQGI4IPWfkB4584X/bvrvBtrFmemiJOehDskBieGAlMt1jjabqLef3U19IAlcOHgq9SEYQ3KgA8MBqb9W9r7QCMEF7BT65cbmr/NHSf/NHZIDEsMBKd/VSkP7BL6ConnVI1kiOSAxHJCKqZW2chcyryoyj1WJQnJASpMcd3+4Pur2XtvaqY8ujrpxX+1fdsSgC/rLkhyQGA5IBZ+QwvjditX7xgjJAYnhgJSmVnJbUAQV4pcd5cbeXiQHJIYDEquVIsW5A4vkgMRwQJK18vjW8q88xnSQHJAYDkgMBySGAxLDAYnhgMRwQHoJbqyXc1NXTdIAAAAASUVORK5CYII=">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -49,7 +49,7 @@
   /* Sin transicion: se recoloca cada fotograma y al cruzar 360->0
      una transicion la haria girar al reves un instante. */
   #windArrow { display: inline-block; color: #ffd23f; }
-  .wind-forecast { font-size: 8px; color: #7fb2ff; margin-top: 7px; line-height: 1.5; white-space: nowrap; }
+  .wind-forecast, .hud-sub { font-size: 8px; color: #7fb2ff; margin-top: 7px; line-height: 1.5; white-space: nowrap; }
   .wind-forecast.shift { color: #ffd23f; }
   .hud .cell:nth-child(4) .value { font-size: 11px; white-space: normal; line-height: 1.5; }
   #sailPoint { font-size: 11px; white-space: normal; line-height: 1.5; }
@@ -211,6 +211,71 @@
   }
   .end-ranking li { white-space: nowrap; color: #cfe4ff; }
   .end-ranking li.me { color: #ffd23f; }
+
+  /* Clasificación del campeonato: oro, plata y bronce para los tres
+     primeros, también en la tabla entre regatas. */
+  .end-ranking li.top1 { color: #ffd23f; }
+  .end-ranking li.top2 { color: #e8eef7; }
+  .end-ranking li.top3 { color: #e0a266; }
+  .end-ranking li.me { color: #ffd23f; text-decoration: underline; text-underline-offset: 3px; }
+  /* ---------- entrega de premios: podio final ---------- */
+  .overlay.podium { background: rgba(4, 12, 38, .94); overflow: hidden; overflow-y: auto; }
+  .podium .trophy { width: 44px; height: 44px; margin-bottom: 2px; animation: trophy-bob 1.6s steps(2) infinite; }
+  @keyframes trophy-bob { 50% { transform: translateY(-4px); } }
+  .podium h2 { margin-bottom: 4px; }
+  .podium-sub { font-size: clamp(8px, 1.9vw, 11px); color: #a9ccff; margin: 0 0 12px; line-height: 1.8; }
+  .podium-cols {
+    display: flex; align-items: flex-end; justify-content: center; gap: 10px;
+    width: min(560px, 100%); margin-bottom: 12px;
+  }
+  .podium-col {
+    flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center;
+    animation: podium-rise .7s steps(6) both;
+  }
+  .podium-col.place2 { animation-delay: .15s; }
+  .podium-col.place1 { animation-delay: .35s; }
+  .podium-col.place3 { animation-delay: .55s; }
+  @keyframes podium-rise { from { transform: translateY(26px); opacity: 0; } }
+  .podium-col .medal {
+    width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 13px; color: #07122e; border: 3px solid #040a20; margin-bottom: 5px;
+  }
+  .place1 .medal { background: #ffd23f; }
+  .place2 .medal { background: #dfe9ff; }
+  .place3 .medal { background: #e0a266; }
+  .podium-col svg { width: 38px; height: 38px; }
+  .podium-name { font-size: clamp(8px, 2vw, 11px); line-height: 1.6; color: #fff; margin-top: 4px; overflow-wrap: anywhere; }
+  .podium-col.me .podium-name { color: #ffd23f; }
+  .podium-pts { font-size: clamp(9px, 2.2vw, 13px); color: #ffd23f; line-height: 1.7; }
+  .podium-wins { font-size: 8px; color: #7fb2ff; line-height: 1.6; margin-bottom: 6px; }
+  .podium-block {
+    width: 100%; display: grid; place-items: center; color: #07122e;
+    font-size: clamp(20px, 5vw, 32px); border: 4px solid #040a20; border-bottom: 0;
+    box-shadow: inset 0 6px 0 rgba(255,255,255,.45);
+  }
+  .place1 .podium-block { height: 92px; background: #ffd23f; }
+  .place2 .podium-block { height: 64px; background: #c9d6e8; }
+  .place3 .podium-block { height: 46px; background: #c98a4b; }
+  .podium-rest-title { font-size: 8px; color: #7fb2ff; margin: 0 0 6px; }
+  .podium-rest {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 16px;
+    list-style: none; margin: 0 0 14px; padding: 0; max-width: 640px;
+    font-size: clamp(8px, 1.9vw, 10px); line-height: 1.7; color: #cfe4ff;
+  }
+  .podium-rest li { white-space: nowrap; }
+  .podium-rest li.me { color: #ffd23f; }
+  .confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .confetti span {
+    position: absolute; top: -14px; width: 7px; height: 11px;
+    animation: confetti-fall 3.2s linear infinite;
+  }
+  @keyframes confetti-fall {
+    to { transform: translateY(560px) rotate(560deg); opacity: .25; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .podium .trophy, .podium-col, .confetti span { animation: none; }
+    .confetti { display: none; }
+  }
   /* Controls */
   .controls {
     display: flex; align-items: stretch; gap: 10px; margin-top: 10px;
@@ -269,6 +334,19 @@
     .splash .splash-hint { font-size: 7px; }
     .btn { font-size: 12px; padding: 10px 20px; min-height: 40px; }
     .result { font-size: 9px; line-height: 1.7; margin-bottom: 6px; }
+    .hud-sub { font-size: 7px; margin-top: 5px; }
+    .podium .trophy { width: 30px; height: 30px; }
+    .podium-sub { font-size: 7.5px; margin-bottom: 7px; }
+    .podium-cols { gap: 6px; margin-bottom: 8px; }
+    .podium-col .medal { width: 23px; height: 23px; font-size: 10px; margin-bottom: 3px; }
+    .podium-col svg { width: 27px; height: 27px; }
+    .podium-name { font-size: 7.5px; }
+    .podium-pts { font-size: 9px; }
+    .podium-wins { font-size: 7px; margin-bottom: 4px; }
+    .place1 .podium-block { height: 62px; }
+    .place2 .podium-block { height: 44px; }
+    .place3 .podium-block { height: 32px; }
+    .podium-rest { font-size: 7.5px; gap: 2px 10px; margin-bottom: 9px; }
   }
 
   /* ---------- versión móvil: sin scroll, todo en pantalla ---------- */
@@ -370,6 +448,15 @@
     .btn { font-size: 13px; padding: 12px 22px; min-height: 46px; }
     .result { font-size: 10px; line-height: 1.8; margin-bottom: 8px; }
     .end-ranking { font-size: 9px; gap: 2px 16px; margin-bottom: 10px; }
+    .podium .trophy { width: 28px; height: 28px; }
+    .podium-sub { margin-bottom: 6px; }
+    .podium-cols { margin-bottom: 7px; }
+    .podium-col .medal { width: 22px; height: 22px; font-size: 10px; }
+    .podium-col svg { width: 25px; height: 25px; }
+    .place1 .podium-block { height: 52px; }
+    .place2 .podium-block { height: 38px; }
+    .place3 .podium-block { height: 28px; }
+    .podium-rest { margin-bottom: 8px; }
   }
   /* Escenario alto (vertical): el menú respira y los barcos se tocan
      sin apuntar con lupa. Solo aplica donde .stage es contenedor. */
@@ -395,6 +482,28 @@
     .btn { font-size: 15px; padding: 16px 28px; min-height: 56px; }
     .result { font-size: 12px; }
   }
+  /* Escenario bajo (móvil en vertical): la entrega de premios y el menú
+     caben enteros sin scroll, botón incluido. */
+  @container (max-height: 360px) {
+    .howto { font-size: 7px; line-height: 1.5; }
+    .podium .trophy { width: 24px; height: 24px; }
+    .podium h2 { font-size: 14px; margin-bottom: 2px; }
+    .podium-sub { font-size: 7px; margin-bottom: 5px; }
+    .podium-cols { margin-bottom: 6px; }
+    .podium-col .medal { width: 19px; height: 19px; font-size: 9px; margin-bottom: 2px; }
+    .podium-col svg { width: 20px; height: 20px; }
+    .podium-name { font-size: 7px; margin-top: 2px; }
+    .podium-pts { font-size: 8.5px; line-height: 1.5; }
+    .podium-wins { font-size: 6.5px; margin-bottom: 3px; }
+    .place1 .podium-block { height: 44px; }
+    .place2 .podium-block { height: 32px; }
+    .place3 .podium-block { height: 24px; }
+    .podium-block { font-size: 17px; }
+    .podium-rest-title { display: none; }
+    .podium-rest { font-size: 7px; margin-bottom: 6px; }
+    .podium .result { font-size: 8px; line-height: 1.6; margin-bottom: 7px; }
+    .podium .btn { font-size: 10px; padding: 9px 14px; min-height: 36px; }
+  }
   /* Con un menú abierto la rosa sobra: se transparentaba sobre el título.
      visibility y no opacity, porque el JS atenúa la rosa con opacity
      en línea durante la regata y pisaría esta regla. */
@@ -406,8 +515,8 @@
 <main class="cabinet">
   <section class="hud" aria-label="Marcador">
     <div class="cell"><div class="label">TIEMPO</div><div class="value" id="hudTime">--</div></div>
-    <div class="cell"><div class="label">BOYA</div><div class="value" id="hudBuoy">-/8</div></div>
-    <div class="cell"><div class="label">PUNTOS</div><div class="value" id="hudScore">0</div></div>
+    <div class="cell"><div class="label" id="hudRaceLabel">REGATA 1/10</div><div class="value" id="hudBuoy">BOYA -/8</div><div class="hud-sub" id="hudVenue">—</div></div>
+    <div class="cell"><div class="label">CAMPEONATO</div><div class="value" id="hudScore">0 PTS</div><div class="hud-sub" id="hudScoreSub">JUEGO 0</div></div>
     <div class="cell"><div class="label">VIENTO DE</div><div class="value"><span id="windArrow" title="La flecha apunta hacia dónde sopla; el nombre es de dónde viene">➤</span> <span id="hudWind">—</span></div><div class="wind-forecast" id="windForecast" title="Rolada prevista en los próximos 20 segundos; ▲▼ indica si la fuerza media sube o baja">PREVISIÓN —</div></div>
     <div class="cell"><div class="label">NAVEGACIÓN</div><div class="value" id="sailPoint">—</div></div>
   </section>
@@ -487,7 +596,7 @@
       <div class="splash-sails" aria-hidden="true"><span style="background:#e63946"></span><span style="background:#c9d6e8"></span><span style="background:#c98a4b"></span><span style="background:#3a86ff"></span><span style="background:#b565c9"></span><span style="background:#2ec45e"></span><span style="background:#00a6a6"></span><span style="background:#ff8c1a"></span><span style="background:#ff5d8f"></span><span style="background:#ffd23f"></span></div>
       <p class="splash-fleet">FLECHA · PERLA NEGRA · PINTO · TEMPORAL · GITANO · GAVIRA · TRAMONTANA · TAKA-TAK · SÍGAME · QUESOS PEDRO DÍAZ</p>
       <button class="press-start" id="pressStartBtn"><span class="blink">▶ PULSA PARA ZARPAR</span></button>
-      <p class="splash-hint">8 BOYAS · 10 VELAS · UN VIENTO QUE ROLA</p>
+      <p class="splash-hint">10 REGATAS · MAPA ALEATORIO · PODIO FINAL</p>
     </div>
 
     <div class="overlay" id="menu" hidden>
@@ -496,8 +605,10 @@
       <p class="pick">ELIGE TU BARCO <span class="blink">◀ ▶</span> · LAS OTRAS NUEVE, RIVALES</p>
       <div class="boats" id="fleetBoats" role="radiogroup" aria-label="Barco de la flota de vela latina de 21 palmos del CN Santa Lucía"></div>
       <p class="howto">
-        Pasa las <b>8 boyas en orden</b> antes de que se acabe el tiempo y gana a la flota.
-        Cada boya suma <b>+6 segundos</b>; las rocas, <b>-3</b>.
+        Campeonato de <b>10 regatas</b>: cada pantalla trae un <b>mapa nuevo al azar</b>
+        (boyas y rocas). Pasa las <b>8 boyas en orden</b>; cada boya suma <b>+6 segundos</b>
+        y las rocas, <b>-3</b>. Según tu puesto sumas <b>25-18-15-12-10-8-6-4-2-1</b> puntos
+        y se acumulan: al final, <b>podio para los tres primeros</b>.
       </p>
       <details class="howto-more">
         <summary>CÓMO SE NAVEGA</summary>
@@ -511,7 +622,7 @@
           rumbo. Y ojo con la <b>escora</b> en las rachas: pasado de trapo, el barco frena.
         </p>
       </details>
-      <button class="btn" id="startBtn">▶ ZARPAR</button>
+      <button class="btn" id="startBtn">▶ ZARPAR · REGATA 1/10</button>
     </div>
 
     <div class="overlay" id="end" hidden>
@@ -519,20 +630,45 @@
       <p class="result" id="endText"></p>
       <ol class="end-ranking" id="endRanking" aria-label="Clasificación final de la flota"></ol>
       <div class="btn-row">
-        <button class="btn" id="againBtn">↻ OTRA REGATA</button>
+        <button class="btn" id="againBtn">▶ SIGUIENTE REGATA</button>
         <button class="btn secondary" id="menuBtn">CAMBIAR BARCO</button>
+      </div>
+    </div>
+
+
+    <div class="overlay podium" id="podium" hidden>
+      <div class="confetti" id="confetti" aria-hidden="true"></div>
+      <svg class="trophy" viewBox="0 0 48 48" shape-rendering="crispEdges" aria-hidden="true">
+        <path d="M14 4h20v6h8v4c0 7-5 12-12 13v6h6v6H12v-6h6v-6C11 26 6 21 6 14v-4h8z" fill="#ffd23f"/>
+        <path d="M14 4h20v6H14zM10 14h4v8c-2-1-4-4-4-8zm28 0c0 4-2 7-4 8v-8z" fill="#c9a24d"/>
+        <rect x="20" y="12" width="8" height="8" fill="#e63946"/>
+        <rect x="10" y="39" width="28" height="5" fill="#8a5a2b"/>
+      </svg>
+      <h2 id="podiumTitle">ENTREGA DE PREMIOS</h2>
+      <p class="podium-sub">CAMPEONATO SAILMANIAC · 10 REGATAS · MAPAS AL AZAR</p>
+      <div class="podium-cols" id="podiumCols" aria-label="Podio final: los tres primeros del campeonato"></div>
+      <p class="podium-rest-title">RESTO DE LA FLOTA</p>
+      <ol class="podium-rest" id="podiumRest" start="4" aria-label="Clasificación final, del cuarto al décimo"></ol>
+      <p class="result" id="podiumText"></p>
+      <div class="btn-row">
+        <button class="btn" id="podiumAgainBtn">↻ NUEVO CAMPEONATO</button>
+        <button class="btn secondary" id="podiumMenuBtn">CAMBIAR BARCO</button>
       </div>
     </div>
 
     <div class="overlay" id="pause" hidden>
       <h2>PAUSA</h2>
-      <p class="howto">El viento te espera. Más o menos.</p>
-      <button class="btn" id="resumeBtn">▶ SEGUIR</button>
+      <p class="howto" id="pauseText">El viento te espera. Más o menos.</p>
+      <div class="btn-row">
+        <button class="btn" id="resumeBtn">▶ SEGUIR</button>
+        <button class="btn secondary" id="restartBtn">↻ REINICIAR CAMPEONATO</button>
+        <button class="btn secondary" id="pauseMenuBtn">CAMBIAR BARCO</button>
+      </div>
     </div>
   </section>
 
   <section class="ranking" aria-label="Clasificación en directo de la flota">
-    <span class="ranking-title">FLOTA</span>
+    <span class="ranking-title">FLOTA · PTS</span>
     <ol id="rankingList"></ol>
   </section>
 
@@ -584,16 +720,54 @@
        las rachas y las olas se mueven/apuntan hacia ahi, nunca al reves.
      - La fisica (angulo al viento, zona muerta, caida a sotavento) usa
        siempre la procedencia: proa a wind.from = proa al viento. */
-  var BUOYS = [
+  // Mapa clásico, solo de reserva si la generación aleatoria no encuentra
+  // un recorrido válido: cada regata del campeonato genera el suyo.
+  var CLASSIC_BUOYS = [
     [240, 62], [412, 78], [420, 222], [240, 148],
     [62, 222], [60, 78], [240, 232], [240, 52]
   ];
-  var ROCKS = [[148, 112, 17], [332, 118, 19], [158, 198, 15], [330, 202, 16], [240, 105, 12]];
+  var CLASSIC_ROCKS = [[148, 112, 17], [332, 118, 19], [158, 198, 15], [330, 202, 16], [240, 105, 12]];
+  var BUOYS = CLASSIC_BUOYS, ROCKS = CLASSIC_ROCKS;
+  var START_SLOTS = [[240, 250], [80, 250], [160, 250], [320, 250], [400, 250],
+                     [40, 278], [120, 278], [200, 278], [280, 278], [360, 278]];
+  /* Campeonato: 10 pantallas (regatas), mapa aleatorio en cada una y
+     puntos por puesto que se suman de regata en regata. Al acabar la
+     décima, entrega de premios con podio para los tres primeros.
+     Desempate: más victorias, más podios y mejor puesto en la última. */
+  var TOTAL_RACES = 10;
+  var RACE_POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+  // Sedes del Mar Menor y Cartagena, una por regata, en orden barajado.
+  var VENUES = [
+    { name: "SANTA LUCÍA", short: "SANTA LUCÍA" },
+    { name: "MAR DE CRISTAL", short: "MAR CRISTAL" },
+    { name: "LA MANGA", short: "LA MANGA" },
+    { name: "CABO DE PALOS", short: "CABO PALOS" },
+    { name: "LOS NIETOS", short: "LOS NIETOS" },
+    { name: "SANTIAGO DE LA RIBERA", short: "LA RIBERA" },
+    { name: "LO PAGÁN", short: "LO PAGÁN" },
+    { name: "ISLAS MENORES", short: "I. MENORES" },
+    { name: "EL CARMOLÍ", short: "EL CARMOLÍ" },
+    { name: "LA AZOHÍA", short: "LA AZOHÍA" }
+  ];
+  // Luz de cada pantalla: el mar cambia de color de regata en regata.
+  var THEMES = [
+    { sea: "#0a3d91", top: "#0d47a8", bottom: "#083371", wave1: "#1565d8", wave2: "#2f7fe8", sand: "#e8c872", sandDark: "#c9a24d" },
+    { sea: "#0b4f6c", top: "#12708c", bottom: "#07384f", wave1: "#1b8aa5", wave2: "#35b6c9", sand: "#f0c98a", sandDark: "#c98f4d" },
+    { sea: "#27356e", top: "#3a3f7d", bottom: "#171d47", wave1: "#4a5aa8", wave2: "#7a6fc0", sand: "#e8a872", sandDark: "#b56a3a" },
+    { sea: "#065a60", top: "#0a7377", bottom: "#043f45", wave1: "#0e8f8a", wave2: "#2ec4b6", sand: "#e8d492", sandDark: "#c9a24d" },
+    { sea: "#061a3d", top: "#0a2450", bottom: "#030d24", wave1: "#123a75", wave2: "#1d4f96", sand: "#b8a06a", sandDark: "#8a7440" }
+  ];
 
-  var state = "splash"; // splash | menu | countdown | playing | paused | ended
+  var state = "splash"; // splash | menu | countdown | playing | paused | ended | podium
   var selectedIdx = 0;
   var boat, racers = [], wind, timeLeft, score, buoyIdx, elapsed, countdown, particles, wake, flash, ironsTimer;
-  var best = null;
+  var best = null; // récord de puntos de juego en un campeonato completo
+  // Estado del campeonato (se reinicia al zarpar o al cambiar de barco)
+  var raceNumber = 1, venueOrder = VENUES.slice();
+  var champPoints = [], champWins = [], champPodiums = [], champLastPos = [];
+  var lastRacePoints = [], champScore = 0;
+  var currentVenue = VENUES[0], currentTheme = THEMES[0], lastThemeIdx = 0;
+  var currentMapLength = 1450;
   // Input derivado: keys = teclado O punteros táctiles/ratón activos.
   // Cada puntero se sigue por su pointerId y se limpia al soltar/cancelar
   // en cualquier parte de la ventana, no solo sobre el botón: soltar el
@@ -789,11 +963,136 @@
   }
 
   /* ---------- partida ---------- */
-  function reset() {
+  /* ---------- mapa aleatorio de cada regata ----------
+     8 boyas y 5 rocas al azar, con reglas para que el recorrido sea
+     navegable y justo para toda la flota: boyas separadas entre sí y
+     de la parrilla, tramos de longitud parecida a los del mapa clásico,
+     sin giros de 180° sobre el tramo anterior, nada escondido bajo la
+     rosa de los vientos (esquina superior izquierda) y rocas cerca del
+     recorrido pero nunca tapando la línea entre boyas ni la salida. */
+  function dist2(ax, ay, bx, by) { var dx = ax - bx, dy = ay - by; return dx * dx + dy * dy; }
+  function segDist(px, py, ax, ay, bx, by) {
+    var dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+    var t = len2 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2)) : 0;
+    return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+  }
+  function courseLength(buoys) {
+    var total = 0, prev = START_SLOTS[0];
+    buoys.forEach(function (b) { total += Math.hypot(b[0] - prev[0], b[1] - prev[1]); prev = b; });
+    return total;
+  }
+  function generateMap() {
+    // Una boya por zona (4x2) con jitter, y el orden de paso barajado
+    // hasta que los tramos salen navegables: así el mapa cubre todo el
+    // campo como el clásico, pero nunca se repite el recorrido.
+    var cells = [];
+    [48, 150].forEach(function (cy) {
+      [55, 155, 245, 345].forEach(function (cx) { cells.push([cx, cy]); });
+    });
+    for (var attempt = 0; attempt < 240; attempt++) {
+      var points = [], cellOk = true;
+      for (var ci = 0; ci < cells.length && cellOk; ci++) {
+        var placed = null;
+        for (var t = 0; t < 90 && !placed; t++) {
+          var x = cells[ci][0] + Math.random() * 82;
+          var y = cells[ci][1] + Math.random() * 92;
+          if (x < 128 && y < 118) continue; // bajo la rosa no se esconde nada
+          var ok = true, i;
+          for (i = 0; i < START_SLOTS.length && ok; i++) {
+            if (dist2(x, y, START_SLOTS[i][0], START_SLOTS[i][1]) < 52 * 52) ok = false;
+          }
+          for (i = 0; i < points.length && ok; i++) {
+            if (dist2(x, y, points[i][0], points[i][1]) < 72 * 72) ok = false;
+          }
+          if (ok) placed = [Math.round(x), Math.round(y)];
+        }
+        if (placed) points.push(placed); else cellOk = false;
+      }
+      if (!cellOk) continue;
+      var buoys = null;
+      for (var st = 0; st < 280 && !buoys; st++) {
+        var order = points.slice();
+        for (var si = order.length - 1; si > 0; si--) {
+          var sj = Math.floor(Math.random() * (si + 1));
+          var tmp = order[si]; order[si] = order[sj]; order[sj] = tmp;
+        }
+        if (Math.hypot(order[0][0] - 240, order[0][1] - 250) < 128) continue;
+        var legsOk = true;
+        for (var li = 1; li < order.length && legsOk; li++) {
+          var leg = Math.hypot(order[li][0] - order[li - 1][0],
+                               order[li][1] - order[li - 1][1]);
+          if (leg < 95 || leg > 300) legsOk = false;
+          else if (li > 1) {
+            var v1x = order[li - 1][0] - order[li - 2][0];
+            var v1y = order[li - 1][1] - order[li - 2][1];
+            var v2x = order[li][0] - order[li - 1][0];
+            var v2y = order[li][1] - order[li - 1][1];
+            var cos = (v1x * v2x + v1y * v2y) /
+              (Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y));
+            if (cos < -0.86) legsOk = false; // nada de volver sobre tus pasos
+          }
+        }
+        if (!legsOk) continue;
+        var length = courseLength(order);
+        if (length >= 1100 && length <= 1780) buoys = order;
+      }
+      if (!buoys) continue;
+      var legs = [[START_SLOTS[0], buoys[0]]];
+      for (var gi = 1; gi < buoys.length; gi++) legs.push([buoys[gi - 1], buoys[gi]]);
+      var rocks = [], rtries = 0;
+      while (rocks.length < 5 && rtries++ < 420) {
+        var rx = 46 + Math.random() * 388, ry = 46 + Math.random() * 208;
+        var rr = 11 + Math.round(Math.random() * 8);
+        if (rx < 128 && ry < 118) continue;
+        var rok = true, j;
+        for (j = 0; j < buoys.length && rok; j++) {
+          if (dist2(rx, ry, buoys[j][0], buoys[j][1]) < 52 * 52) rok = false;
+        }
+        for (j = 0; j < START_SLOTS.length && rok; j++) {
+          if (dist2(rx, ry, START_SLOTS[j][0], START_SLOTS[j][1]) < 60 * 60) rok = false;
+        }
+        for (j = 0; j < rocks.length && rok; j++) {
+          if (dist2(rx, ry, rocks[j][0], rocks[j][1]) < 60 * 60) rok = false;
+        }
+        for (j = 0; j < legs.length && rok; j++) {
+          if (segDist(rx, ry, legs[j][0][0], legs[j][0][1], legs[j][1][0], legs[j][1][1]) < rr + 14) rok = false;
+        }
+        if (rok) rocks.push([Math.round(rx), Math.round(ry), rr]);
+      }
+      if (rocks.length < 5) continue;
+      return { buoys: buoys, rocks: rocks, length: courseLength(buoys) };
+    }
+    return { buoys: CLASSIC_BUOYS, rocks: CLASSIC_ROCKS, length: courseLength(CLASSIC_BUOYS) };
+  }
+  // Prepara la pantalla actual: sede que toca, luz nueva y mapa al azar.
+  function setupRaceMap() {
+    currentVenue = venueOrder[(raceNumber - 1) % venueOrder.length] || VENUES[0];
+    var ti = Math.floor(Math.random() * THEMES.length);
+    if (ti === lastThemeIdx) ti = (ti + 1) % THEMES.length;
+    lastThemeIdx = ti; currentTheme = THEMES[ti];
+    var map = generateMap();
+    BUOYS = map.buoys; ROCKS = map.rocks; currentMapLength = map.length;
+  }
+  function resetChampionship() {
+    raceNumber = 1; champScore = 0;
+    champPoints = FLEET.map(function () { return 0; });
+    champWins = FLEET.map(function () { return 0; });
+    champPodiums = FLEET.map(function () { return 0; });
+    champLastPos = FLEET.map(function () { return 99; });
+    lastRacePoints = FLEET.map(function () { return 0; });
+    venueOrder = VENUES.slice();
+    for (var i = venueOrder.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = venueOrder[i]; venueOrder[i] = venueOrder[j]; venueOrder[j] = tmp;
+    }
+    setupRaceMap();
+    resetRace();
+  }
+
+  function resetRace() {
     // Parrilla de salida de la flota: tú en el centro de la primera fila,
     // las otras nueve velas latinas repartidas (orden barajado) en dos filas.
-    var slots = [[240, 250], [80, 250], [160, 250], [320, 250], [400, 250],
-                 [40, 278], [120, 278], [200, 278], [280, 278], [360, 278]];
+    var slots = START_SLOTS;
     var rivalSlots = slots.slice(1);
     for (var si = rivalSlots.length - 1; si > 0; si--) {
       var sj = Math.floor(Math.random() * (si + 1));
@@ -818,12 +1117,36 @@
     //  - media sostenida (meanFrom/meanKnots): deriva despacio, con tendencia;
     //  - roladas cortas de pocos grados y rachas graduales alrededor de la media;
     //  - lo que siente el barco (from/knots) es la suma, siempre suave, sin saltos.
-    var startFrom = Math.random() * 360;
-    // Salida con viento franco: nunca de proa al viento sobre el rumbo
-    // inicial (0°), que sin arrancada no hay timón para salir de ahí.
-    if (angDiff(startFrom, 0) < 50) {
-      startFrom = norm360((Math.random() < 0.5 ? -1 : 1) * (55 + Math.random() * 25));
+    // Viento de salida franco y justo con el mapa generado: entre ceñida
+    // y popa respecto a la primera boya (nunca de proa al viento sin
+    // arrancada, que ahí no hay timón para salir) y, entre varios
+    // candidatos al azar, el que menos tramos deja de ceñida dura en el
+    // recorrido completo. La rolada posterior ya es cosa del mar.
+    var legBearings = [], legLengths = [], prevPt = START_SLOTS[0];
+    BUOYS.forEach(function (b) {
+      legBearings.push(norm360(Math.atan2(b[0] - prevPt[0], -(b[1] - prevPt[1])) * 180 / Math.PI));
+      legLengths.push(Math.hypot(b[0] - prevPt[0], b[1] - prevPt[1]));
+      prevPt = b;
+    });
+    function effectiveLength(from) {
+      var total = 0;
+      for (var li = 0; li < legBearings.length; li++) {
+        var rel = angDiff(legBearings[li], from);
+        // de ceñida se borda: manda el VMG ciñendo a 50°, no la polar directa
+        var factor = rel < 50 ? efficiency(50) * Math.cos((50 - rel) * Math.PI / 180)
+                              : efficiency(rel);
+        total += legLengths[li] / Math.max(0.3, factor);
+      }
+      return total;
     }
+    var startFrom = 0, bestWindScore = Infinity;
+    for (var wc = 0; wc < 26; wc++) {
+      var candidate = norm360(legBearings[0] +
+        (Math.random() < 0.5 ? -1 : 1) * (62 + Math.random() * 98));
+      var windScore = effectiveLength(candidate) * (0.92 + Math.random() * 0.16);
+      if (windScore < bestWindScore) { bestWindScore = windScore; startFrom = candidate; }
+    }
+    var courseDifficulty = effectiveLength(startFrom);
     var startKnots = 11 + Math.random() * 2;
     wind = {
       from: startFrom, knots: startKnots,
@@ -841,7 +1164,11 @@
     // valor instantáneo inicial coherente con la oscilación, sin salto al zarpar
     wind.from = norm360(wind.meanFrom + Math.sin(wind.phase1) * 3.5 + Math.sin(wind.phase2) * 2.5);
     wind.knots = Math.max(5, wind.meanKnots + Math.sin(wind.gustPhase) * 1.5 + Math.sin(wind.phase1) * 0.9);
-    timeLeft = 75; score = 0; buoyIdx = 0; elapsed = 0;
+    // Tiempo según la dificultad real del recorrido con ese viento
+    // (longitud efectiva: los tramos de ceñida cuentan más), con una
+    // presión parecida a la del mapa clásico y sus 75 s.
+    timeLeft = Math.max(70, Math.min(102, Math.round(16 + courseDifficulty * 0.034)));
+    score = 0; buoyIdx = 0; elapsed = 0;
     particles = []; wake = []; flash = 0; ironsTimer = 0;
     windStreaks = [];
     for (var wi = 0; wi < 26; wi++) {
@@ -850,43 +1177,140 @@
     }
     clearInput(); // ninguna regata arranca con el timón metido de antes
   }
-  reset();
+  resetChampionship();
 
-  function startRace() {
-    reset();
+  function beginRace() {
     document.getElementById("menu").hidden = true;
     document.getElementById("end").hidden = true;
+    document.getElementById("podium").hidden = true;
     document.getElementById("pause").hidden = true;
     state = "countdown"; countdown = 2.999;
     updateRanking(true);
+    updateHud();
     startMusic(); // zarpar es interacción: si no sonaba, arranca aquí
     beep(440, 0.12);
     maybeFullscreenOnStart();
   }
+  function startChampionship() {
+    resetChampionship();
+    beginRace();
+  }
+  // Al acabar una regata: la siguiente pantalla trae mapa nuevo al azar;
+  // tras la décima, el botón del podio arranca otro campeonato.
+  function advanceChampionship() {
+    if (raceNumber < TOTAL_RACES) {
+      raceNumber++;
+      setupRaceMap();
+      resetRace();
+      beginRace();
+    } else {
+      startChampionship();
+    }
+  }
+  function fmtNum(n) { return n.toLocaleString("es-ES"); }
+  // Clasificación del campeonato: puntos acumulados y desempates.
+  function champStandings() {
+    return FLEET.map(function (f, i) { return i; }).sort(function (a, b) {
+      if (champPoints[b] !== champPoints[a]) return champPoints[b] - champPoints[a];
+      if (champWins[b] !== champWins[a]) return champWins[b] - champWins[a];
+      if (champPodiums[b] !== champPodiums[a]) return champPodiums[b] - champPodiums[a];
+      if (champLastPos[a] !== champLastPos[b]) return champLastPos[a] - champLastPos[b];
+      return a - b;
+    });
+  }
   function endRace(won) {
-    state = "ended";
+    if (state !== "playing") return; // los puntos se reparten una sola vez
+    var isFinal = raceNumber >= TOTAL_RACES;
+    state = isFinal ? "podium" : "ended";
     clearInput();
     var bonus = 0;
     if (won) { bonus = Math.ceil(timeLeft) * 20; score += bonus; }
-    if (best === null || score > best) best = score;
     var order = rankingOrder();
     var myPos = order.indexOf(boat) + 1;
-    document.getElementById("endTitle").textContent = won
-      ? (myPos === 1 ? "¡HAS GANADO LA REGATA!" : "¡REGATA COMPLETADA!")
-      : "SE ACABÓ EL TIEMPO";
-    document.getElementById("endText").innerHTML = won
-      ? boat.fleet.name + ": <b>" + myPos + "º de " + racers.length + "</b> · Tiempo: <b>" + fmtTime(elapsed) + "</b><br>" +
-        "Bonus por tiempo sobrante: <b>+" + bonus + "</b><br>" +
-        "Puntuación: <b>" + score + "</b> · Récord: <b>" + best + "</b>"
-      : boat.fleet.name + ": <b>" + myPos + "º de " + racers.length + "</b> · Boyas: <b>" + buoyIdx + " de 8</b><br>" +
-        "Puntuación: <b>" + score + "</b> · Récord: <b>" + best + "</b><br>" +
-        "Consejo: de proa al viento no se avanza. Vira.";
-    renderEndRanking(order);
+    // Reparto de puntos de esta regata, sumados a los del campeonato.
+    order.forEach(function (r, i) {
+      lastRacePoints[r.idx] = RACE_POINTS[i];
+      champPoints[r.idx] += RACE_POINTS[i];
+      champLastPos[r.idx] = i + 1;
+      if (i === 0) champWins[r.idx]++;
+      if (i < 3) champPodiums[r.idx]++;
+    });
+    var raceScore = score;
+    champScore += raceScore;
+    score = 0; // ya está sumado en el total del campeonato
     updateRanking(true);
+    updateHud();
+    if (isFinal) {
+      if (best === null || champScore > best) best = champScore;
+      renderPodium();
+      document.getElementById("podium").hidden = false;
+      jingle([523, 659, 784, 1047, 784, 1047, 1319, 1047], 0.15);
+      setTimeout(function () { jingle([784, 988, 1175, 1568], 0.17); }, 1250);
+      return;
+    }
+    var nextVenue = venueOrder[raceNumber] || VENUES[0];
+    document.getElementById("endTitle").textContent = won
+      ? (myPos === 1 ? "¡REGATA GANADA!" : "REGATA COMPLETADA")
+      : "SE ACABÓ EL TIEMPO";
+    document.getElementById("endText").innerHTML =
+      "REGATA " + raceNumber + "/" + TOTAL_RACES + " · " + currentVenue.name + "<br>" +
+      boat.fleet.name + ": <b>" + myPos + "º de " + racers.length + "</b>" +
+      (won ? " · Tiempo: <b>" + fmtTime(elapsed) + "</b>" : " · Boyas: <b>" + buoyIdx + " de 8</b>") + "<br>" +
+      "Puntos de la regata: <b>+" + lastRacePoints[selectedIdx] + "</b> · Campeonato: <b>" +
+        champPoints[selectedIdx] + " PTS</b><br>" +
+      "Puntos de juego: <b>+" + fmtNum(raceScore) + "</b> (total " + fmtNum(champScore) + ")" +
+      (won && bonus ? " · Bonus tiempo: <b>+" + fmtNum(bonus) + "</b>" : "") + "<br>" +
+      "Siguiente: <b>REGATA " + (raceNumber + 1) + "/" + TOTAL_RACES + " · " + nextVenue.name +
+        "</b>, mapa nuevo al azar";
+    renderEndRanking();
+    document.getElementById("againBtn").textContent =
+      "▶ REGATA " + (raceNumber + 1) + "/" + TOTAL_RACES;
     document.getElementById("end").hidden = false;
     if (won) jingle([523, 659, 784, 1047, 784, 1047], 0.14);
     else jingle([392, 330, 262, 196], 0.2);
-    updateHud();
+  }
+  // Entrega de premios: podio 2º-1º-3º con medallas, puntos y victorias,
+  // confeti con los colores de la flota y el resto de la clasificación.
+  function renderPodium() {
+    var standings = champStandings();
+    var myChampPos = standings.indexOf(selectedIdx) + 1;
+    document.getElementById("podiumTitle").textContent =
+      myChampPos === 1 ? "¡CAMPEÓN DEL MAR MENOR!" : "ENTREGA DE PREMIOS";
+    var podiumOrder = [standings[1], standings[0], standings[2]];
+    document.getElementById("podiumCols").innerHTML = podiumOrder.map(function (idx) {
+      var place = standings.indexOf(idx) + 1;
+      var f = FLEET[idx];
+      var wins = champWins[idx];
+      return '<div class="podium-col place' + place + (idx === selectedIdx ? " me" : "") + '">' +
+        '<div class="medal" aria-hidden="true">' + place + '</div>' +
+        '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' +
+        '<rect x="7" y="1" width="2" height="10" fill="#8a5a2b"/>' +
+        '<path d="M9 2 L14 10 L9 10 Z" fill="' + f.sail + '"/>' +
+        '<path d="M9 5 L12 10 L9 10 Z" fill="' + f.accent + '"/>' +
+        '<path d="M7 4 L3 10 L7 10 Z" fill="' + f.accent + '"/>' +
+        '<path d="M2 11 L14 11 L12 14 L4 14 Z" fill="' + f.hull + '"/></svg>' +
+        '<div class="podium-name">' + f.name + '</div>' +
+        '<div class="podium-pts">' + champPoints[idx] + ' PTS</div>' +
+        '<div class="podium-wins">' + (wins ? wins + (wins === 1 ? " VICTORIA" : " VICTORIAS") : "SIN VICTORIAS") + '</div>' +
+        '<div class="podium-block" aria-hidden="true">' + place + '</div>' +
+        '</div>';
+    }).join("");
+    document.getElementById("podiumRest").innerHTML = standings.slice(3).map(function (idx, i) {
+      return "<li" + (idx === selectedIdx ? ' class="me"' : "") + ">" +
+        (i + 4) + "º " + FLEET[idx].name + " · " + champPoints[idx] + " PTS</li>";
+    }).join("");
+    document.getElementById("podiumText").innerHTML =
+      boat.fleet.name + ": <b>" + myChampPos + "º del campeonato</b> · <b>" +
+      champPoints[selectedIdx] + " PTS</b><br>" +
+      "Puntos de juego totales: <b>" + fmtNum(champScore) + "</b> · Récord: <b>" + fmtNum(best) + "</b>";
+    var confetti = "";
+    for (var ci = 0; ci < 42; ci++) {
+      confetti += '<span style="left:' + (Math.random() * 100).toFixed(1) + "%" +
+        ";background:" + FLEET[ci % FLEET.length].hull +
+        ";animation-delay:" + (Math.random() * 3.2).toFixed(2) + "s" +
+        ";animation-duration:" + (2.6 + Math.random() * 1.6).toFixed(2) + 's"></span>';
+    }
+    document.getElementById("confetti").innerHTML = confetti;
   }
 
   function burst(x, y, color, n) {
@@ -915,23 +1339,24 @@
   function updateRanking(force) {
     if (!racers.length) return;
     var order = rankingOrder();
-    var sig = order.map(function (r) {
-      return r.idx + ":" + r.buoyIdx + (r.finished ? "F" : "") + (r.isPlayer ? "*" : "");
+    var sig = raceNumber + "|" + order.map(function (r) {
+      return r.idx + ":" + r.buoyIdx + (r.finished ? "F" : "") +
+        (r.isPlayer ? "*" : "") + ":" + champPoints[r.idx];
     }).join("|");
     if (!force && sig === lastRankingSig) return;
     lastRankingSig = sig;
     document.getElementById("rankingList").innerHTML = order.map(function (r, i) {
       var prog = r.finished ? fmtTime(r.finishTime) : "B" + Math.min(r.buoyIdx + 1, 8);
       return "<li" + (r.isPlayer ? ' class="me"' : r.finished ? ' class="finished"' : "") + ">" +
-        (i + 1) + " " + r.fleet.label + " · " + prog + "</li>";
+        (i + 1) + " " + r.fleet.label + " · " + prog + " · " + champPoints[r.idx] + "p</li>";
     }).join("");
   }
-  function renderEndRanking(order) {
-    document.getElementById("endRanking").innerHTML = order.map(function (r, i) {
-      var prog = r.finished ? fmtTime(r.finishTime)
-        : "boya " + Math.min(r.buoyIdx + 1, 8) + "/8";
-      return "<li" + (r.isPlayer ? ' class="me"' : "") + ">" +
-        (i + 1) + "º " + r.fleet.name + " · " + prog + "</li>";
+  function renderEndRanking() {
+    document.getElementById("endRanking").innerHTML = champStandings().map(function (idx, i) {
+      var cls = (i < 3 ? "top" + (i + 1) : "") + (idx === selectedIdx ? " me" : "");
+      return "<li" + (cls ? ' class="' + cls.trim() + '"' : "") + ">" +
+        (i + 1) + "º " + FLEET[idx].name + " · " + champPoints[idx] +
+        " PTS (+" + lastRacePoints[idx] + ")</li>";
     }).join("");
   }
 
@@ -957,7 +1382,7 @@
     wind.knotsTimer -= dt;
     if (wind.knotsTimer <= 0) {
       wind.knotsTimer = 22 + Math.random() * 16;
-      wind.targetKnots = Math.max(8.5, Math.min(16, wind.meanKnots + Math.random() * 4 - 2));
+      wind.targetKnots = Math.max(10, Math.min(16, wind.meanKnots + Math.random() * 4 - 2));
     }
     wind.meanKnots = lerp(wind.meanKnots, wind.targetKnots, Math.min(1, dt * 0.08));
 
@@ -1340,9 +1765,9 @@
   function px(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); }
 
   function drawSea() {
-    px(0, 0, W, H, "#0a3d91");
-    // bandas de profundidad
-    px(0, 0, W, 70, "#0d47a8"); px(0, 230, W, 70, "#083371");
+    px(0, 0, W, H, currentTheme.sea);
+    // bandas de profundidad, con la luz de esta pantalla
+    px(0, 0, W, 70, currentTheme.top); px(0, 230, W, 70, currentTheme.bottom);
     // Olas: crestas pixeladas perpendiculares al viento que viajan
     // hacia donde sopla (seaX/seaY ya integran direccion y fuerza).
     // Mas viento, cresta mas larga y gruesa. Antes derivaban siempre
@@ -1363,9 +1788,9 @@
         ctx.save();
         ctx.translate(Math.round(x), Math.round(y));
         ctx.rotate(seaAng);
-        ctx.fillStyle = seed % 2 ? "#1565d8" : "#2f7fe8";
+        ctx.fillStyle = seed % 2 ? currentTheme.wave1 : currentTheme.wave2;
         ctx.fillRect(-crestThick / 2, -crestLen / 2, crestThick, crestLen);
-        ctx.fillStyle = "#0d47a8"; // cresta secundaria, a barlovento
+        ctx.fillStyle = currentTheme.top; // cresta secundaria, a barlovento
         ctx.fillRect(-crestThick / 2 - 5, -crestLen * 0.3, 2, crestLen * 0.6);
         ctx.restore();
       }
@@ -1387,9 +1812,9 @@
       ctx.restore();
     });
     // marco de arena
-    px(0, 0, W, 6, "#e8c872"); px(0, H - 6, W, 6, "#e8c872");
-    px(0, 0, 6, H, "#e8c872"); px(W - 6, 0, 6, H, "#e8c872");
-    px(6, 6, W - 12, 2, "#c9a24d"); px(6, H - 8, W - 12, 2, "#c9a24d");
+    px(0, 0, W, 6, currentTheme.sand); px(0, H - 6, W, 6, currentTheme.sand);
+    px(0, 0, 6, H, currentTheme.sand); px(W - 6, 0, 6, H, currentTheme.sand);
+    px(6, 6, W - 12, 2, currentTheme.sandDark); px(6, H - 8, W - 12, 2, currentTheme.sandDark);
   }
 
   function drawRocks() {
@@ -1410,7 +1835,7 @@
       var done = i < buoyIdx, next = i === buoyIdx;
       var bob = Math.round(Math.sin(tGlobal * 3 + i * 1.7) * 2);
       var x = b[0], y = b[1] + bob;
-      if (next && state !== "menu" && state !== "splash") {
+      if (next && (state === "playing" || state === "countdown" || state === "paused")) {
         var pulse = 20 + Math.round(Math.sin(tGlobal * 5) * 4);
         ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 3;
         ctx.strokeRect(x - pulse, y - pulse, pulse * 2, pulse * 2);
@@ -1537,10 +1962,16 @@
     if (state !== "countdown") return;
     var n = Math.ceil(countdown);
     ctx.fillStyle = "rgba(4,12,38,0.45)"; ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "15px 'Press Start 2P', monospace";
+    ctx.fillText("REGATA " + raceNumber + "/" + TOTAL_RACES, W / 2, 40);
+    ctx.fillStyle = "#a9ccff";
+    ctx.font = "10px 'Press Start 2P', monospace";
+    ctx.fillText(currentVenue.name + " · MAPA NUEVO", W / 2, 64);
     ctx.fillStyle = "#ffd23f";
     ctx.font = "64px 'Press Start 2P', monospace";
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(n > 0 ? String(n) : "¡VAMOS!", W / 2, H / 2);
+    ctx.fillText(n > 0 ? String(n) : "¡VAMOS!", W / 2, H / 2 + 18);
   }
 
   // Aviso breve cuando quedas aproado en la zona muerta: qué pasa y hacia
@@ -1568,6 +1999,9 @@
   }
 
   /* ---------- HUD ---------- */
+  var hudRaceLabel = document.getElementById("hudRaceLabel");
+  var hudVenue = document.getElementById("hudVenue");
+  var hudScoreSub = document.getElementById("hudScoreSub");
   var hudTime = document.getElementById("hudTime");
   var hudBuoy = document.getElementById("hudBuoy");
   var hudScore = document.getElementById("hudScore");
@@ -1580,8 +2014,11 @@
     var inMenu = state === "menu" || state === "splash";
     hudTime.textContent = inMenu ? "--" : fmtTime(timeLeft);
     hudTime.className = "value" + (state === "playing" && timeLeft < 10 ? " danger" : state === "playing" && timeLeft < 25 ? " warn" : "");
-    hudBuoy.textContent = Math.min(buoyIdx + 1, 8) + "/8";
-    hudScore.textContent = score;
+    hudRaceLabel.textContent = "REGATA " + raceNumber + "/" + TOTAL_RACES;
+    hudBuoy.textContent = "BOYA " + Math.min(buoyIdx + 1, 8) + "/8";
+    hudVenue.textContent = currentVenue.short;
+    hudScore.textContent = champPoints[selectedIdx] + " PTS";
+    hudScoreSub.textContent = "JUEGO " + fmtNum(champScore + score);
     // nombre y fuerza de la media sostenida (con histéresis), no del instante
     hudWind.textContent = WINDS[wind.nameIdx] + " " + wind.displayKnots + "kn";
     windArrow.style.transform = "rotate(" + (norm360(wind.from + 180) - 90) + "deg)";
@@ -1637,7 +2074,9 @@
     // Atenuada cuando taparía lo importante: la boya objetivo es la de
     // su esquina (la 6) o el barco navega bajo ella. Sigue leyéndose,
     // pero la boya y el barco se ven a través.
-    var faded = state === "playing" && (buoyIdx === 5 || (boat.x < 118 && boat.y < 118));
+    var targetBuoy = BUOYS[Math.min(buoyIdx, BUOYS.length - 1)];
+    var faded = state === "playing" &&
+      ((targetBuoy[0] < 118 && targetBuoy[1] < 118) || (boat.x < 118 && boat.y < 118));
     if (faded !== lastCompassFaded) {
       lastCompassFaded = faded;
       compassEl.style.opacity = faded ? "0.35" : "1";
@@ -1708,17 +2147,33 @@
 
   // blur() tras cada click: si el botón conserva el foco, ESPACIO/ENTER
   // durante la regata lo reactivaría (pausa o reinicio fantasma).
-  document.getElementById("startBtn").addEventListener("click", function (e) { e.currentTarget.blur(); startRace(); });
-  document.getElementById("againBtn").addEventListener("click", function (e) { e.currentTarget.blur(); startRace(); });
-  document.getElementById("menuBtn").addEventListener("click", function (e) {
-    e.currentTarget.blur();
+  // Cambiar de barco abandona el campeonato en curso y lo deja a cero.
+  function goMenu() {
     document.getElementById("end").hidden = true;
+    document.getElementById("podium").hidden = true;
+    document.getElementById("pause").hidden = true;
     document.getElementById("menu").hidden = false;
-    state = "menu"; reset(); updateHud(); updateRanking(true);
+    state = "menu";
+    resetChampionship();
+    clearInput();
+    updateHud(); updateRanking(true);
     startMusic();
-  });
+  }
+  document.getElementById("startBtn").addEventListener("click", function (e) { e.currentTarget.blur(); startChampionship(); });
+  document.getElementById("againBtn").addEventListener("click", function (e) { e.currentTarget.blur(); advanceChampionship(); });
+  document.getElementById("podiumAgainBtn").addEventListener("click", function (e) { e.currentTarget.blur(); startChampionship(); });
+  document.getElementById("menuBtn").addEventListener("click", function (e) { e.currentTarget.blur(); goMenu(); });
+  document.getElementById("podiumMenuBtn").addEventListener("click", function (e) { e.currentTarget.blur(); goMenu(); });
+  document.getElementById("pauseMenuBtn").addEventListener("click", function (e) { e.currentTarget.blur(); goMenu(); });
+  document.getElementById("restartBtn").addEventListener("click", function (e) { e.currentTarget.blur(); startChampionship(); });
   function togglePause() {
-    if (state === "playing") { state = "paused"; document.getElementById("pause").hidden = false; clearInput(); stopMusic(); }
+    if (state === "playing") {
+      state = "paused";
+      document.getElementById("pauseText").textContent =
+        "REGATA " + raceNumber + "/" + TOTAL_RACES + " · " + currentVenue.name +
+        " · Llevas " + champPoints[selectedIdx] + " PTS. El viento te espera. Más o menos.";
+      document.getElementById("pause").hidden = false; clearInput(); stopMusic();
+    }
     else if (state === "paused") { state = "playing"; document.getElementById("pause").hidden = true; clearInput(); startMusic(); }
   }
   document.getElementById("pauseBtn").addEventListener("click", function (e) { e.currentTarget.blur(); togglePause(); });
@@ -1883,7 +2338,7 @@
       else if (k === "ArrowRight" || k === "d" || k === "D") selectBoat(selectedIdx + 1);
       else if (k === "ArrowUp" || k === "w" || k === "W") selectBoat(selectedIdx - 5);
       else if (k === "ArrowDown" || k === "s" || k === "S") selectBoat(selectedIdx + 5);
-      else if (k === "Enter" || k === " ") startRace();
+      else if (k === "Enter" || k === " ") startChampionship();
       return;
     }
     if (k === "ArrowLeft" || k === "a" || k === "A" || k === "ArrowRight" || k === "d" || k === "D") {
@@ -1893,8 +2348,9 @@
       syncInput();
     }
     else if (k === "p" || k === "P" || k === "Escape") togglePause();
-    else if (state === "ended" && (k === "Enter" || k === "r" || k === "R")) startRace();
-    else if ((state === "playing" || state === "paused") && (k === "r" || k === "R")) startRace();
+    else if ((state === "ended" || state === "podium") &&
+             (k === "Enter" || k === " " || k === "r" || k === "R")) advanceChampionship();
+    else if ((state === "playing" || state === "paused") && (k === "r" || k === "R")) startChampionship();
   });
   document.addEventListener("keyup", function (e) {
     var k = e.key;
@@ -1907,7 +2363,7 @@
   function frame(now) {
     var dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    if (state === "splash" || state === "menu" || state === "ended") tGlobal += dt; // mar vivo tras los menús
+    if (state === "splash" || state === "menu" || state === "ended" || state === "podium") tGlobal += dt; // mar vivo tras los menús
     update(dt);
     updateCompass();
     draw();
