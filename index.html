@@ -9,9 +9,9 @@
 <!-- Añadir a pantalla de inicio: manifiesto e iconos. Sin service worker:
      en este artefacto estático quedaría confinado a assets/ y no podría
      controlar la página; el manifiesto basta para instalar el acceso. -->
-<link rel="manifest" href="data:application/octet-stream;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiIzA3MTIyZSIsImRlc2NyaXB0aW9uIjoiUmVnYXRhIHJldHJvIGRlIHZlbGEgbGF0aW5hIGRlIDIxIHBhbG1vcyBkZWwgQ04gU2FudGEgTHVjw61hOiA4IGJveWFzLCB2aWVudG8gZGVsIE1hciBNZW5vciB5IGxhIGZsb3RhIGFsIGNvbXBsZXRvLiIsImRpc3BsYXkiOiJmdWxsc2NyZWVuIiwiaWNvbnMiOlt7InB1cnBvc2UiOiJhbnkiLCJzaXplcyI6IjE5MngxOTIiLCJzcmMiOiJpY29uLTE5Mi5wbmciLCJ0eXBlIjoiaW1hZ2UvcG5nIn0seyJwdXJwb3NlIjoiYW55Iiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsicHVycG9zZSI6Im1hc2thYmxlIiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi1tYXNrYWJsZS01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9XSwiaWQiOiIuLi9pbmRleC5odG1sIiwibGFuZyI6ImVzIiwibmFtZSI6IlNhaWxtYW5pYWMgOC1iaXQiLCJvcmllbnRhdGlvbiI6ImxhbmRzY2FwZSIsInNjb3BlIjoiLi4vIiwic2hvcnRfbmFtZSI6IlNhaWxtYW5pYWMiLCJzdGFydF91cmwiOiIuLi9pbmRleC5odG1sIiwidGhlbWVfY29sb3IiOiIjMDcxMjJlIn0=">
-<link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAFQklEQVR4nO3dP4gcZRzG8YsEm4NrFNHCRggpYm1hkcJGgxZBi4DXySEYwSIQrIJKGmVBMJAIFnYWFoqFkNhJICJWFlocggQsjIXNwaUQFItd34s3e7Nz+33n/TffTzXcbnbmuIffw29273Li3veXNqR1PZT7AlQ3AyTEAAkxQEIMkBADJMQACTFAQk72PHbqnWeSXYdK9st7Pxz1kBNIiAES0ldhqsLe7OM1/tXW5TeinN0JJMQACTFAQgyQEAMkpP0t7MojV+cHV/+8svLJu3ufRjnp6a3XorxO13o715DXWW8vcwIJMUBCmq2w0FzdrwzpMg3kBBJigIQ0W2Ghp+yyUTmBhBggIc1WWHCsLnviu28OPWfrhc/HvLrqOYGEGCAh7VdYMKTLZtuLg8uf/ZTswqrmBBJigIRMqMKCni7r2rt1YX7gOraUE0iIARIyxQpbj122lBNIiAESYoUtN9t+en7gHcV+TiAhBkiIFbZCt8tcxx7kBBJigIRYYUPZZUs5gYQYICFW2HKhp0JzBXnvMXb/hoZ/I1EVM0BCplhhYebP3l/95CFdtndr8ZwJrmNOICEGSMgUK2w9Q7psYyPDn/uItU+txwkkxAAJ6auwv+//kew6Eti//mWU1+npsvDu2ObZa1HOVT4nkBADJMQtLKZQavu3FzXXfJc5gYQYICHtV1is5atr2K3F10c6eyGcQEIMkJD2KyyBni5798lPFge/tdllTiAhBkhIsxUGl6/fn31+ftD92/U9JthlTiAhBkhIsxWW13S6zAkkxAAJaa3Cor/ztd46FjTfZU4gIQZISGsVNh67bCknkBADJKSRChvvY4fRNdZlTiAhBkhIIxWWElzHgp4uq4gTSIgBElJ3heVdvmJ1WVdF65gTSIgBElJlhZV223DKb5M5gYQYICFVVlgCoYxCPSVQY5c5gYQYICE1VVhpy1dXgrfJSusyJ5AQAySkpgrLYr11bDpd5gQSYoCEVFBhhSxfWW4tBsV2mRNIiAESUkGFVS36pxZDT4XmOngoR5c5gYQYICHlVlghy1dX3luL+7ffmh9snl18pdtlKTmBhBggIeVWWPny3loMXTbbzrmOOYGEGCAhxVVYsctXLI3dWnQCCTFAQoqrsBqVf2txvC5zAgkxQEJKqbA2lq8JdpkTSIgBElJKhWkM3XuMbmEqiwESkrnC2li+uopZx67ND3wvTIUyQEIyV9jmmy9nPHvPx9HD8KdOvrjOv4p19vE5gYQYICHRKuzUcxdWPufOzm6s00Vy46gHLqa8ioQee/XHuC/oBBJigIQYICEGSIgBEtK3hf1z/+7wF9r9+oPVT9o5P/wFNYZj/UwfcOKoB5xAQgyQkKTvhT16/qtDX/n14Z9TXsDUPPXXmbFP4QQSYoCEZP44R5ixdllECZorcAIJMUBCSvm9MLuMS9lcgRNIiAESUkqFBXbZcWVprsAJJMQACTFAQgyQEAMkZNAWdvqlt6OcbNCnFv/jOtYv7/IVOIGEGCAhxd1I7Aqz+sa9m3mvpAQXHz+X+xL+xwkkxAAJGVRhx9qexhOm9wS77KOdbxdHZfwsAieQEAMkpIItrKu7iTRWageFVTwnkBADJKTKCutqY0E7qObCVq0eTiAhBkhI5gq7+cWHsV/y8Auee+VS7FPE0f3eo7dvgu/dCSTEAAlpZAvTUvCjpEPeA3UCCTFAQjJXWLErUgLjfe+xfgliCCeQEAMkxC2sQSk/QeoEEmKAhPRV2N3rR/4XG9KcE0iIARJigIQYICEGSIgBEmKAhBggIf8C3ouXi8t6bXwAAAAASUVORK5CYII=">
-<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAFWklEQVR4nO3cP4gUZxzG8dcgNgfXJART2ATEQusUKSxsjGghSSHkunAENJBCkFQSxSZhQVBQIUW6FCkSUgQ0XRAMIVUKLY5AECw0RZqDswhELN6913Vmn5nbeef9O99PtbeuM3P643nmnZ3dfc9+v2iAZd5IfQDIF8MBieGAxHBAYjggMRyQGA5I+9UfHP7yvZjHgYT+uvrH0udJDkgMByRZK8jK9uzOqn9l/dJ5z52SHJAYDkgMBySGAxLDAanC1crlN6/ZB9f+vdz9yq3tb/13d2T9E/+NNAxYm/RuZMDiheSAxHBAqqpWXKE0fuztFyxFckBiOCBVVSu2PhrlYuiXoUgOSFUlh+XioTdC3vntl8YL1j/4PvDRlYTkgMRwQKqwVpzefpltzJ+/9N3DmAdWCpIDEsMBqeZacTr6pWH73jn7gGWLITnQgeGANIlaGYB+MSQHOjAckKgVY4yZbRyzD7gatojkgERyvKYdIfbMdJqnpSQHJIYDErWyXKNfpnnZg+SAxHBAolaMWVibuDZx7DORr3+0P9fKN/sgLwwHpEnUisvk2Vc9r1T94n7cvjd/wRSWLSQHJIYD0iRqZYDefjEm6sdu/ZceA5AckGRy/P/8n5jHEcLOrR/9N2IjpH39w11QXzt+038veSI5IDEckDghHcgVzc79+alrff1CckBiOCBVWCujLFIaet+2NcYY8+no+02L5IDEcECqsFaC6uiXK4e+mT94Ukm/kByQGA5IVdXK4HXK0/dP2gftbyZVevulgnIhOSAxHJCqqpUkVL9UsHghOSDVkBwjXi8fcGbq1BchJAckhgNSDbUSgn+/VHB9neSAxHBAKrhWQtzUM6IK3r8lOSAxHJAKrpU47LJlwJrF6eiXzJEckBgOSOXVSpJFis81sQ6Z3xZEckAqJjkyuaoxqbdtSQ5IDAekYmolKNcRrjWCKqVfSA5IDAek3Gslk0VK2yhXPjK/LYjkgMRwQMq9ViIbsGzx75dsbwsiOSAxHJDyrZW065TIl8Ws3L7WgeSAlG9yFGfEez5cQrgT0saPcSKE5IDEcEDKrlZyu15uO2Kl01L/G9Z37n9uH6wdnz/T6Jc4SA5IDAek7GolT0kue5iFfpltJFi2kByQGA5IudRKbosUf+N+DsrWR3vNErRfSA5IDAekXGqlFEnuBjK7y5aOa2Ih+oXkgMRwQEpcK+UuUpL0y17ecxmxX0gOSJyQlq19WxAnpIiB4YCUplbKPQ9tS31metM+4PI5omI4IKWplbXPPkyyX3UnpgtnL/tPr/xXRtlvMCQHJIYD0ji1cvjEue4XPNjcGmVH3m4vffZC5KMI6e2P/xxrUyQHJIYDEsMBieGAJE9IXzx/vPetbP38dc8rNs/ufWvwsdJ/3K59S58lOSAxHJAiXT5/6+xPiz/+feBRnP1W793/jobbOMkBieGAlOZdWReG9MswQdvEITkgMRyQEn80gX5ZSZw2cUgOSAwHpFw+8Ua/dItcKBbJAYnhgMRwQGI4IPWfkB4584X/bvrvBtrFmemiJOehDskBieGAlMt1jjabqLef3U19IAlcOHgq9SEYQ3KgA8MBqb9W9r7QCMEF7BT65cbmr/NHSf/NHZIDEsMBKd/VSkP7BL6ConnVI1kiOSAxHJCKqZW2chcyryoyj1WJQnJASpMcd3+4Pur2XtvaqY8ujrpxX+1fdsSgC/rLkhyQGA5IBZ+QwvjditX7xgjJAYnhgJSmVnJbUAQV4pcd5cbeXiQHJIYDEquVIsW5A4vkgMRwQJK18vjW8q88xnSQHJAYDkgMBySGAxLDAYnhgMRwQHoJbqyXc1NXTdIAAAAASUVORK5CYII=">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -349,84 +349,137 @@
     .podium-rest { font-size: 7.5px; gap: 2px 10px; margin-bottom: 9px; }
   }
 
-  /* ---------- versión móvil: sin scroll, todo en pantalla ---------- */
+  /* ---------- versión móvil: el campo manda ----------
+     El lienzo ocupa toda la pantalla (100dvh, sin scroll) y todo lo
+     demás flota encima translúcido: HUD en una franja fina arriba,
+     rosa y clasificación reducida bajo él, timón grande en las
+     esquinas inferiores y utilidades abajo en el centro. Nada roba
+     alto al campo de regatas; las instrucciones viven en el menú. */
   @media (max-width: 900px), (max-height: 540px) and (orientation: landscape) {
     html, body { height: 100dvh; overflow: hidden; overscroll-behavior: none; }
     body {
-      padding:
-        max(8px, env(safe-area-inset-top, 0px))
-        max(8px, env(safe-area-inset-right, 0px))
-        calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))
-        max(8px, env(safe-area-inset-left, 0px));
+      padding: 0; display: block;
       touch-action: manipulation;
       user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
     }
-    .cabinet { height: 100%; display: flex; flex-direction: column; gap: 8px; }
-    .hud { margin: 0; gap: 6px; }
-    .hud .cell { min-height: 0; padding: 6px 8px; }
-    /* El escenario absorbe el alto sobrante y el lienzo se centra en él
-       conservando su proporción 8:5: nunca hay que hacer scroll para
-       llegar al timón, y el menú gana aire en vertical. */
+    .cabinet { position: relative; width: 100%; height: 100dvh; }
     .stage {
-      flex: 1 1 auto; min-height: 0; container-type: size;
-      display: grid; place-items: center; background: #040a20;
+      position: absolute; inset: 0; border: 0; box-shadow: none;
+      container-type: size; display: block; background: #0a3d91;
     }
-    canvas { width: min(100cqw, 160cqh); height: auto; aspect-ratio: 8 / 5; }
-    .compass { width: clamp(96px, 24cqw, 132px); }
+    /* Campo a pantalla completa: en apaisado casi nativo y en vertical
+       se estira la proporción 8:5 para que deje de ser enano. */
+    canvas { width: 100%; height: 100%; }
     .overlay {
       overscroll-behavior: contain; touch-action: pan-y;
       justify-content: flex-start; justify-content: safe center;
+      padding: calc(58px + env(safe-area-inset-top, 0px)) 10px
+               calc(66px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
     }
-    .ranking { margin: 0; }
-    /* Timón grande en su propia fila; pausa, sonido y pantalla debajo. */
+    /* HUD: franja fina superpuesta, sin eventos de puntero. */
+    .hud {
+      position: absolute; z-index: 6; pointer-events: none;
+      top: max(6px, env(safe-area-inset-top, 0px));
+      left: max(6px, env(safe-area-inset-left, 0px));
+      right: max(6px, env(safe-area-inset-right, 0px));
+      margin: 0; gap: 4px;
+    }
+    .hud .cell {
+      min-height: 0; padding: 4px 7px; min-width: 0; overflow: hidden;
+      background: rgba(7, 18, 46, .74); border: 2px solid rgba(29, 63, 143, .85);
+      box-shadow: none; display: flex; align-items: center; gap: 6px;
+    }
+    .hud .label { display: none; margin: 0; }
+    .hud .value { font-size: 10px; line-height: 1.3; }
+    .hud-sub { display: none; }
+    .wind-forecast { margin: 0; font-size: 6.5px; white-space: nowrap; }
+    #sailPoint { font-size: 9px; white-space: nowrap; }
+    /* Rosa bajo el HUD, a la izquierda, más pequeña que antes. */
+    .compass {
+      top: calc(74px + env(safe-area-inset-top, 0px));
+      left: max(6px, env(safe-area-inset-left, 0px));
+      width: clamp(88px, 24vw, 116px); z-index: 5;
+    }
+    /* Clasificación reducida a una línea por barco: líder y jugador.
+       El resto de la flota se ve en el fin de regata y el podio. */
+    .ranking {
+      position: absolute; z-index: 6; pointer-events: none;
+      top: calc(74px + env(safe-area-inset-top, 0px));
+      right: max(6px, env(safe-area-inset-right, 0px));
+      margin: 0; padding: 0; gap: 3px; flex-direction: column; align-items: flex-end;
+      background: none; border: 0; box-shadow: none; max-width: 52vw;
+    }
+    .ranking .ranking-title { display: none; }
+    .ranking ol { flex-direction: column; align-items: flex-end; gap: 3px; flex-wrap: nowrap; }
+    .ranking li {
+      display: none; font-size: 7px; padding: 3px 6px; max-width: 52vw;
+      overflow: hidden; text-overflow: ellipsis;
+      background: rgba(7, 18, 46, .74); border-color: rgba(29, 63, 143, .85);
+    }
+    .ranking li:first-child, .ranking li.me { display: block; }
+    .ranking li.me { background: rgba(255, 210, 63, .92); }
+    /* Controles superpuestos: no ocupan layout. Timón en las esquinas
+       inferiores, pausa/sonido/pantalla abajo en el centro. */
     .controls {
-      margin: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+      position: absolute; inset: 0; z-index: 7; margin: 0;
+      display: block; pointer-events: none;
     }
+    .ctl {
+      position: absolute; pointer-events: auto;
+      background: rgba(11, 30, 75, .55); border-color: rgba(127, 178, 255, .75);
+      box-shadow: none;
+    }
+    .ctl:active, .ctl.held { background: rgba(29, 63, 143, .8); box-shadow: none; }
     #leftBtn, #rightBtn, #pauseBtn, #soundBtn, #fsBtn { order: 0; }
-    .ctl.turn { grid-column: span 3; min-height: clamp(78px, 13dvh, 116px); font-size: 36px; }
-    .ctl.small { grid-column: span 2; min-height: 52px; padding: 0 4px; }
-    .hint { margin: 0; font-size: 8px; }
-    .hint .kbd { display: none; }
+    .ctl.turn {
+      bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      width: clamp(86px, 24vw, 118px); height: clamp(86px, 24vw, 118px);
+      min-height: 0; font-size: 38px; border-radius: 10px;
+    }
+    #leftBtn { left: max(10px, env(safe-area-inset-left, 0px)); }
+    #rightBtn { right: max(10px, env(safe-area-inset-right, 0px)); }
+    .ctl.small {
+      bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      width: 52px; height: 48px; min-height: 0; padding: 2px 0;
+      font-size: 7.5px; line-height: 1.5; border-radius: 8px;
+    }
+    #pauseBtn { left: calc(50% - 82px); }
+    #soundBtn { left: calc(50% - 26px); }
+    #fsBtn { left: calc(50% + 30px); }
+    /* Con menú/pausa/fin abiertos sobran timón y clasificación en
+       directo; quedan las utilidades y el HUD. */
+    .cabinet:has(.overlay:not([hidden])) .ctl.turn,
+    .cabinet:has(.overlay:not([hidden])) .ranking { display: none; }
+    /* Instrucciones fuera de la vista de juego: solo en el menú. */
+    .hint { display: none; }
   }
+  /* Vertical: HUD en dos filas finas (tiempo/regata/puntos y viento a
+     lo ancho); el punto de navegación se lee en la rosa. */
   @media (max-width: 900px) and (orientation: portrait) {
     .hud { grid-template-columns: repeat(3, 1fr); }
-    .hud .cell:nth-child(4) { grid-column: span 2; } /* viento a lo ancho */
-    .hud .label { font-size: 7.5px; margin-bottom: 5px; }
-    .hud .value { font-size: 13px; }
-    .wind-forecast { font-size: 8px; }
-    #sailPoint { font-size: 9.5px; }
-    .ranking { padding: 6px 8px; gap: 5px; }
-    .ranking .ranking-title { display: none; }
-    .ranking li { font-size: 7.5px; padding: 2px 5px; }
+    .hud .cell:nth-child(2) { flex-direction: column; align-items: flex-start; gap: 1px; }
+    .hud .cell:nth-child(4) { grid-column: span 3; }
+    .hud .cell:nth-child(5) { display: none; }
+    #hudRaceLabel { display: block; font-size: 6.5px; color: #7fb2ff; white-space: nowrap; }
+    .hud .value { font-size: 10px; }
   }
-  /* Apaisado (móvil girado): marcador fino arriba, campo de regatas a la
-     izquierda y clasificación + controles en la columna derecha, como
-     una portátil. Todo visible sin scroll. */
+  /* Apaisado: campo casi a pantalla completa, HUD de una línea con
+     las cinco celdas y menú compacto aunque el ancho supere 640px. */
   @media (orientation: landscape) and (max-height: 540px) {
-    .cabinet {
-      display: grid; gap: 8px;
-      grid-template-columns: minmax(0, 1fr) clamp(196px, 27vw, 264px);
-      grid-template-rows: auto minmax(0, 1fr) auto;
-      grid-template-areas: "hud hud" "stage ranking" "stage controls";
+    .hud { grid-template-columns: repeat(5, auto); justify-content: space-between; }
+    .hud .cell:nth-child(2) { gap: 6px; }
+    #hudRaceLabel { display: block; font-size: 7px; color: #7fb2ff; white-space: nowrap; }
+    .hud .value { font-size: 11px; }
+    .compass {
+      top: calc(52px + env(safe-area-inset-top, 0px));
+      width: clamp(92px, 15vw, 112px);
     }
-    .hud { grid-area: hud; grid-template-columns: repeat(5, 1fr); }
-    .hud .label { font-size: 7px; margin-bottom: 3px; }
-    .hud .value { font-size: 12px; }
-    .hud .cell:nth-child(4) .value, #sailPoint { font-size: 10px; }
-    .wind-forecast { font-size: 7px; margin-top: 3px; }
-    .stage { grid-area: stage; }
-    .ranking {
-      grid-area: ranking; align-content: flex-start; overflow: hidden;
-      padding: 7px 8px;
+    .ranking { top: calc(52px + env(safe-area-inset-top, 0px)); }
+    .ctl.turn { width: 104px; height: 92px; font-size: 34px; }
+    .overlay {
+      padding-top: calc(50px + env(safe-area-inset-top, 0px));
+      justify-content: flex-start; justify-content: safe center;
     }
-    .ranking li { font-size: 7.5px; padding: 2px 5px; }
-    .controls { grid-area: controls; }
-    .ctl.turn { min-height: 72px; font-size: 32px; }
-    .ctl.small { min-height: 46px; font-size: 9px; }
-    .hint { display: none; }
-    .compass { width: clamp(92px, 17cqw, 118px); }
-    /* Menú compacto en apaisado aunque el ancho supere los 640px */
-    .overlay { padding: 8px 10px; justify-content: center; }
     .overlay h1 { font-size: 20px; margin-bottom: 2px; }
     .overlay h2 { font-size: 18px; margin-bottom: 4px; }
     .tagline { display: none; }
