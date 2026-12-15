@@ -1,0 +1,1622 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07122e">
+<meta name="description" content="Regata retro de vela latina de 21 palmos del CN Santa Lucía: 8 boyas, viento del Mar Menor y la flota al completo.">
+<!-- Añadir a pantalla de inicio: manifiesto e iconos. Sin service worker:
+     en este artefacto estático quedaría confinado a assets/ y no podría
+     controlar la página; el manifiesto basta para instalar el acceso. -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAFQklEQVR4nO3dP4gcZRzG8YsEm4NrFNHCRggpYm1hkcJGgxZBi4DXySEYwSIQrIJKGmVBMJAIFnYWFoqFkNhJICJWFlocggQsjIXNwaUQFItd34s3e7Nz+33n/TffTzXcbnbmuIffw29273Li3veXNqR1PZT7AlQ3AyTEAAkxQEIMkBADJMQACTFAQk72PHbqnWeSXYdK9st7Pxz1kBNIiAES0ldhqsLe7OM1/tXW5TeinN0JJMQACTFAQgyQEAMkpP0t7MojV+cHV/+8svLJu3ufRjnp6a3XorxO13o715DXWW8vcwIJMUBCmq2w0FzdrwzpMg3kBBJigIQ0W2Ghp+yyUTmBhBggIc1WWHCsLnviu28OPWfrhc/HvLrqOYGEGCAh7VdYMKTLZtuLg8uf/ZTswqrmBBJigIRMqMKCni7r2rt1YX7gOraUE0iIARIyxQpbj122lBNIiAESYoUtN9t+en7gHcV+TiAhBkiIFbZCt8tcxx7kBBJigIRYYUPZZUs5gYQYICFW2HKhp0JzBXnvMXb/hoZ/I1EVM0BCplhhYebP3l/95CFdtndr8ZwJrmNOICEGSMgUK2w9Q7psYyPDn/uItU+txwkkxAAJ6auwv+//kew6Eti//mWU1+npsvDu2ObZa1HOVT4nkBADJMQtLKZQavu3FzXXfJc5gYQYICHtV1is5atr2K3F10c6eyGcQEIMkJD2KyyBni5798lPFge/tdllTiAhBkhIsxUGl6/fn31+ftD92/U9JthlTiAhBkhIsxWW13S6zAkkxAAJaa3Cor/ztd46FjTfZU4gIQZISGsVNh67bCknkBADJKSRChvvY4fRNdZlTiAhBkhIIxWWElzHgp4uq4gTSIgBElJ3heVdvmJ1WVdF65gTSIgBElJlhZV223DKb5M5gYQYICFVVlgCoYxCPSVQY5c5gYQYICE1VVhpy1dXgrfJSusyJ5AQAySkpgrLYr11bDpd5gQSYoCEVFBhhSxfWW4tBsV2mRNIiAESUkGFVS36pxZDT4XmOngoR5c5gYQYICHlVlghy1dX3luL+7ffmh9snl18pdtlKTmBhBggIeVWWPny3loMXTbbzrmOOYGEGCAhxVVYsctXLI3dWnQCCTFAQoqrsBqVf2txvC5zAgkxQEJKqbA2lq8JdpkTSIgBElJKhWkM3XuMbmEqiwESkrnC2li+uopZx67ND3wvTIUyQEIyV9jmmy9nPHvPx9HD8KdOvrjOv4p19vE5gYQYICHRKuzUcxdWPufOzm6s00Vy46gHLqa8ioQee/XHuC/oBBJigIQYICEGSIgBEtK3hf1z/+7wF9r9+oPVT9o5P/wFNYZj/UwfcOKoB5xAQgyQkKTvhT16/qtDX/n14Z9TXsDUPPXXmbFP4QQSYoCEZP44R5ixdllECZorcAIJMUBCSvm9MLuMS9lcgRNIiAESUkqFBXbZcWVprsAJJMQACTFAQgyQEAMkZNAWdvqlt6OcbNCnFv/jOtYv7/IVOIGEGCAhxd1I7Aqz+sa9m3mvpAQXHz+X+xL+xwkkxAAJGVRhx9qexhOm9wS77KOdbxdHZfwsAieQEAMkpIItrKu7iTRWageFVTwnkBADJKTKCutqY0E7qObCVq0eTiAhBkhI5gq7+cWHsV/y8Auee+VS7FPE0f3eo7dvgu/dCSTEAAlpZAvTUvCjpEPeA3UCCTFAQjJXWLErUgLjfe+xfgliCCeQEAMkxC2sQSk/QeoEEmKAhPRV2N3rR/4XG9KcE0iIARJigIQYICEGSIgBEmKAhBggIf8C3ouXi8t6bXwAAAAASUVORK5CYII=">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAFWklEQVR4nO3cP4gUZxzG8dcgNgfXJART2ATEQusUKSxsjGghSSHkunAENJBCkFQSxSZhQVBQIUW6FCkSUgQ0XRAMIVUKLY5AECw0RZqDswhELN6913Vmn5nbeef9O99PtbeuM3P643nmnZ3dfc9+v2iAZd5IfQDIF8MBieGAxHBAYjggMRyQGA5I+9UfHP7yvZjHgYT+uvrH0udJDkgMByRZK8jK9uzOqn9l/dJ5z52SHJAYDkgMBySGAxLDAanC1crlN6/ZB9f+vdz9yq3tb/13d2T9E/+NNAxYm/RuZMDiheSAxHBAqqpWXKE0fuztFyxFckBiOCBVVSu2PhrlYuiXoUgOSFUlh+XioTdC3vntl8YL1j/4PvDRlYTkgMRwQKqwVpzefpltzJ+/9N3DmAdWCpIDEsMBqeZacTr6pWH73jn7gGWLITnQgeGANIlaGYB+MSQHOjAckKgVY4yZbRyzD7gatojkgERyvKYdIfbMdJqnpSQHJIYDErWyXKNfpnnZg+SAxHBAolaMWVibuDZx7DORr3+0P9fKN/sgLwwHpEnUisvk2Vc9r1T94n7cvjd/wRSWLSQHJIYD0iRqZYDefjEm6sdu/ZceA5AckGRy/P/8n5jHEcLOrR/9N2IjpH39w11QXzt+038veSI5IDEckDghHcgVzc79+alrff1CckBiOCBVWCujLFIaet+2NcYY8+no+02L5IDEcECqsFaC6uiXK4e+mT94Ukm/kByQGA5IVdXK4HXK0/dP2gftbyZVevulgnIhOSAxHJCqqpUkVL9UsHghOSDVkBwjXi8fcGbq1BchJAckhgNSDbUSgn+/VHB9neSAxHBAKrhWQtzUM6IK3r8lOSAxHJAKrpU47LJlwJrF6eiXzJEckBgOSOXVSpJFis81sQ6Z3xZEckAqJjkyuaoxqbdtSQ5IDAekYmolKNcRrjWCKqVfSA5IDAek3Gslk0VK2yhXPjK/LYjkgMRwQMq9ViIbsGzx75dsbwsiOSAxHJDyrZW065TIl8Ws3L7WgeSAlG9yFGfEez5cQrgT0saPcSKE5IDEcEDKrlZyu15uO2Kl01L/G9Z37n9uH6wdnz/T6Jc4SA5IDAek7GolT0kue5iFfpltJFi2kByQGA5IudRKbosUf+N+DsrWR3vNErRfSA5IDAekXGqlFEnuBjK7y5aOa2Ih+oXkgMRwQEpcK+UuUpL0y17ecxmxX0gOSJyQlq19WxAnpIiB4YCUplbKPQ9tS31metM+4PI5omI4IKWplbXPPkyyX3UnpgtnL/tPr/xXRtlvMCQHJIYD0ji1cvjEue4XPNjcGmVH3m4vffZC5KMI6e2P/xxrUyQHJIYDEsMBieGAJE9IXzx/vPetbP38dc8rNs/ufWvwsdJ/3K59S58lOSAxHJAiXT5/6+xPiz/+feBRnP1W793/jobbOMkBieGAlOZdWReG9MswQdvEITkgMRyQEn80gX5ZSZw2cUgOSAwHpFw+8Ua/dItcKBbJAYnhgMRwQGI4IPWfkB4584X/bvrvBtrFmemiJOehDskBieGAlMt1jjabqLef3U19IAlcOHgq9SEYQ3KgA8MBqb9W9r7QCMEF7BT65cbmr/NHSf/NHZIDEsMBKd/VSkP7BL6ConnVI1kiOSAxHJCKqZW2chcyryoyj1WJQnJASpMcd3+4Pur2XtvaqY8ujrpxX+1fdsSgC/rLkhyQGA5IBZ+QwvjditX7xgjJAYnhgJSmVnJbUAQV4pcd5cbeXiQHJIYDEquVIsW5A4vkgMRwQJK18vjW8q88xnSQHJAYDkgMBySGAxLDAYnhgMRwQHoJbqyXc1NXTdIAAAAASUVORK5CYII=">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sailmaniac">
+<title>Sailmaniac 8-bit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #07122e;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 2px, transparent 2px 4px);
+    color: #eaf4ff;
+    font-family: "Press Start 2P", "Courier New", monospace;
+    min-height: 100dvh;
+    padding: 14px 12px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    display: flex; justify-content: center;
+  }
+  .cabinet { width: min(980px, 100%); }
+  /* HUD */
+  .hud {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 10px;
+  }
+  .hud .cell {
+    background: #0b1e4b; border: 3px solid #1d3f8f; box-shadow: 0 4px 0 #040a20;
+    padding: 9px 10px; min-height: 58px;
+  }
+  .hud .label { font-size: 8px; color: #7fb2ff; letter-spacing: .5px; margin-bottom: 7px; }
+  .hud .value { font-size: 15px; line-height: 1.25; color: #fff; white-space: nowrap; }
+  .hud .value.warn { color: #ffd23f; }
+  .hud .value.danger { color: #ff5964; }
+  #windArrow { display: inline-block; color: #ffd23f; transition: transform .3s linear; }
+  .wind-forecast { font-size: 8px; color: #7fb2ff; margin-top: 7px; line-height: 1.5; white-space: nowrap; }
+  .wind-forecast.shift { color: #ffd23f; }
+  .hud .cell:nth-child(4) .value { font-size: 11px; white-space: normal; line-height: 1.5; }
+  #sailPoint { font-size: 11px; white-space: normal; line-height: 1.5; }
+  /* Stage */
+  .stage {
+    position: relative; border: 4px solid #1d3f8f; box-shadow: 0 8px 0 #040a20, inset 0 0 0 4px #07122e;
+    background: #0a3d91; line-height: 0;
+  }
+  canvas {
+    width: 100%; height: auto; display: block;
+    image-rendering: pixelated; image-rendering: crisp-edges;
+    touch-action: none;
+  }
+  /* Rosa de los vientos: esquina superior izquierda, lejos de los
+     controles táctiles (abajo) y semitransparente, sin panel opaco,
+     para que boyas y barco se sigan viendo detrás. Sin eventos de
+     puntero: nunca bloquea un toque. Queda bajo los overlays de
+     menú/pausa/fin, que la atenúan fuera de la regata. */
+  .compass {
+    position: absolute; top: 6px; left: 6px;
+    width: clamp(104px, 16vw, 150px);
+    pointer-events: none; line-height: 1.2; margin: 0;
+    transition: opacity .3s linear;
+  }
+  @media (prefers-reduced-motion: reduce) { .compass { transition: none; } }
+  .compass svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .compass figcaption {
+    text-align: center; font-size: clamp(6px, 1vw, 8px); color: #cfe4ff;
+    text-shadow: 2px 2px 0 #040a20; margin-top: 2px; white-space: nowrap;
+  }
+  .compass .key-wind { color: #ffd23f; }
+  .compass .key-boat { color: #fff; }
+  .rose-name {
+    font: 700 10.5px "Courier New", monospace; letter-spacing: .3px;
+    fill: #cfe4ff; stroke: #040a20; stroke-width: 3px; paint-order: stroke;
+    text-anchor: middle; dominant-baseline: central;
+  }
+  .rose-name.active { fill: #ffd23f; stroke-width: 4px; }
+  .rose-card {
+    font-size: 12px; fill: #fff; stroke: #040a20; stroke-width: 3px;
+    paint-order: stroke; text-anchor: middle; dominant-baseline: central;
+  }
+  .rose-card.north { fill: #ff8a94; }
+  .rose-card.active { fill: #ffd23f; }
+  .overlay {
+    position: absolute; inset: 0; line-height: 1.7;
+    background: rgba(4, 12, 38, .88);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 18px 14px; overflow-y: auto;
+  }
+  .overlay[hidden] { display: none; }
+  .overlay h1 {
+    margin: 0 0 6px; font-size: clamp(22px, 5.2vw, 42px); color: #ffd23f;
+    text-shadow: 4px 4px 0 #b33a3a, 8px 8px 0 rgba(0,0,0,.45); letter-spacing: 1px;
+  }
+  .overlay h2 {
+    margin: 0 0 10px; font-size: clamp(18px, 4.4vw, 32px); color: #ffd23f;
+    text-shadow: 3px 3px 0 #b33a3a;
+  }
+  .tagline { font-size: clamp(9px, 2vw, 12px); color: #a9ccff; margin: 0 0 18px; }
+  .pick { font-size: 11px; color: #fff; margin: 0 0 12px; }
+  .boats {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+    width: min(880px, 100%); margin-bottom: 16px;
+  }
+  .boat-opt {
+    font-family: inherit; cursor: pointer; background: #0b1e4b; color: #fff;
+    border: 4px solid #1d3f8f; box-shadow: 0 5px 0 #040a20;
+    padding: 9px 6px 8px; min-width: 0; min-height: 44px;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    font-size: 9px; line-height: 1.5; text-align: center;
+  }
+  .boat-opt svg { width: 40px; height: 40px; }
+  .boat-opt .year { color: #7fb2ff; font-size: 8px; }
+  .boat-opt .skill { color: #ffd23f; font-size: 8px; letter-spacing: 2px; }
+  .boat-opt.selected { border-color: #ffd23f; background: #14306e; transform: translateY(-3px); }
+  .boat-opt:focus-visible, .btn:focus-visible, .ctl:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .howto {
+    font-size: clamp(8.5px, 1.9vw, 11px); color: #cfe4ff; max-width: 640px;
+    margin: 0 0 18px; line-height: 2;
+  }
+  .howto b { color: #ffd23f; font-weight: normal; }
+  .btn {
+    font-family: inherit; cursor: pointer; font-size: clamp(12px, 2.6vw, 16px);
+    background: #e63946; color: #fff; border: 0; box-shadow: 0 6px 0 #7d1620;
+    padding: 16px 26px; min-height: 52px; letter-spacing: 1px;
+  }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #7d1620; }
+  .btn.secondary { background: #1d3f8f; box-shadow: 0 6px 0 #040a20; font-size: 11px; padding: 14px 18px; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .result { font-size: clamp(10px, 2.4vw, 14px); line-height: 2.2; color: #eaf4ff; margin: 0 0 18px; }
+  .result b { color: #ffd23f; font-weight: normal; }
+  .blink { animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .blink { animation: none; } }
+  /* Clasificación en directo: chips ordenados bajo el campo de regatas,
+     fuera de la pantalla de juego para no tapar boyas ni controles. */
+  .ranking {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-top: 10px; background: #0b1e4b; border: 3px solid #1d3f8f;
+    box-shadow: 0 4px 0 #040a20; padding: 8px 10px;
+  }
+  .ranking .ranking-title { font-size: 8px; color: #7fb2ff; }
+  .ranking ol {
+    display: flex; flex-wrap: wrap; gap: 6px; list-style: none;
+    margin: 0; padding: 0;
+  }
+  .ranking li {
+    font-size: 8px; line-height: 1.6; color: #cfe4ff; background: #07122e;
+    border: 2px solid #1d3f8f; padding: 3px 6px; white-space: nowrap;
+  }
+  .ranking li.me { color: #07122e; background: #ffd23f; border-color: #ffd23f; }
+  .ranking li.finished { border-color: #2ec45e; }
+  /* Clasificación final en el overlay de fin, dos columnas */
+  .end-ranking {
+    display: grid; grid-template-rows: repeat(5, auto); grid-auto-flow: column;
+    gap: 4px 22px; list-style: none; margin: 0 0 16px; padding: 0;
+    font-size: clamp(8px, 1.9vw, 11px); line-height: 1.7; text-align: left;
+  }
+  .end-ranking li { white-space: nowrap; color: #cfe4ff; }
+  .end-ranking li.me { color: #ffd23f; }
+  /* Controls */
+  .controls {
+    display: flex; align-items: stretch; gap: 10px; margin-top: 12px;
+  }
+  .ctl {
+    font-family: inherit; cursor: pointer; color: #fff; background: #0b1e4b;
+    border: 3px solid #1d3f8f; box-shadow: 0 5px 0 #040a20;
+    min-height: 64px; font-size: 20px; user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none; touch-action: none;
+  }
+  /* Sin desplazamiento al pulsar: mover el botón bajo el dedo provocaba
+     pointerleave espurios y parpadeo del timón. */
+  .ctl:active, .ctl.held { background: #1d3f8f; box-shadow: 0 2px 0 #040a20; }
+  .ctl.turn { flex: 1; font-size: 26px; }
+  .ctl.small { font-size: 10px; padding: 0 16px; line-height: 1.6; }
+  /* Orden en escritorio: timón a los lados, utilidades en el centro.
+     En móvil el DOM manda: primero el timón, debajo las utilidades. */
+  #leftBtn { order: 1; } #pauseBtn { order: 2; } #soundBtn { order: 3; }
+  #fsBtn { order: 4; } #rightBtn { order: 5; }
+  .hint { text-align: center; font-size: 9px; color: #6f97d9; line-height: 1.9; margin: 12px 0 0; }
+  @media (max-width: 640px) {
+    .hud { grid-template-columns: repeat(3, 1fr); }
+    .hud .cell:nth-child(4), .hud .cell:nth-child(5) { grid-column: span 1; }
+    .hud .value { font-size: 13px; }
+    .hud .cell:nth-child(4) .value { font-size: 9px; }
+    .wind-forecast { font-size: 7.5px; margin-top: 5px; }
+    #sailPoint { font-size: 9px; }
+    .ctl { min-height: 72px; }
+    .hint .kbd { display: none; }
+    /* Menú compacto con la flota de diez: todo cabe dentro del área
+       de juego sin recortar título ni botón de zarpar */
+    .overlay { padding: 6px 8px; justify-content: flex-start; }
+    .overlay h1 { font-size: 15px; margin-bottom: 1px; text-shadow: 3px 3px 0 #b33a3a; }
+    .overlay h2 { font-size: 15px; margin-bottom: 4px; }
+    .tagline { display: none; }
+    .pick { font-size: 8px; margin-bottom: 4px; }
+    .boats { gap: 4px; margin-bottom: 5px; }
+    .boat-opt { padding: 3px 2px 2px; gap: 1px; font-size: 6px; line-height: 1.35; border-width: 3px; box-shadow: 0 3px 0 #040a20; min-height: 0; }
+    .boat-opt svg { width: 16px; height: 16px; }
+    .boat-opt .year, .boat-opt .skill { display: none; }
+    .ranking { gap: 5px; padding: 6px 7px; margin-top: 8px; }
+    .ranking li { font-size: 7px; padding: 2px 4px; }
+    .end-ranking { gap: 1px 12px; margin-bottom: 8px; font-size: 8px; }
+    .howto { font-size: 7.5px; line-height: 1.55; margin-bottom: 5px; }
+    .howto .extra { display: none; }
+    .btn { font-size: 12px; padding: 10px 20px; min-height: 40px; }
+    .result { font-size: 9px; line-height: 1.7; margin-bottom: 6px; }
+  }
+
+  /* ---------- versión móvil: sin scroll, todo en pantalla ---------- */
+  @media (max-width: 900px), (max-height: 540px) and (orientation: landscape) {
+    html, body { height: 100dvh; overflow: hidden; overscroll-behavior: none; }
+    body {
+      padding:
+        max(8px, env(safe-area-inset-top, 0px))
+        max(8px, env(safe-area-inset-right, 0px))
+        calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))
+        max(8px, env(safe-area-inset-left, 0px));
+      touch-action: manipulation;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    }
+    .cabinet { height: 100%; display: flex; flex-direction: column; gap: 8px; }
+    .hud { margin: 0; gap: 6px; }
+    .hud .cell { min-height: 0; padding: 6px 8px; }
+    /* El escenario absorbe el alto sobrante y el lienzo se centra en él
+       conservando su proporción 8:5: nunca hay que hacer scroll para
+       llegar al timón, y el menú gana aire en vertical. */
+    .stage {
+      flex: 1 1 auto; min-height: 0; container-type: size;
+      display: grid; place-items: center; background: #040a20;
+    }
+    canvas { width: min(100cqw, 160cqh); height: auto; aspect-ratio: 8 / 5; }
+    .compass { width: clamp(96px, 24cqw, 132px); }
+    .overlay {
+      overscroll-behavior: contain; touch-action: pan-y;
+      justify-content: flex-start; justify-content: safe center;
+    }
+    .ranking { margin: 0; }
+    /* Timón grande en su propia fila; pausa, sonido y pantalla debajo. */
+    .controls {
+      margin: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+    }
+    #leftBtn, #rightBtn, #pauseBtn, #soundBtn, #fsBtn { order: 0; }
+    .ctl.turn { grid-column: span 3; min-height: clamp(78px, 13dvh, 116px); font-size: 36px; }
+    .ctl.small { grid-column: span 2; min-height: 52px; padding: 0 4px; }
+    .hint { margin: 0; font-size: 8px; }
+    .hint .kbd { display: none; }
+  }
+  @media (max-width: 900px) and (orientation: portrait) {
+    .hud { grid-template-columns: repeat(3, 1fr); }
+    .hud .cell:nth-child(4) { grid-column: span 2; } /* viento a lo ancho */
+    .hud .label { font-size: 7.5px; margin-bottom: 5px; }
+    .hud .value { font-size: 13px; }
+    .wind-forecast { font-size: 8px; }
+    #sailPoint { font-size: 9.5px; }
+    .ranking { padding: 6px 8px; gap: 5px; }
+    .ranking .ranking-title { display: none; }
+    .ranking li { font-size: 7.5px; padding: 2px 5px; }
+  }
+  /* Apaisado (móvil girado): marcador fino arriba, campo de regatas a la
+     izquierda y clasificación + controles en la columna derecha, como
+     una portátil. Todo visible sin scroll. */
+  @media (orientation: landscape) and (max-height: 540px) {
+    .cabinet {
+      display: grid; gap: 8px;
+      grid-template-columns: minmax(0, 1fr) clamp(196px, 27vw, 264px);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      grid-template-areas: "hud hud" "stage ranking" "stage controls";
+    }
+    .hud { grid-area: hud; grid-template-columns: repeat(5, 1fr); }
+    .hud .label { font-size: 7px; margin-bottom: 3px; }
+    .hud .value { font-size: 12px; }
+    .hud .cell:nth-child(4) .value, #sailPoint { font-size: 10px; }
+    .wind-forecast { font-size: 7px; margin-top: 3px; }
+    .stage { grid-area: stage; }
+    .ranking {
+      grid-area: ranking; align-content: flex-start; overflow: hidden;
+      padding: 7px 8px;
+    }
+    .ranking li { font-size: 7.5px; padding: 2px 5px; }
+    .controls { grid-area: controls; }
+    .ctl.turn { min-height: 72px; font-size: 32px; }
+    .ctl.small { min-height: 46px; font-size: 9px; }
+    .hint { display: none; }
+    .compass { width: clamp(92px, 17cqw, 118px); }
+    /* Menú compacto en apaisado aunque el ancho supere los 640px */
+    .overlay { padding: 8px 10px; justify-content: center; }
+    .overlay h1 { font-size: 20px; margin-bottom: 2px; }
+    .overlay h2 { font-size: 18px; margin-bottom: 4px; }
+    .tagline { display: none; }
+    .pick { font-size: 9px; margin-bottom: 6px; }
+    .boats { gap: 6px; margin-bottom: 8px; }
+    .boat-opt { padding: 5px 3px; gap: 2px; font-size: 7px; border-width: 3px; min-height: 0; }
+    .boat-opt svg { width: 22px; height: 22px; }
+    .boat-opt .year, .boat-opt .skill { display: none; }
+    .howto { font-size: 8.5px; line-height: 1.6; margin-bottom: 8px; }
+    .howto .extra { display: none; }
+    .btn { font-size: 13px; padding: 12px 22px; min-height: 46px; }
+    .result { font-size: 10px; line-height: 1.8; margin-bottom: 8px; }
+    .end-ranking { font-size: 9px; gap: 2px 16px; margin-bottom: 10px; }
+  }
+  /* Escenario alto (vertical): el menú respira y los barcos se tocan
+     sin apuntar con lupa. Solo aplica donde .stage es contenedor. */
+  @container (min-height: 400px) {
+    .overlay { justify-content: center; padding: 14px; }
+    .overlay h1 { font-size: 26px; }
+    .tagline { display: block; font-size: 10px; margin-bottom: 14px; }
+    .pick { font-size: 10px; margin-bottom: 10px; }
+    .boats { gap: 8px; margin-bottom: 14px; }
+    .boat-opt { padding: 9px 4px 8px; gap: 4px; font-size: 8.5px; min-height: 76px; }
+    .boat-opt svg { width: 34px; height: 34px; }
+    .boat-opt .year, .boat-opt .skill { display: block; }
+    .howto { font-size: 9.5px; line-height: 1.9; margin-bottom: 14px; }
+    .btn { font-size: 15px; padding: 16px 28px; min-height: 56px; }
+    .result { font-size: 12px; }
+  }
+  /* Con un menú abierto la rosa sobra: se transparentaba sobre el título.
+     visibility y no opacity, porque el JS atenúa la rosa con opacity
+     en línea durante la regata y pisaría esta regla. */
+  .stage:has(.overlay:not([hidden])) .compass { visibility: hidden; }
+  html:fullscreen { background: #07122e; }
+</style>
+</head>
+<body>
+<main class="cabinet">
+  <section class="hud" aria-label="Marcador">
+    <div class="cell"><div class="label">TIEMPO</div><div class="value" id="hudTime">--</div></div>
+    <div class="cell"><div class="label">BOYA</div><div class="value" id="hudBuoy">-/8</div></div>
+    <div class="cell"><div class="label">PUNTOS</div><div class="value" id="hudScore">0</div></div>
+    <div class="cell"><div class="label">VIENTO</div><div class="value"><span id="windArrow">➤</span> <span id="hudWind">—</span></div><div class="wind-forecast" id="windForecast" title="Rolada prevista en los próximos 20 segundos; ▲▼ indica si la fuerza media sube o baja">PREVISIÓN —</div></div>
+    <div class="cell"><div class="label">NAVEGACIÓN</div><div class="value" id="sailPoint">—</div></div>
+  </section>
+
+  <section class="stage">
+    <canvas id="game" width="480" height="300" aria-label="Juego Sailmaniac: guía el velero por las boyas en orden"></canvas>
+
+    <figure class="compass" id="compass" role="img"
+      aria-label="Rosa de los vientos del Mediterráneo: la flecha amarilla indica hacia dónde sopla el viento, el nombre resaltado es el viento local de procedencia y la marca blanca del borde es el rumbo del barco">
+      <svg viewBox="0 0 180 180" aria-hidden="true" focusable="false">
+        <defs>
+          <polygon id="rosePointLong" points="90,50 97,90 90,83 83,90"></polygon>
+          <polygon id="rosePointShort" points="90,58 95,90 90,84 85,90"></polygon>
+        </defs>
+        <!-- disco octogonal semitransparente, estilo 8-bit -->
+        <polygon points="90,44 123,58 136,90 123,123 90,136 58,123 44,90 58,58"
+          fill="rgba(7,18,46,0.16)" stroke="#7fb2ff" stroke-width="3" shape-rendering="crispEdges"></polygon>
+        <polygon points="90,52 117,63 128,90 117,117 90,128 63,117 52,90 63,63"
+          fill="none" stroke="rgba(127,178,255,0.35)" stroke-width="2" stroke-dasharray="4 4"></polygon>
+        <!-- estrella de ocho puntas: norte en rojo, cardinales claras, diagonales azules.
+             Algo translúcida: en móvil la boya de esa esquina se ve a través. -->
+        <g shape-rendering="crispEdges" opacity="0.82">
+          <use href="#rosePointShort" fill="#3a86ff" transform="rotate(45 90 90)"></use>
+          <use href="#rosePointShort" fill="#7fb2ff" transform="rotate(135 90 90)"></use>
+          <use href="#rosePointShort" fill="#3a86ff" transform="rotate(225 90 90)"></use>
+          <use href="#rosePointShort" fill="#7fb2ff" transform="rotate(315 90 90)"></use>
+          <use href="#rosePointLong" fill="#dfe9ff" transform="rotate(90 90 90)"></use>
+          <use href="#rosePointLong" fill="#dfe9ff" transform="rotate(180 90 90)"></use>
+          <use href="#rosePointLong" fill="#dfe9ff" transform="rotate(270 90 90)"></use>
+          <use href="#rosePointLong" fill="#e63946"></use>
+        </g>
+        <!-- nombres locales de cada sector, tal como se nombran en el
+             Mar Menor, Cartagena y Levante -->
+        <text class="rose-name" data-sector="0" x="90" y="22">TRAMONTANA</text>
+        <text class="rose-name" data-sector="1" x="138" y="42">GREGAL</text>
+        <text class="rose-name" data-sector="2" x="157" y="90">LEVANTE</text>
+        <text class="rose-name" data-sector="3" x="138" y="138"><tspan x="138" dy="-6">SIROCO</tspan><tspan x="138" dy="12">JALOQUE</tspan></text>
+        <text class="rose-name" data-sector="4" x="90" y="158"><tspan x="90" dy="-6">MEDIODÍA</tspan><tspan x="90" dy="12">MIGJORN</tspan></text>
+        <text class="rose-name" data-sector="5" x="42" y="138"><tspan x="42" dy="-6">LEBECHE</tspan><tspan x="42" dy="12">GARBÍ</tspan></text>
+        <text class="rose-name" data-sector="6" x="23" y="90">PONIENTE</text>
+        <text class="rose-name" data-sector="7" x="42" y="42">MISTRAL</text>
+        <!-- rumbos cardinales sobre las puntas -->
+        <text class="rose-card north" data-sector="0" x="90" y="57">N</text>
+        <text class="rose-card" data-sector="1" x="113" y="67">NE</text>
+        <text class="rose-card" data-sector="2" x="123" y="90">E</text>
+        <text class="rose-card" data-sector="3" x="113" y="113">SE</text>
+        <text class="rose-card" data-sector="4" x="90" y="123">S</text>
+        <text class="rose-card" data-sector="5" x="67" y="113">SO</text>
+        <text class="rose-card" data-sector="6" x="57" y="90">O</text>
+        <text class="rose-card" data-sector="7" x="67" y="67">NO</text>
+        <!-- rumbo del barco: línea discontinua y marca blanca en el borde -->
+        <g id="compassBoat">
+          <line x1="90" y1="90" x2="90" y2="48" stroke="#ffffff" stroke-width="2"
+            stroke-dasharray="3 3" opacity="0.85"></line>
+          <polygon points="90,36 96,48 84,48" fill="#ffffff" stroke="#040a20" stroke-width="2"
+            shape-rendering="crispEdges"></polygon>
+        </g>
+        <!-- viento: flecha amarilla hacia donde sopla, cola hacia su procedencia -->
+        <g id="compassWindArrow">
+          <polygon points="90,50 99,68 93.5,68 93.5,110 102,121 90,115 78,121 86.5,110 86.5,68 81,68"
+            fill="#ffd23f" stroke="#040a20" stroke-width="2" shape-rendering="crispEdges"></polygon>
+        </g>
+        <rect x="85" y="85" width="10" height="10" fill="#e63946" stroke="#ffffff" stroke-width="2"></rect>
+      </svg>
+      <figcaption aria-hidden="true"><span class="key-wind">➤ VIENTO</span> <span class="key-boat">▲ BARCO</span></figcaption>
+    </figure>
+
+    <div class="overlay" id="menu">
+      <h1>SAILMANIAC</h1>
+      <p class="tagline">VELA LATINA DE 21 PALMOS · CN SANTA LUCÍA</p>
+      <p class="pick">ELIGE TU BARCO <span class="blink">◀ ▶</span> · LAS OTRAS NUEVE, RIVALES</p>
+      <div class="boats" id="fleetBoats" role="radiogroup" aria-label="Barco de la flota de vela latina de 21 palmos del CN Santa Lucía"></div>
+      <p class="howto">
+        Pasa las <b>8 boyas en orden</b> antes de que se acabe el tiempo y gana a la flota: la <b>clasificación</b> va bajo el campo de regatas.<span class="extra">
+        Cada boya suma <b>+6 segundos</b>. Ojo con las rocas: <b>-3 segundos</b>.<br>
+        El viento rola despacio, como el de verdad: la <b>previsión</b> del marcador
+        anuncia la rolada de los próximos 20 s. Anticípate. En la <b>rosa</b> de la
+        esquina, la flecha amarilla marca hacia dónde sopla, el nombre resaltado
+        es su procedencia y la marca blanca, tu rumbo.<br>
+        De <b>popa</b> vuelas; de <b>proa al viento</b> te paras. Entra en cada virada con
+        <b>arrancada</b>: sin velocidad el timón no manda. Si quedas <b>aproado</b>, deja
+        caer la proa a sotavento hasta coger viento. Y ojo con la <b>escora</b> en las
+        rachas: pasado de trapo, el barco frena.</span>
+      </p>
+      <button class="btn" id="startBtn">▶ ZARPAR</button>
+    </div>
+
+    <div class="overlay" id="end" hidden>
+      <h2 id="endTitle">¡REGATA COMPLETADA!</h2>
+      <p class="result" id="endText"></p>
+      <ol class="end-ranking" id="endRanking" aria-label="Clasificación final de la flota"></ol>
+      <div class="btn-row">
+        <button class="btn" id="againBtn">↻ OTRA REGATA</button>
+        <button class="btn secondary" id="menuBtn">CAMBIAR BARCO</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="pause" hidden>
+      <h2>PAUSA</h2>
+      <p class="howto">El viento te espera. Más o menos.</p>
+      <button class="btn" id="resumeBtn">▶ SEGUIR</button>
+    </div>
+  </section>
+
+  <section class="ranking" aria-label="Clasificación en directo de la flota">
+    <span class="ranking-title">FLOTA</span>
+    <ol id="rankingList"></ol>
+  </section>
+
+  <section class="controls" aria-label="Controles">
+    <button class="ctl turn" id="leftBtn" aria-label="Girar a babor (izquierda)">◀</button>
+    <button class="ctl turn" id="rightBtn" aria-label="Girar a estribor (derecha)">▶</button>
+    <button class="ctl small" id="pauseBtn" aria-label="Pausa">❚❚<br>PAUSA</button>
+    <button class="ctl small" id="soundBtn" aria-label="Activar o silenciar sonido">♪<br>SONIDO</button>
+    <button class="ctl small" id="fsBtn" aria-label="Pantalla completa">⛶<br>PANTALLA</button>
+  </section>
+
+  <p class="hint"><span class="kbd">◀ ▶ o A/D para girar · ENTER para zarpar · P pausa · </span><span class="touch-hint">Mantén pulsado ◀ o ▶, o cada mitad del campo de regatas, para virar</span></p>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var W = 480, H = 300;
+  var canvas = document.getElementById("game");
+  var ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+
+  // Flota de vela latina de 21 palmos del CN Santa Lucía. Cada barco con
+  // su color de casco y vela distintivos; skill es la pericia del rival
+  // en el juego (ángulo de ceñida, error de rumbo, trimado y reacción),
+  // no una valoración de la tripulación real.
+  var FLEET = [
+    { name: "FLECHA", label: "FLECHA", year: "1958", hull: "#e63946", dark: "#9e1b28", sail: "#ffffff", accent: "#e63946", pattern: "stripe", skill: 0.92 },
+    { name: "PERLA NEGRA", label: "PERLA NEGRA", year: "1954", hull: "#22242a", dark: "#0d0e12", sail: "#2b2f3a", accent: "#c9d6e8", pattern: "band", skill: 0.88 },
+    { name: "PINTO", label: "PINTO", year: "1940", hull: "#8a5a2b", dark: "#5d3a17", sail: "#f4e3c1", accent: "#8a5a2b", pattern: "spots", skill: 0.84 },
+    { name: "TEMPORAL", label: "TEMPORAL", year: "", hull: "#3a86ff", dark: "#1c4fa3", sail: "#dfe9ff", accent: "#ffd23f", pattern: "diagonal", skill: 0.96 },
+    { name: "GITANO", label: "GITANO", year: "1958", hull: "#7b2d8b", dark: "#4c1a57", sail: "#ffe9a8", accent: "#7b2d8b", pattern: "cross", skill: 0.90 },
+    { name: "GAVIRA", label: "GAVIRA", year: "", hull: "#2ec45e", dark: "#17753a", sail: "#ffffff", accent: "#17753a", pattern: "stripe", skill: 0.80 },
+    { name: "TRAMONTANA", label: "TRAMONTANA", year: "", hull: "#00a6a6", dark: "#006b6b", sail: "#e0ffff", accent: "#e63946", pattern: "diagonal", skill: 0.94 },
+    { name: "TAKA-TAK", label: "TAKA-TAK", year: "", hull: "#ff8c1a", dark: "#b35c08", sail: "#fff3d6", accent: "#1d3f8f", pattern: "spots", skill: 0.76 },
+    { name: "SÍGAME", label: "SÍGAME", year: "", hull: "#ff5d8f", dark: "#b52e5c", sail: "#ffffff", accent: "#ff5d8f", pattern: "band", skill: 0.86 },
+    { name: "QUESOS PEDRO DÍAZ", label: "QUESOS P. DÍAZ", year: "", hull: "#ffd23f", dark: "#c9a24d", sail: "#fff8dc", accent: "#b33a3a", pattern: "cross", skill: 0.93 }
+  ];
+  // Vientos del Mediterráneo con su nombre local en el Mar Menor,
+  // Cartagena y Levante, por sector de procedencia cada 45° desde el N:
+  // Tramontana, Gregal, Levante, Siroco o Jaloque, Mediodía o Migjorn,
+  // Lebeche o Garbí, Poniente y Mistral. El marcador usa la forma de
+  // Cartagena (Jaloque, Mediodía, Lebeche); la rosa muestra ambas.
+  var WINDS = ["TRAMONTANA", "GREGAL", "LEVANTE", "JALOQUE", "MEDIODÍA", "LEBECHE", "PONIENTE", "MISTRAL"];
+  var BUOYS = [
+    [240, 62], [412, 78], [420, 222], [240, 148],
+    [62, 222], [60, 78], [240, 232], [240, 52]
+  ];
+  var ROCKS = [[148, 112, 17], [332, 118, 19], [158, 198, 15], [330, 202, 16], [240, 105, 12]];
+
+  var state = "menu"; // menu | countdown | playing | paused | ended
+  var selectedIdx = 0;
+  var boat, racers = [], wind, timeLeft, score, buoyIdx, elapsed, countdown, particles, wake, flash, ironsTimer;
+  var best = null;
+  // Input derivado: keys = teclado O punteros táctiles/ratón activos.
+  // Cada puntero se sigue por su pointerId y se limpia al soltar/cancelar
+  // en cualquier parte de la ventana, no solo sobre el botón: soltar el
+  // dedo fuera del botón dejaba antes la tecla pegada virando en círculos.
+  var keys = { left: false, right: false };
+  var kb = { left: false, right: false };
+  var activePointers = {}; // pointerId -> "left" | "right"
+  function syncInput() {
+    var l = kb.left, r = kb.right;
+    for (var id in activePointers) {
+      if (activePointers[id] === "left") l = true; else r = true;
+    }
+    keys.left = l; keys.right = r;
+    document.getElementById("leftBtn").classList.toggle("held", l);
+    document.getElementById("rightBtn").classList.toggle("held", r);
+  }
+  function clearInput() {
+    kb.left = kb.right = false;
+    activePointers = {};
+    syncInput();
+  }
+  var tGlobal = 0;
+
+  /* ---------- sonido 8-bit ---------- */
+  var audio = null, soundOn = true;
+  function beep(freq, dur, delay, type) {
+    if (!soundOn) return;
+    try {
+      if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume();
+      var t = audio.currentTime + (delay || 0);
+      var o = audio.createOscillator(), g = audio.createGain();
+      o.type = type || "square"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.06, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(audio.destination);
+      o.start(t); o.stop(t + dur);
+    } catch (e) { /* sin sonido, sin drama */ }
+  }
+  function jingle(notes, step) {
+    notes.forEach(function (n, i) { beep(n, step * 0.95, i * step); });
+  }
+
+  /* ---------- utilidades ---------- */
+  function norm360(d) { return ((d % 360) + 360) % 360; }
+  function angDiff(a, b) { var d = Math.abs(norm360(a) - norm360(b)); return d > 180 ? 360 - d : d; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function fmtTime(s) {
+    s = Math.max(0, Math.ceil(s));
+    return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+  }
+  function interp(pts, x) {
+    for (var i = 1; i < pts.length; i++) {
+      if (x <= pts[i][0]) {
+        var t = (x - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]);
+        return lerp(pts[i - 1][1], pts[i][1], t);
+      }
+    }
+    return pts[pts.length - 1][1];
+  }
+  function efficiency(rel) {
+    // Polar realista: zona muerta hasta ~38° de proa al viento, ceñida
+    // justa a 45°, máximo en largo (150°) y popa cerrada algo más lenta
+    // por caída del viento aparente.
+    return interp([[0, 0], [38, 0], [45, 0.52], [60, 0.72], [90, 0.88],
+                   [120, 0.97], [150, 1], [180, 0.86]], rel);
+  }
+  function heelFactor(rel) {
+    // Cuánto escora según el punto de navegación: máximo ciñendo/través,
+    // poco de popa, casi nada de proa al viento (vela flameando).
+    return interp([[0, 0.1], [40, 0.85], [70, 1], [110, 0.75],
+                   [150, 0.35], [180, 0.15]], rel);
+  }
+  function sailPointName(rel) {
+    if (rel < 40) return "PROA AL VIENTO";
+    if (rel < 62) return "CEÑIDA";
+    if (rel < 105) return "TRAVÉS";
+    if (rel < 155) return "LARGO";
+    return "POPA";
+  }
+
+  /* ---------- partida ---------- */
+  function reset() {
+    // Parrilla de salida de la flota: tú en el centro de la primera fila,
+    // las otras nueve velas latinas repartidas (orden barajado) en dos filas.
+    var slots = [[240, 250], [80, 250], [160, 250], [320, 250], [400, 250],
+                 [40, 278], [120, 278], [200, 278], [280, 278], [360, 278]];
+    var rivalSlots = slots.slice(1);
+    for (var si = rivalSlots.length - 1; si > 0; si--) {
+      var sj = Math.floor(Math.random() * (si + 1));
+      var tmp = rivalSlots[si]; rivalSlots[si] = rivalSlots[sj]; rivalSlots[sj] = tmp;
+    }
+    var nextSlot = 0;
+    racers = FLEET.map(function (f, i) {
+      var isPlayer = i === selectedIdx;
+      var pos = isPlayer ? slots[0] : rivalSlots[nextSlot++];
+      return {
+        idx: i, fleet: f, isPlayer: isPlayer,
+        x: pos[0], y: pos[1], heading: 0, speed: 0, rudder: 0, heel: 0,
+        buoyIdx: 0, finished: false, finishTime: 0, rockCooldown: 0,
+        tackSide: Math.random() < 0.5 ? -1 : 1, tacking: false,
+        tackTimer: 0, stallTimer: 0, recoverTimer: 0,
+        errorPhase: Math.random() * 6.283,
+        mistakeTimer: 4 + Math.random() * 14, mistake: 0
+      };
+    });
+    boat = racers[selectedIdx];
+    // Viento como el real, en tres capas:
+    //  - media sostenida (meanFrom/meanKnots): deriva despacio, con tendencia;
+    //  - roladas cortas de pocos grados y rachas graduales alrededor de la media;
+    //  - lo que siente el barco (from/knots) es la suma, siempre suave, sin saltos.
+    var startFrom = Math.random() * 360;
+    // Salida con viento franco: nunca de proa al viento sobre el rumbo
+    // inicial (0°), que sin arrancada no hay timón para salir de ahí.
+    if (angDiff(startFrom, 0) < 50) {
+      startFrom = norm360((Math.random() < 0.5 ? -1 : 1) * (55 + Math.random() * 25));
+    }
+    var startKnots = 11 + Math.random() * 2;
+    wind = {
+      from: startFrom, knots: startKnots,
+      meanFrom: startFrom, meanKnots: startKnots,
+      trend: (Math.random() < 0.5 ? -1 : 1) * (0.1 + Math.random() * 0.35), // °/s (+ horario)
+      targetTrend: 0, trendTimer: 14 + Math.random() * 10,
+      targetKnots: startKnots, knotsTimer: 18 + Math.random() * 12,
+      clock: 0,
+      phase1: Math.random() * 6.283, phase2: Math.random() * 6.283,
+      gustPhase: Math.random() * 6.283,
+      nameIdx: Math.round(norm360(startFrom) / 45) % 8,
+      displayKnots: Math.round(startKnots)
+    };
+    wind.targetTrend = wind.trend;
+    // valor instantáneo inicial coherente con la oscilación, sin salto al zarpar
+    wind.from = norm360(wind.meanFrom + Math.sin(wind.phase1) * 3.5 + Math.sin(wind.phase2) * 2.5);
+    wind.knots = Math.max(5, wind.meanKnots + Math.sin(wind.gustPhase) * 1.5 + Math.sin(wind.phase1) * 0.9);
+    timeLeft = 75; score = 0; buoyIdx = 0; elapsed = 0;
+    particles = []; wake = []; flash = 0; ironsTimer = 0;
+    clearInput(); // ninguna regata arranca con el timón metido de antes
+  }
+  reset();
+
+  function startRace() {
+    reset();
+    document.getElementById("menu").hidden = true;
+    document.getElementById("end").hidden = true;
+    document.getElementById("pause").hidden = true;
+    state = "countdown"; countdown = 2.999;
+    updateRanking(true);
+    beep(440, 0.12);
+    maybeFullscreenOnStart();
+  }
+  function endRace(won) {
+    state = "ended";
+    clearInput();
+    var bonus = 0;
+    if (won) { bonus = Math.ceil(timeLeft) * 20; score += bonus; }
+    if (best === null || score > best) best = score;
+    var order = rankingOrder();
+    var myPos = order.indexOf(boat) + 1;
+    document.getElementById("endTitle").textContent = won
+      ? (myPos === 1 ? "¡HAS GANADO LA REGATA!" : "¡REGATA COMPLETADA!")
+      : "SE ACABÓ EL TIEMPO";
+    document.getElementById("endText").innerHTML = won
+      ? boat.fleet.name + ": <b>" + myPos + "º de " + racers.length + "</b> · Tiempo: <b>" + fmtTime(elapsed) + "</b><br>" +
+        "Bonus por tiempo sobrante: <b>+" + bonus + "</b><br>" +
+        "Puntuación: <b>" + score + "</b> · Récord: <b>" + best + "</b>"
+      : boat.fleet.name + ": <b>" + myPos + "º de " + racers.length + "</b> · Boyas: <b>" + buoyIdx + " de 8</b><br>" +
+        "Puntuación: <b>" + score + "</b> · Récord: <b>" + best + "</b><br>" +
+        "Consejo: de proa al viento no se avanza. Vira.";
+    renderEndRanking(order);
+    updateRanking(true);
+    document.getElementById("end").hidden = false;
+    if (won) jingle([523, 659, 784, 1047, 784, 1047], 0.14);
+    else jingle([392, 330, 262, 196], 0.2);
+    updateHud();
+  }
+
+  function burst(x, y, color, n) {
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2, sp = 18 + Math.random() * 45;
+      particles.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 14, life: 0.7, color: color });
+    }
+  }
+
+  /* ---------- clasificación de la flota ---------- */
+  function racerDistToBuoy(r) {
+    if (r.finished) return 0;
+    var b = BUOYS[r.buoyIdx];
+    return Math.hypot(r.x - b[0], r.y - b[1]);
+  }
+  function rankingOrder() {
+    return racers.slice().sort(function (a, b) {
+      if (a.finished && b.finished) return a.finishTime - b.finishTime;
+      if (a.finished) return -1;
+      if (b.finished) return 1;
+      if (a.buoyIdx !== b.buoyIdx) return b.buoyIdx - a.buoyIdx;
+      return racerDistToBuoy(a) - racerDistToBuoy(b);
+    });
+  }
+  var lastRankingSig = "";
+  function updateRanking(force) {
+    if (!racers.length) return;
+    var order = rankingOrder();
+    var sig = order.map(function (r) {
+      return r.idx + ":" + r.buoyIdx + (r.finished ? "F" : "") + (r.isPlayer ? "*" : "");
+    }).join("|");
+    if (!force && sig === lastRankingSig) return;
+    lastRankingSig = sig;
+    document.getElementById("rankingList").innerHTML = order.map(function (r, i) {
+      var prog = r.finished ? fmtTime(r.finishTime) : "B" + Math.min(r.buoyIdx + 1, 8);
+      return "<li" + (r.isPlayer ? ' class="me"' : r.finished ? ' class="finished"' : "") + ">" +
+        (i + 1) + " " + r.fleet.label + " · " + prog + "</li>";
+    }).join("");
+  }
+  function renderEndRanking(order) {
+    document.getElementById("endRanking").innerHTML = order.map(function (r, i) {
+      var prog = r.finished ? fmtTime(r.finishTime)
+        : "boya " + Math.min(r.buoyIdx + 1, 8) + "/8";
+      return "<li" + (r.isPlayer ? ' class="me"' : "") + ">" +
+        (i + 1) + "º " + r.fleet.name + " · " + prog + "</li>";
+    }).join("");
+  }
+
+  function updateWind(dt) {
+    wind.clock += dt;
+    // Tendencia de rolada: cambia de régimen cada ~20-30 s y se alcanza
+    // poco a poco (constante de tiempo ~8 s), nunca de golpe.
+    // Máximo 0,68 °/s: unos 14° en 20 s, un sector entero en algo más de un minuto.
+    wind.trendTimer -= dt;
+    if (wind.trendTimer <= 0) {
+      wind.trendTimer = 18 + Math.random() * 14;
+      var sign = Math.random() < 0.5 ? -1 : 1;
+      // normalmente rola con una tendencia clara; a veces, casi estable
+      wind.targetTrend = Math.random() < 0.25
+        ? sign * Math.random() * 0.15
+        : sign * (0.18 + Math.random() * 0.5);
+    }
+    wind.trend = lerp(wind.trend, wind.targetTrend, Math.min(1, dt * 0.12));
+    wind.meanFrom = norm360(wind.meanFrom + wind.trend * dt);
+
+    // Fuerza media: objetivo nuevo cada ~25-40 s, a ±2 kn del valor actual,
+    // alcanzado con constante de tiempo ~12 s. Nada de saltos de intensidad.
+    wind.knotsTimer -= dt;
+    if (wind.knotsTimer <= 0) {
+      wind.knotsTimer = 22 + Math.random() * 16;
+      wind.targetKnots = Math.max(8.5, Math.min(16, wind.meanKnots + Math.random() * 4 - 2));
+    }
+    wind.meanKnots = lerp(wind.meanKnots, wind.targetKnots, Math.min(1, dt * 0.08));
+
+    // Roladas cortas: ±6° como mucho alrededor de la media, periodos largos.
+    var osc = Math.sin(wind.clock * 0.35 + wind.phase1) * 3.5 +
+              Math.sin(wind.clock * 0.15 + wind.phase2) * 2.5;
+    wind.from = norm360(wind.meanFrom + osc);
+    // Rachas graduales: ±2,4 kn alrededor de la media, sin escalones.
+    var gust = Math.sin(wind.clock * 0.38 + wind.gustPhase) * 1.5 +
+               Math.sin(wind.clock * 0.19 + wind.phase1) * 0.9;
+    wind.knots = Math.max(5, wind.meanKnots + gust);
+
+    // Nombre y fuerza del marcador: solo cambian cuando la media sostenida
+    // entra de verdad en otro sector (histéresis de 6° / 0,9 kn), no con
+    // cada rolada corta que cruce una frontera.
+    if (angDiff(wind.meanFrom, wind.nameIdx * 45) > 28.5) {
+      wind.nameIdx = Math.round(norm360(wind.meanFrom) / 45) % 8;
+    }
+    if (Math.abs(wind.meanKnots - wind.displayKnots) > 0.9) {
+      wind.displayKnots += wind.meanKnots > wind.displayKnots ? 1 : -1;
+    }
+  }
+
+
+  function signedDiff(a, b) { return ((a - b + 540) % 360) - 180; }
+
+  // Física común a toda la flota: mismo viento, misma polar, misma
+  // inercia, escora, abatimiento y zona muerta para ti y para los rivales.
+  // trim (<1) es solo el trimado del rival según su pericia.
+  function stepBoat(r, rudderTarget, dt, trim) {
+    // Timón: se deflecta con input y vuelve a crujía al soltar.
+    var rudderStep = (rudderTarget !== 0 ? 5.5 : 9) * dt;
+    r.rudder += Math.max(-rudderStep, Math.min(rudderStep, rudderTarget - r.rudder));
+    // Sin arrancada el timón no manda.
+    var authority = Math.min(1, r.speed / 30);
+    authority = authority * authority * (3 - 2 * authority);
+    r.heading = norm360(r.heading + r.rudder * 68 * authority * dt);
+
+    var relSigned = signedDiff(r.heading, wind.from);
+    var rel = Math.abs(relSigned);
+    // Parado de proa al viento, la proa cae sola a sotavento. La caída
+    // sigue hasta coger viento de verdad (rel 55° / arrancada 22): antes
+    // se cortaba a 40°, justo donde la polar aún casi no empuja, y el
+    // barco se quedaba en equilibrio pinchando a ~40° a paso de tortuga,
+    // aparentemente fijo aunque se moviera el timón. La mecánica no
+    // cambia: sin arrancada el timón sigue sin mandar y de proa al
+    // viento no se avanza; hay que dejar caer la proa y arribar.
+    if (rel < 55 && r.speed < 22) {
+      var fallSide = relSigned > 0 ? 1 : relSigned < 0 ? -1 : (r.rudder < 0 ? -1 : 1);
+      var fallRate = 15 * (1 - r.speed / 22) * Math.min(1, (55 - rel) / 18);
+      r.heading = norm360(r.heading + fallSide * fallRate * dt);
+      relSigned = signedDiff(r.heading, wind.from);
+      rel = Math.abs(relSigned);
+    }
+
+    // Escora y freno por exceso de trapo en la racha.
+    var heelTarget = Math.max(0, Math.min(1.35, (wind.knots - 9) / 6)) * heelFactor(rel);
+    r.heel += (heelTarget - r.heel) * (1 - Math.exp(-dt / 0.8));
+    var overpowered = r.heel > 0.85;
+    var eff = efficiency(rel);
+    if (r.heel > 0.7) eff *= 1 - 0.28 * Math.min(1, (r.heel - 0.7) / 0.5);
+
+    // Inercia de barco: acelera y frena con constantes de tiempo largas.
+    var targetSpeed = wind.knots * eff * 4.4 * trim;
+    var tau = targetSpeed > r.speed ? 1.9 : (rel < 40 ? 1.8 : 3.0);
+    r.speed += (targetSpeed - r.speed) * (1 - Math.exp(-dt / tau));
+    r.speed *= Math.exp(-0.16 * Math.abs(r.rudder) * authority * dt);
+    if (r.speed < 0.05 && targetSpeed === 0) r.speed = 0;
+
+    // Abatimiento ciñendo y deriva parado de proa al viento.
+    var leeway = rel < 95 ? (95 - rel) / 95 * (2.5 + 5 * (1 - Math.min(1, r.speed / 38))) : 0;
+    var course = r.heading + (relSigned >= 0 ? 1 : -1) * leeway;
+    var courseRad = course * Math.PI / 180;
+    r.x += Math.sin(courseRad) * r.speed * dt;
+    r.y -= Math.cos(courseRad) * r.speed * dt;
+    if (rel < 40) {
+      var wrad = norm360(wind.from + 180) * Math.PI / 180;
+      var drift = 7 * (1 - Math.min(1, r.speed / 30));
+      r.x += Math.sin(wrad) * drift * dt;
+      r.y -= Math.cos(wrad) * drift * dt;
+    }
+    r.x = Math.max(14, Math.min(W - 14, r.x));
+    r.y = Math.max(14, Math.min(H - 14, r.y));
+    // Borde del campo: deslizamiento, no encaje. Si la proa apunta contra
+    // el borde estando pegado a él, el casco resbala y la proa gira hacia
+    // el rumbo paralelo (en esquina, hacia el paralelo que sale de ella;
+    // con timón metido, hacia la banda que elige el patrón) y pierde algo
+    // de arrancada. Sin esto, de popa contra el borde el barco quedaba
+    // clavado en el sitio con velocidad pero sin moverse.
+    var headRad = r.heading * Math.PI / 180;
+    var hx = Math.sin(headRad), hy = -Math.cos(headRad);
+    var pressX = (r.x <= 14 && hx < 0) ? -1 : (r.x >= W - 14 && hx > 0) ? 1 : 0;
+    var pressY = (r.y <= 14 && hy < 0) ? -1 : (r.y >= H - 14 && hy > 0) ? 1 : 0;
+    if (pressX || pressY) {
+      var candidates = (pressX && pressY)
+        ? [pressY < 0 ? 180 : 0, pressX > 0 ? 270 : 90]
+        : pressX ? [0, 180] : [90, 270];
+      var target = candidates[0], bestScore = Infinity;
+      candidates.forEach(function (c) {
+        var d = signedDiff(c, r.heading);
+        var score = Math.abs(d);
+        if (Math.abs(r.rudder) > 0.25 && Math.sign(d) !== Math.sign(r.rudder)) score += 360;
+        if (score < bestScore - 0.001 ||
+            (Math.abs(score - bestScore) <= 0.001 && d > 0)) {
+          bestScore = score; target = c;
+        }
+      });
+      var slideTurn = Math.max(-80 * dt, Math.min(80 * dt, signedDiff(target, r.heading)));
+      r.heading = norm360(r.heading + slideTurn);
+      r.speed *= Math.exp(-0.6 * dt);
+    }
+    return { rel: rel, overpowered: overpowered };
+  }
+
+  // Patrón rival: navega a la boya, ciñe por bordadas si está a barlovento
+  // y vira cuando la otra amura ya da la boya. La pericia manda en el
+  // ángulo de ceñida, el error de rumbo, los despistes y ver las rocas.
+  // Verificado en simulación con los ocho vientos: toda la flota completa
+  // el recorrido; la clave es coger arrancada en la amura actual antes de
+  // virar y comprometerse con la virada una vez lanzado, porque a poca
+  // velocidad el timón no vence la caída de proa de la zona muerta.
+  function rivalRudder(r, dt) {
+    var skill = r.fleet.skill;
+    var desired;
+    if (r.finished) {
+      desired = wind.from + 150; // ya llegó: se aleja de largo, sin estorbar
+    } else {
+      var b = BUOYS[r.buoyIdx];
+      var desiredCourse = norm360(Math.atan2(b[0] - r.x, -(b[1] - r.y)) * 180 / Math.PI);
+      var relDesired = signedDiff(desiredCourse, wind.from);
+      var distBuoy = Math.hypot(b[0] - r.x, b[1] - r.y);
+      r.mistakeTimer -= dt;
+      if (r.mistakeTimer <= 0) {
+        if (Math.random() < (1 - skill) * 1.7) {
+          // despiste breve: pinchar de más o arribar, más probable con menos pericia
+          r.mistake = (Math.random() < 0.5 ? -1 : 1) * (3 + Math.random() * 4);
+          r.mistakeTimer = 2 + Math.random() * 2.5;
+        } else {
+          r.mistake = 0;
+          r.mistakeTimer = 8 + Math.random() * 14;
+        }
+      }
+      var tackAngle = 58 - 10 * skill + r.mistake;
+      var upwind = Math.abs(relDesired) < tackAngle && distBuoy >= 30;
+      if (upwind) {
+        var relHeading = signedDiff(r.heading, wind.from);
+        var headSide = relHeading > 0 ? 1 : relHeading < 0 ? -1 : r.tackSide;
+        if (headSide === r.tackSide && Math.abs(relHeading) > 30) r.tacking = false;
+        if (headSide !== r.tackSide && r.speed >= 14) r.tacking = true;
+        if (headSide !== r.tackSide && !r.tacking) {
+          desired = wind.from + headSide * 62; // coger arrancada antes de virar
+        } else {
+          desired = wind.from + r.tackSide * (r.speed < 12 && !r.tacking ? 62 : tackAngle);
+        }
+      } else {
+        desired = desiredCourse;
+        r.tackSide = relDesired >= 0 ? 1 : -1;
+        r.tacking = false;
+      }
+      // Parado pinchando: arribar a un largo en la amura actual y salir.
+      if (r.speed < 7 && Math.abs(signedDiff(r.heading, wind.from)) < 48) r.stallTimer += dt;
+      else r.stallTimer = 0;
+      if (r.stallTimer > 6) { r.recoverTimer = 2.5; r.stallTimer = 0; }
+      if (r.recoverTimer > 0) {
+        r.recoverTimer -= dt;
+        r.tackSide = signedDiff(r.heading, wind.from) >= 0 ? 1 : -1;
+        r.tacking = false;
+        desired = wind.from + r.tackSide * 75;
+      }
+      // Borde del campo: ciñendo se vira (con arrancada), no se gira a la
+      // zona muerta; en otros rumbos se apunta al centro.
+      r.tackTimer -= dt;
+      var hx = Math.sin(desired * Math.PI / 180), hy = -Math.cos(desired * Math.PI / 180);
+      var nearEdge = (r.x < 52 && hx < -0.25) || (r.x > W - 52 && hx > 0.25) ||
+                     (r.y < 52 && hy < -0.25) || (r.y > H - 52 && hy > 0.25);
+      if (nearEdge && r.tackTimer <= 0 && r.recoverTimer <= 0 && r.speed >= 12) {
+        if (upwind) {
+          r.tackSide *= -1; r.tackTimer = 7;
+          desired = wind.from + r.tackSide * tackAngle;
+        } else {
+          var inward = norm360(Math.atan2(W / 2 - r.x, -(H / 2 - r.y)) * 180 / Math.PI);
+          desired = norm360(desired + signedDiff(inward, desired) * 0.45);
+          r.tackTimer = 3;
+        }
+      }
+      // Evitación de rocas y de la flota: limitada, solo con arrancada y
+      // nunca empujando el rumbo deseado a la zona muerta.
+      if (r.speed >= 14) {
+        var adj = 0;
+        var headRad = r.heading * Math.PI / 180;
+        for (var i = 0; i < ROCKS.length; i++) {
+          var rock = ROCKS[i];
+          var dx = r.x - rock[0], dy = r.y - rock[1];
+          var dist = Math.hypot(dx, dy);
+          var range = rock[2] + 22 + skill * 16;
+          var ahead = -(dx * Math.sin(headRad) - dy * Math.cos(headRad));
+          if (dist < range && dist > 0 && ahead > 0) {
+            var away = norm360(Math.atan2(dx, -dy) * 180 / Math.PI);
+            adj += signedDiff(away, desired) * 0.5 * (1 - dist / range);
+          }
+        }
+        for (var j = 0; j < racers.length; j++) {
+          var o = racers[j];
+          if (o === r) continue;
+          var ox = r.x - o.x, oy = r.y - o.y;
+          var od = Math.hypot(ox, oy);
+          var oAhead = -(ox * Math.sin(headRad) - oy * Math.cos(headRad));
+          if (od < 20 && od > 0 && oAhead > 0) {
+            var oAway = norm360(Math.atan2(ox, -oy) * 180 / Math.PI);
+            adj += signedDiff(oAway, desired) * 0.18 * (1 - od / 20);
+          }
+        }
+        adj = Math.max(-35, Math.min(35, adj));
+        desired = norm360(desired + adj);
+        var relDesired2 = signedDiff(desired, wind.from);
+        if (Math.abs(relDesired2) < 50) {
+          desired = wind.from + (relDesired2 >= 0 ? 1 : -1) * 50;
+        }
+      }
+    }
+    // error de rumbo del patrón, menor cuanto más pericia
+    desired += Math.sin(tGlobal * (0.5 + skill) + r.errorPhase) * (1 - skill) * 22;
+    var err = signedDiff(desired, r.heading);
+    if (Math.abs(err) < 2) return 0;
+    return Math.max(-1, Math.min(1, err / 22));
+  }
+
+  // Contacto con roca: empuje fuera más rebote con deslizamiento. Al
+  // golpear, la proa se desvía hacia la tangente de la roca (hacia la
+  // banda del timón si va de frente) y el casco resbala alrededor en vez
+  // de quedar encajado apuntando al centro. Devuelve true si es golpe
+  // nuevo (para penalización y partículas); el empuje fuera se aplica
+  // siempre que haya solape.
+  function rockContact(r, rock) {
+    var dx = r.x - rock[0], dy = r.y - rock[1];
+    var dist = Math.hypot(dx, dy);
+    if (dist >= rock[2] + 8 || dist === 0) return false;
+    r.x = rock[0] + dx / dist * (rock[2] + 9);
+    r.y = rock[1] + dy / dist * (rock[2] + 9);
+    if (r.rockCooldown > 0) return false;
+    r.rockCooldown = 1.2;
+    var headRad = r.heading * Math.PI / 180;
+    var into = Math.sin(headRad) * (-dx / dist) - Math.cos(headRad) * (-dy / dist);
+    if (into > 0.1) {
+      var away = norm360(Math.atan2(dx, -dy) * 180 / Math.PI);
+      var t1 = norm360(away + 90), t2 = norm360(away - 90), tangent;
+      var d1 = Math.abs(signedDiff(t1, r.heading));
+      var d2 = Math.abs(signedDiff(t2, r.heading));
+      if (Math.abs(d1 - d2) < 1) tangent = norm360(r.heading + (r.rudder < 0 ? -90 : 90));
+      else tangent = d1 < d2 ? t1 : t2;
+      r.heading = norm360(r.heading + signedDiff(tangent, r.heading) * 0.6);
+    }
+    r.speed *= 0.45;
+    return true;
+  }
+
+  function updateRivals(dt) {
+    racers.forEach(function (r) {
+      if (r.isPlayer) return;
+      var trim = (0.78 + 0.15 * r.fleet.skill) * (r.finished ? 0.55 : 1);
+      stepBoat(r, rivalRudder(r, dt), dt, trim);
+      if (r.rockCooldown > 0) r.rockCooldown -= dt;
+      for (var i = 0; i < ROCKS.length; i++) {
+        if (rockContact(r, ROCKS[i])) burst(r.x, r.y, "#c9d6e8", 8);
+      }
+      if (!r.finished) {
+        var b = BUOYS[r.buoyIdx];
+        if (Math.hypot(r.x - b[0], r.y - b[1]) < 26) {
+          burst(b[0], b[1], r.fleet.hull, 10);
+          r.buoyIdx++;
+          if (r.buoyIdx >= BUOYS.length) {
+            r.finished = true;
+            r.finishTime = elapsed;
+          }
+        }
+      }
+    });
+  }
+
+  function update(dt) {
+    tGlobal += dt;
+    // partículas y estela siempre
+    particles = particles.filter(function (p) {
+      p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 60 * dt;
+      return p.life > 0;
+    });
+    wake = wake.filter(function (p) { p.life -= dt; return p.life > 0; });
+    if (flash > 0) flash -= dt;
+
+    if (state === "countdown") {
+      updateWind(dt); // ya se puede leer la previsión antes de salir
+      var prev = Math.ceil(countdown);
+      countdown -= dt;
+      if (Math.ceil(countdown) !== prev && countdown > 0) beep(440, 0.12);
+      if (countdown <= 0) { state = "playing"; beep(880, 0.3); }
+      return;
+    }
+    if (state !== "playing") return;
+
+    elapsed += dt;
+    timeLeft -= dt;
+    if (timeLeft <= 0) { timeLeft = 0; endRace(false); return; }
+    if (timeLeft < 10.05 && Math.floor(timeLeft) !== Math.floor(timeLeft + dt)) beep(1175, 0.07);
+
+    updateWind(dt);
+
+    var rudderTarget = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+    var step = stepBoat(boat, rudderTarget, dt, 1);
+    // Tiempo aproado en zona muerta sin arrancada, para el aviso visual.
+    // El margen evita que parpadee al cruzar el viento virando con velocidad.
+    if (step.rel < 40 && boat.speed < 16) ironsTimer += dt;
+    else ironsTimer = 0;
+    // Roción a sotavento cuando va pasado de trapo.
+    if (step.overpowered && boat.speed > 24 && Math.random() < 0.45) {
+      burst(boat.x, boat.y, "#dff2ff", 1);
+    }
+    var rad = boat.heading * Math.PI / 180;
+    if (boat.speed > 12 && Math.random() < 0.6) {
+      wake.push({ x: boat.x - Math.sin(rad) * 10, y: boat.y + Math.cos(rad) * 10, life: 0.9 });
+    }
+
+    updateRivals(dt);
+
+    // rocas: rebote con deslizamiento (ver rockContact) y penalización
+    if (boat.rockCooldown > 0) boat.rockCooldown -= dt;
+    for (var i = 0; i < ROCKS.length; i++) {
+      if (rockContact(boat, ROCKS[i])) {
+        flash = 0.35;
+        timeLeft = Math.max(0, timeLeft - 3);
+        score = Math.max(0, score - 50);
+        burst(boat.x, boat.y, "#c9d6e8", 12);
+        beep(110, 0.25, 0, "sawtooth");
+      }
+    }
+
+    // boya objetivo
+    var b = BUOYS[buoyIdx];
+    if (Math.hypot(boat.x - b[0], boat.y - b[1]) < 26) {
+      burst(b[0], b[1], "#ffd23f", 22);
+      score += 250; timeLeft += 6; buoyIdx++;
+      boat.buoyIdx = buoyIdx;
+      if (buoyIdx >= BUOYS.length) {
+        boat.finished = true; boat.finishTime = elapsed;
+        endRace(true); return;
+      }
+      jingle([784, 1047], 0.09);
+    }
+    updateHud();
+    updateRanking();
+  }
+
+  /* ---------- dibujo ---------- */
+  function px(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); }
+
+  function drawSea() {
+    px(0, 0, W, H, "#0a3d91");
+    // bandas de profundidad
+    px(0, 0, W, 70, "#0d47a8"); px(0, 230, W, 70, "#083371");
+    // olas pixeladas deterministas
+    for (var gy = 0; gy < 15; gy++) {
+      for (var gx = 0; gx < 24; gx++) {
+        var seed = (gx * 73 + gy * 149) % 97;
+        if (seed % 3 !== 0) continue;
+        var off = Math.floor(tGlobal * 6 + seed) % 12;
+        var x = gx * 20 + (seed % 9) + off - 6;
+        var y = gy * 20 + (seed % 13);
+        px(x, y, 8, 2, seed % 2 ? "#1565d8" : "#2f7fe8");
+        px(x + 2, y + 3, 4, 2, "#0d47a8");
+      }
+    }
+    // rachas de viento
+    var wrad = norm360(wind.from + 180) * Math.PI / 180;
+    var wdx = Math.sin(wrad), wdy = -Math.cos(wrad);
+    ctx.fillStyle = "rgba(255,255,255,0.35)";
+    for (var i = 0; i < 26; i++) {
+      var s = (i * 137) % 480, s2 = (i * 89) % 300;
+      var travel = (tGlobal * (14 + wind.knots * 2.2) + i * 61) % 560 - 40;
+      var x2 = s + wdx * travel, y2 = s2 + wdy * travel;
+      x2 = ((x2 % (W + 40)) + W + 40) % (W + 40) - 20;
+      y2 = ((y2 % (H + 40)) + H + 40) % (H + 40) - 20;
+      ctx.fillRect(Math.round(x2), Math.round(y2), Math.max(2, Math.abs(wdx) * 12), Math.max(2, Math.abs(wdy) * 12));
+    }
+    // marco de arena
+    px(0, 0, W, 6, "#e8c872"); px(0, H - 6, W, 6, "#e8c872");
+    px(0, 0, 6, H, "#e8c872"); px(W - 6, 0, 6, H, "#e8c872");
+    px(6, 6, W - 12, 2, "#c9a24d"); px(6, H - 8, W - 12, 2, "#c9a24d");
+  }
+
+  function drawRocks() {
+    ROCKS.forEach(function (r) {
+      var x = r[0], y = r[1], rad = r[2];
+      px(x - rad, y - 4, rad * 2, 10, "#5b6675");
+      px(x - rad + 4, y - 10, rad * 2 - 8, 8, "#78838f");
+      px(x - 6, y - rad + 2, 14, 8, "#93a0ad");
+      px(x - rad + 6, y - 8, 5, 3, "#c3ccd6");
+      px(x + 4, y - 3, 6, 3, "#454e59");
+      // espuma
+      px(x - rad - 3, y + 6, 10, 2, "#bfe0ff"); px(x + rad - 6, y + 7, 10, 2, "#bfe0ff");
+    });
+  }
+
+  function drawBuoys() {
+    BUOYS.forEach(function (b, i) {
+      var done = i < buoyIdx, next = i === buoyIdx;
+      var bob = Math.round(Math.sin(tGlobal * 3 + i * 1.7) * 2);
+      var x = b[0], y = b[1] + bob;
+      if (next && state !== "menu") {
+        var pulse = 20 + Math.round(Math.sin(tGlobal * 5) * 4);
+        ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 3;
+        ctx.strokeRect(x - pulse, y - pulse, pulse * 2, pulse * 2);
+      }
+      var body = done ? "#5b8c5a" : (next ? "#ff8c1a" : "#c75b12");
+      px(x - 7, y - 2, 14, 9, body);
+      px(x - 7, y + 1, 14, 3, "#ffffff");
+      px(x - 3, y - 10, 6, 8, body);
+      px(x - 2, y - 14, 4, 4, next ? "#ffd23f" : "#e8e8e8");
+      px(x - 10, y + 8, 20, 2, "rgba(191,224,255,0.7)");
+      ctx.fillStyle = "#07122e";
+      ctx.font = "8px 'Press Start 2P', monospace";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(String(i + 1), x, y + 3);
+    });
+    // flecha guía hacia la siguiente boya
+    if (state === "playing" || state === "countdown") {
+      var b = BUOYS[buoyIdx];
+      var ang = Math.atan2(b[1] - boat.y, b[0] - boat.x);
+      var gx = boat.x + Math.cos(ang) * 30, gy = boat.y + Math.sin(ang) * 30;
+      ctx.save(); ctx.translate(Math.round(gx), Math.round(gy)); ctx.rotate(ang);
+      ctx.fillStyle = "#ffd23f";
+      ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-5, -6); ctx.lineTo(-2, 0); ctx.lineTo(-5, 6);
+      ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+  }
+
+  function drawRacer(r) {
+    var c = r.fleet;
+    var relSigned = signedDiff(r.heading, wind.from);
+    var side = relSigned >= 0 ? 1 : -1; // banda de sotavento
+    var rel = Math.abs(relSigned);
+    ctx.save();
+    ctx.translate(Math.round(r.x), Math.round(r.y));
+    ctx.rotate(r.heading * Math.PI / 180);
+    // sombra, desplazada a sotavento con la escora
+    px(-4 + side * r.heel * 3, -8, 10, 20, "rgba(0,0,0,0.25)");
+    // pala del timón: se ve deflectar al virar y volver a crujía al soltar
+    ctx.save(); ctx.translate(0, 10); ctx.rotate(r.rudder * 0.55);
+    px(-1, 0, 2, 8, "#8a5a2b"); ctx.restore();
+    if (r.heel > 0.55) {
+      px(side > 0 ? 7 : -12, -6, 5, 16,
+         "rgba(223,242,255," + Math.min(0.75, r.heel * 0.55).toFixed(2) + ")");
+    }
+    // casco triangular (proa arriba), con el color de cada barco
+    ctx.fillStyle = c.hull;
+    ctx.beginPath(); ctx.moveTo(0, -15); ctx.lineTo(8, 11); ctx.lineTo(-8, 11); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = c.dark;
+    ctx.beginPath(); ctx.moveTo(0, -15); ctx.lineTo(8, 11); ctx.lineTo(0, 11); ctx.closePath(); ctx.fill();
+    px(-8, 9, 16, 3, "#f4e3c1"); // cubierta popa
+    // vela mayor latina: se abre a sotavento según la amura, cae con la
+    // escora y flamea de proa al viento. Cada barco, su vela distintiva.
+    var heelShift = side * r.heel * 3.5;
+    var boom = rel < 40 ? Math.sin(tGlobal * 18 + r.idx) * 4
+                        : side * (4 + efficiency(rel) * 10) + heelShift;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(heelShift * 0.6, -13); ctx.lineTo(boom, 9); ctx.lineTo(0, 9);
+    ctx.closePath(); ctx.clip();
+    ctx.fillStyle = c.sail; ctx.fillRect(-18, -14, 36, 24);
+    ctx.fillStyle = c.accent;
+    if (c.pattern === "stripe") {
+      ctx.fillRect(-18, -7, 36, 4); ctx.fillRect(-18, 2, 36, 4);
+    } else if (c.pattern === "band") {
+      ctx.fillRect(-18, -2, 36, 6);
+    } else if (c.pattern === "diagonal") {
+      ctx.beginPath();
+      ctx.moveTo(-18, 8); ctx.lineTo(18, -12); ctx.lineTo(18, -5); ctx.lineTo(-18, 15);
+      ctx.closePath(); ctx.fill();
+    } else if (c.pattern === "cross") {
+      ctx.fillRect(boom * 0.38 - 2, -14, 4, 24);
+      ctx.fillRect(-18, -3, 36, 4);
+    } else if (c.pattern === "spots") {
+      [[0.3, -7], [0.58, -1], [0.24, 3], [0.72, 5], [0.45, 7]].forEach(function (pt) {
+        ctx.fillRect(boom * pt[0] - 2, pt[1], 4, 4);
+      });
+    }
+    ctx.fillStyle = "rgba(7,18,46,0.14)";
+    ctx.beginPath();
+    ctx.moveTo(heelShift * 0.6, -13); ctx.lineTo(boom * 0.55, 9); ctx.lineTo(0, 9);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+    // foque con el color de acento
+    ctx.fillStyle = c.accent;
+    ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(-side * 5, -2); ctx.lineTo(0, -2); ctx.closePath(); ctx.fill();
+    px(-1, -15, 2, 26, "#8a5a2b"); // mástil
+    px(-1, -17, 6, 3, c.hull);     // gallardete
+    ctx.restore();
+  }
+
+  function drawBoats() {
+    wake.forEach(function (p) {
+      px(p.x - 3, p.y - 1, 6, 2, "rgba(191,224,255," + (p.life * 0.8) + ")");
+    });
+    // rivales primero, tu barco encima con marco amarillo
+    racers.forEach(function (r) { if (!r.isPlayer) drawRacer(r); });
+    ctx.strokeStyle = "rgba(255,210,63,0.9)"; ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    ctx.strokeRect(Math.round(boat.x) - 17, Math.round(boat.y) - 17, 34, 34);
+    ctx.setLineDash([]);
+    drawRacer(boat);
+    particles.forEach(function (p) { px(p.x - 2, p.y - 2, 4, 4, p.color); });
+    // nombre visible sobre cada barco; el tuyo en amarillo
+    ctx.font = "700 7px 'Courier New', monospace";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    racers.forEach(function (r) {
+      var label = r.fleet.label;
+      var half = label.length * 2.2;
+      var lx = Math.max(half + 2, Math.min(W - half - 2, r.x));
+      var ly = r.y + ((r.isPlayer || r.idx % 2 === 0) ? -23 : 26);
+      if (ly > H - 6) ly = r.y - 23;
+      if (ly < 8) ly = r.y + 26;
+      ctx.lineWidth = 3; ctx.strokeStyle = "#040a20";
+      ctx.strokeText(label, lx, ly);
+      ctx.fillStyle = r.isPlayer ? "#ffd23f" : "#ffffff";
+      ctx.fillText(label, lx, ly);
+    });
+    if (flash > 0) { ctx.fillStyle = "rgba(255,89,100,0.25)"; ctx.fillRect(0, 0, W, H); }
+  }
+
+  function drawCountdown() {
+    if (state !== "countdown") return;
+    var n = Math.ceil(countdown);
+    ctx.fillStyle = "rgba(4,12,38,0.45)"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#ffd23f";
+    ctx.font = "64px 'Press Start 2P', monospace";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(n > 0 ? String(n) : "¡VAMOS!", W / 2, H / 2);
+  }
+
+  // Aviso breve cuando quedas aproado en la zona muerta: qué pasa y hacia
+  // qué banda arribar (la flecha es el botón que deja caer la proa a
+  // sotavento; de proa exacta valen las dos).
+  function drawIronsHint() {
+    if (state !== "playing" || ironsTimer <= 0.7) return;
+    var relSigned = signedDiff(boat.heading, wind.from);
+    var arrow = relSigned > 3 ? " ▶" : relSigned < -3 ? " ◀" : " ◀▶";
+    var text = "APROADO: DEJA CAER LA PROA" + arrow;
+    ctx.font = "8px 'Press Start 2P', monospace";
+    var w = Math.ceil(ctx.measureText(text).width) + 18;
+    var x = Math.round((W - w) / 2), y = 14;
+    ctx.fillStyle = "rgba(4,12,38,0.88)";
+    ctx.fillRect(x, y, w, 22);
+    ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 2;
+    ctx.strokeRect(x + 1, y + 1, w - 2, 20);
+    ctx.fillStyle = "#ffd23f";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(text, W / 2, y + 12);
+  }
+
+  function draw() {
+    drawSea(); drawRocks(); drawBuoys(); drawBoats(); drawIronsHint(); drawCountdown();
+  }
+
+  /* ---------- HUD ---------- */
+  var hudTime = document.getElementById("hudTime");
+  var hudBuoy = document.getElementById("hudBuoy");
+  var hudScore = document.getElementById("hudScore");
+  var hudWind = document.getElementById("hudWind");
+  var windArrow = document.getElementById("windArrow");
+  var sailPoint = document.getElementById("sailPoint");
+  var windForecast = document.getElementById("windForecast");
+  var lastForecast = "";
+  function updateHud() {
+    hudTime.textContent = state === "menu" ? "--" : fmtTime(timeLeft);
+    hudTime.className = "value" + (state === "playing" && timeLeft < 10 ? " danger" : state === "playing" && timeLeft < 25 ? " warn" : "");
+    hudBuoy.textContent = Math.min(buoyIdx + 1, 8) + "/8";
+    hudScore.textContent = score;
+    // nombre y fuerza de la media sostenida (con histéresis), no del instante
+    hudWind.textContent = WINDS[wind.nameIdx] + " " + wind.displayKnots + "kn";
+    windArrow.style.transform = "rotate(" + (norm360(wind.from + 180) - 90) + "deg)";
+    // previsión: rolada esperada en los próximos 20 s según la tendencia,
+    // más ▲/▼ si la fuerza media está subiendo o bajando
+    var proj = Math.round(wind.trend * 20);
+    var dk = wind.targetKnots - wind.meanKnots;
+    var fText, fShift = false;
+    if (state === "menu") fText = "PREVISIÓN —";
+    else if (Math.abs(proj) < 4) fText = "→ ESTABLE";
+    else { fShift = true; fText = (proj > 0 ? "↻ ROLA +" : "↺ ROLA -") + Math.abs(proj) + "°"; }
+    if (state !== "menu" && dk > 0.8) fText += " ▲";
+    else if (state !== "menu" && dk < -0.8) fText += " ▼";
+    if (fText !== lastForecast) {
+      lastForecast = fText;
+      windForecast.textContent = fText;
+      windForecast.className = "wind-forecast" + (fShift ? " shift" : "");
+    }
+    var rel = angDiff(boat.heading, wind.from);
+    var heeling = state === "playing" && boat.heel > 0.85;
+    sailPoint.textContent = state === "menu" ? "—"
+      : sailPointName(rel) + " " + Math.round(boat.speed / 4.4) + "kn" + (heeling ? " ESCORA!" : "");
+    sailPoint.className = "value" + (rel < 40 && state === "playing" ? " danger" : heeling ? " warn" : "");
+  }
+
+  /* ---------- rosa de los vientos ---------- */
+  var compassEl = document.getElementById("compass");
+  var compassWindArrow = document.getElementById("compassWindArrow");
+  var compassBoat = document.getElementById("compassBoat");
+  var roseLabels = Array.prototype.slice.call(document.querySelectorAll(".compass [data-sector]"));
+  var lastRoseSector = -1;
+  var lastCompassFaded = false;
+  function updateCompass() {
+    // Sin transición CSS: la flecha se coloca cada fotograma sobre el
+    // viento instantáneo (wind.from), así rola con exactamente la misma
+    // suavidad que el viento que siente el barco, sin saltos ni retraso.
+    // Apunta hacia donde sopla (como la flecha del marcador y las rachas
+    // del mar); la cola y el nombre resaltado marcan la procedencia.
+    compassWindArrow.setAttribute("transform", "rotate(" + norm360(wind.from + 180) + " 90 90)");
+    compassBoat.setAttribute("transform", "rotate(" + boat.heading + " 90 90)");
+    // El sector resaltado sigue al nombre sostenido del marcador
+    // (wind.nameIdx, con histéresis), no a cada rolada corta.
+    if (wind.nameIdx !== lastRoseSector) {
+      lastRoseSector = wind.nameIdx;
+      roseLabels.forEach(function (el) {
+        el.classList.toggle("active", parseInt(el.getAttribute("data-sector"), 10) === wind.nameIdx);
+      });
+    }
+    // Atenuada cuando taparía lo importante: la boya objetivo es la de
+    // su esquina (la 6) o el barco navega bajo ella. Sigue leyéndose,
+    // pero la boya y el barco se ven a través.
+    var faded = state === "playing" && (buoyIdx === 5 || (boat.x < 118 && boat.y < 118));
+    if (faded !== lastCompassFaded) {
+      lastCompassFaded = faded;
+      compassEl.style.opacity = faded ? "0.35" : "1";
+    }
+  }
+
+  /* ---------- controles ---------- */
+  // Parrilla de la flota en el menú: cualquier vela latina como barco
+  // propio; las otras nueve salen de rivales.
+  var fleetBoatsEl = document.getElementById("fleetBoats");
+  fleetBoatsEl.innerHTML = FLEET.map(function (f, i) {
+    var dots = Math.round((f.skill - 0.7) / 0.3 * 5);
+    var skillDots = "●".repeat(dots) + "○".repeat(5 - dots);
+    return '<button class="boat-opt" data-boat="' + i + '" role="radio" aria-checked="false" ' +
+      'aria-label="' + f.name + (f.year ? " (" + f.year + ")" : "") + '">' +
+      '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' +
+      '<rect x="7" y="1" width="2" height="10" fill="#8a5a2b"/>' +
+      '<path d="M9 2 L14 10 L9 10 Z" fill="' + f.sail + '"/>' +
+      '<path d="M9 5 L12 10 L9 10 Z" fill="' + f.accent + '"/>' +
+      '<path d="M7 4 L3 10 L7 10 Z" fill="' + f.accent + '"/>' +
+      '<path d="M2 11 L14 11 L12 14 L4 14 Z" fill="' + f.hull + '"/></svg>' +
+      '<span>' + f.name + '</span>' +
+      (f.year ? '<span class="year">' + f.year + '</span>' : '<span class="year">21 PALMOS</span>') +
+      '<span class="skill" title="Pericia del rival en el juego">' + skillDots + '</span>' +
+      '</button>';
+  }).join("");
+  var boatOpts = Array.prototype.slice.call(fleetBoatsEl.querySelectorAll(".boat-opt"));
+  function selectBoat(i) {
+    var prevIdx = selectedIdx;
+    selectedIdx = (i + FLEET.length) % FLEET.length;
+    boatOpts.forEach(function (el, j) {
+      el.classList.toggle("selected", j === selectedIdx);
+      el.setAttribute("aria-checked", j === selectedIdx ? "true" : "false");
+    });
+    // En el menú, tu barco pasa al centro de la parrilla tras el overlay
+    // y la clasificación lo resalta; el viento no se toca al elegir.
+    if (racers.length && state === "menu" && prevIdx !== selectedIdx) {
+      var prev = racers[prevIdx], next = racers[selectedIdx];
+      var px0 = prev.x, py0 = prev.y;
+      prev.x = next.x; prev.y = next.y;
+      next.x = px0; next.y = py0;
+      prev.isPlayer = false; next.isPlayer = true;
+      boat = next;
+    }
+    updateRanking(true);
+    beep(520 + selectedIdx * 55, 0.07);
+  }
+  boatOpts.forEach(function (el) {
+    el.addEventListener("click", function () { selectBoat(parseInt(el.dataset.boat, 10)); });
+  });
+  selectBoat(0);
+
+  // blur() tras cada click: si el botón conserva el foco, ESPACIO/ENTER
+  // durante la regata lo reactivaría (pausa o reinicio fantasma).
+  document.getElementById("startBtn").addEventListener("click", function (e) { e.currentTarget.blur(); startRace(); });
+  document.getElementById("againBtn").addEventListener("click", function (e) { e.currentTarget.blur(); startRace(); });
+  document.getElementById("menuBtn").addEventListener("click", function (e) {
+    e.currentTarget.blur();
+    document.getElementById("end").hidden = true;
+    document.getElementById("menu").hidden = false;
+    state = "menu"; reset(); updateHud(); updateRanking(true);
+  });
+  function togglePause() {
+    if (state === "playing") { state = "paused"; document.getElementById("pause").hidden = false; clearInput(); }
+    else if (state === "paused") { state = "playing"; document.getElementById("pause").hidden = true; clearInput(); }
+  }
+  document.getElementById("pauseBtn").addEventListener("click", function (e) { e.currentTarget.blur(); togglePause(); });
+  document.getElementById("resumeBtn").addEventListener("click", function (e) { e.currentTarget.blur(); togglePause(); });
+  var soundBtn = document.getElementById("soundBtn");
+  soundBtn.addEventListener("click", function (e) {
+    e.currentTarget.blur();
+    soundOn = !soundOn;
+    soundBtn.innerHTML = soundOn ? "♪<br>SONIDO" : "✕<br>SONIDO";
+    if (soundOn) beep(880, 0.08);
+  });
+
+  function holdButton(id, prop) {
+    var el = document.getElementById(id);
+    el.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      // Captura explícita del puntero: el pointerup llega a este botón
+      // aunque el dedo se deslice fuera o se levante fuera del área.
+      // Sin captura, en táctil soltar fuera no entregaba el pointerup al
+      // botón (y pointerleave no es fiable sin hover): la tecla quedaba
+      // pegada y el barco viraba en círculos sin input.
+      try { el.setPointerCapture(e.pointerId); } catch (err) { /* la red de ventana cubre */ }
+      activePointers[e.pointerId] = prop;
+      syncInput();
+    });
+    function release(e) {
+      if (activePointers[e.pointerId] === prop) {
+        delete activePointers[e.pointerId];
+        syncInput();
+      }
+    }
+    el.addEventListener("pointerup", release);
+    el.addEventListener("pointercancel", release);
+    el.addEventListener("lostpointercapture", release);
+    el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  }
+  holdButton("leftBtn", "left");
+  holdButton("rightBtn", "right");
+
+  /* ---------- timón en el propio campo de regatas ----------
+     Mantener pulsada la mitad izquierda o derecha del lienzo vira a esa
+     banda; deslizar el dedo cruzando el centro cambia de banda. Mismo
+     registro de punteros que los botones, así soltar en cualquier parte
+     centra el timón igual que con ellos. */
+  function canvasSide(e) {
+    var rect = canvas.getBoundingClientRect();
+    return e.clientX < rect.left + rect.width / 2 ? "left" : "right";
+  }
+  canvas.addEventListener("pointerdown", function (e) {
+    if (state !== "playing" && state !== "countdown") return;
+    e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* la red de ventana cubre */ }
+    activePointers[e.pointerId] = canvasSide(e);
+    syncInput();
+  });
+  canvas.addEventListener("pointermove", function (e) {
+    if (!activePointers[e.pointerId]) return;
+    var side = canvasSide(e);
+    if (activePointers[e.pointerId] !== side) {
+      activePointers[e.pointerId] = side;
+      syncInput();
+    }
+  });
+  canvas.addEventListener("lostpointercapture", function (e) {
+    if (activePointers[e.pointerId]) {
+      delete activePointers[e.pointerId];
+      syncInput();
+    }
+  });
+  canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+  /* ---------- pantalla completa ----------
+     Botón PANTALLA siempre que el navegador la permita (en iPhone no hay
+     fullscreen de elemento: ahí el botón se oculta y manda el acceso de
+     pantalla de inicio). Al girar a apaisado en plena regata se intenta
+     entrar; si el navegador exige un toque, el botón es la vía segura.
+     Al zarpar ya en apaisado con el dedo, el propio toque lo activa. */
+  var fsBtn = document.getElementById("fsBtn");
+  var fsAvailable = !!(document.fullscreenEnabled && document.documentElement.requestFullscreen);
+  if (!fsAvailable) fsBtn.style.display = "none";
+  function lockLandscape() {
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        var lp = screen.orientation.lock("landscape");
+        if (lp && lp.catch) lp.catch(function () { /* sin bloqueo, sin drama */ });
+      }
+    } catch (e) { /* idem */ }
+  }
+  function goFullscreen() {
+    if (!fsAvailable || document.fullscreenElement) return;
+    try {
+      var p = document.documentElement.requestFullscreen({ navigationUI: "hide" });
+      if (p && p.then) p.then(lockLandscape, function () {
+        try { document.documentElement.requestFullscreen(); } catch (e) { /* denegado */ }
+      });
+      else lockLandscape();
+    } catch (e) {
+      try { document.documentElement.requestFullscreen(); } catch (e2) { /* denegado */ }
+    }
+  }
+  fsBtn.addEventListener("click", function (e) {
+    e.currentTarget.blur();
+    if (document.fullscreenElement) {
+      if (document.exitFullscreen) document.exitFullscreen();
+    } else goFullscreen();
+  });
+  var coarsePointer = window.matchMedia("(pointer: coarse)");
+  var landscapeMq = window.matchMedia("(orientation: landscape)");
+  function maybeFullscreenOnStart() {
+    if (coarsePointer.matches && landscapeMq.matches) goFullscreen();
+  }
+  var userInteracted = false;
+  window.addEventListener("pointerdown", function () { userInteracted = true; }, true);
+  window.addEventListener("keydown", function () { userInteracted = true; }, true);
+  function onRotate() {
+    if (landscapeMq.matches && userInteracted && coarsePointer.matches &&
+        (state === "playing" || state === "countdown" || state === "paused")) {
+      goFullscreen();
+    }
+  }
+  if (landscapeMq.addEventListener) landscapeMq.addEventListener("change", onRotate);
+  else if (landscapeMq.addListener) landscapeMq.addListener(onRotate);
+  window.addEventListener("orientationchange", function () { setTimeout(onRotate, 60); });
+  // Red de seguridad: cualquier soltar/cancelar en la ventana limpia ese
+  // puntero llegue al elemento que llegue; perder el foco o pasar a
+  // segundo plano limpia todo el input. El timón siempre vuelve a crujía.
+  function releasePointer(e) {
+    if (activePointers[e.pointerId]) {
+      delete activePointers[e.pointerId];
+      syncInput();
+    }
+  }
+  window.addEventListener("pointerup", releasePointer);
+  window.addEventListener("pointercancel", releasePointer);
+  window.addEventListener("blur", clearInput);
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) clearInput();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var k = e.key;
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].indexOf(k) >= 0) e.preventDefault();
+    // La repetición automática no debe re-disparar acciones (pausa, reinicio).
+    if (e.repeat && ["Enter", " ", "p", "P", "r", "R", "Escape"].indexOf(k) >= 0) return;
+    if (state === "menu") {
+      if (k === "ArrowLeft" || k === "a" || k === "A") selectBoat(selectedIdx - 1);
+      else if (k === "ArrowRight" || k === "d" || k === "D") selectBoat(selectedIdx + 1);
+      else if (k === "ArrowUp" || k === "w" || k === "W") selectBoat(selectedIdx - 5);
+      else if (k === "ArrowDown" || k === "s" || k === "S") selectBoat(selectedIdx + 5);
+      else if (k === "Enter" || k === " ") startRace();
+      return;
+    }
+    if (k === "ArrowLeft" || k === "a" || k === "A" || k === "ArrowRight" || k === "d" || k === "D") {
+      // En pausa o al final no se acumula timón para después.
+      if (state !== "playing" && state !== "countdown") return;
+      if (k === "ArrowLeft" || k === "a" || k === "A") kb.left = true; else kb.right = true;
+      syncInput();
+    }
+    else if (k === "p" || k === "P" || k === "Escape") togglePause();
+    else if (state === "ended" && (k === "Enter" || k === "r" || k === "R")) startRace();
+    else if ((state === "playing" || state === "paused") && (k === "r" || k === "R")) startRace();
+  });
+  document.addEventListener("keyup", function (e) {
+    var k = e.key;
+    if (k === "ArrowLeft" || k === "a" || k === "A") { kb.left = false; syncInput(); }
+    if (k === "ArrowRight" || k === "d" || k === "D") { kb.right = false; syncInput(); }
+  });
+
+  /* ---------- bucle ---------- */
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (state === "menu" || state === "ended") tGlobal += dt; // mar vivo tras los menús
+    update(dt);
+    updateCompass();
+    draw();
+    if (state === "playing" || state === "countdown") updateHud();
+    requestAnimationFrame(frame);
+  }
+  updateHud();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

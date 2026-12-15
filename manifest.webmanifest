@@ -1,0 +1,20 @@
+{
+  "background_color": "#07122e",
+  "description": "Regata retro de vela latina de 21 palmos del CN Santa Lucía: 8 boyas, viento del Mar Menor y la flota al completo.",
+  "display": "fullscreen",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "lang": "es",
+  "name": "Sailmaniac 8-bit",
+  "orientation": "landscape",
+  "scope": ".",
+  "short_name": "Sailmaniac",
+  "start_url": ".",
+  "theme_color": "#07122e"
+}

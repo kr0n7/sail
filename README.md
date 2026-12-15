@@ -1,73 +1,33 @@
-# Sailmaniac
+# Sailmaniac 8-bit
 
-**Sailmaniac** es un juego de simulación de navegación en el que controlas un barco de vela y debes aprovechar el viento para moverte. El objetivo es aprender a navegar utilizando conceptos básicos de navegación a vela, como el viento de popa, ceñida y viento de proa.
+Regata retro de vela latina de 21 palmos del CN Santa Lucía (Cartagena): 8 boyas en orden, viento del Mar Menor que rola despacio como el de verdad y la flota al completo de rivales.
 
-## Características
+Elige tu barco entre Flecha, Perla Negra, Pinto, Temporal, Gitano, Gavira, Tramontana, Taka-Tak, Sígame y Quesos Pedro Díaz. Las otras nueve salen a regatear contigo, con clasificación en directo.
 
-- Simulación de navegación con físicas básicas.
-- Interfaz retro con fuente 8-bit.
-- Selección de colores para el barco en el menú principal.
-- Indicadores visuales para la dirección y fuerza del viento.
-- Lógica de ceñida para navegar contra el viento.
+## Jugar
 
-## Requisitos
+En el navegador, sin instalar nada: abre `index.html` o la versión publicada en GitHub Pages.
 
-- Python 3.8 o superior.
-- Biblioteca `pygame`.
+En el móvil es totalmente jugable: timón táctil grande, sin scroll, pantalla completa al girar y opción de «añadir a pantalla de inicio».
 
-## Instalación
+## Cómo se navega
 
-1. Clona este repositorio:
-   ```bash
-   git clone https://github.com/tu-usuario/sailmaniac.git
-   cd sailmaniac
+- **Timón**: flechas ◀ ▶ o A/D en teclado; botones táctiles en móvil. Al soltar, el timón vuelve a crujía.
+- El viento se nombra como aquí: Tramontana, Gregal, Levante, Jaloque, Mediodía, Lebeche, Poniente y Mistral. La rosa de los vientos de la esquina indica de dónde sopla y tu rumbo, con previsión de rolada.
+- La velocidad depende del punto de navegación: máximo en largo, menos ciñendo y nada aproado. Si te quedas aproado sin arrancada, el timón no manda: deja caer la proa a sotavento hasta coger viento, como en el agua.
+- Las rocas penalizan. La virada cuesta arrancada. Sin velocidad no hay gobierno.
 
+## Versión original en Python
 
-2. Instala las dependencias:
-   ```bash
-   pip install pygame
-   ```
+El juego nació como simulación en Python/pygame (`menu.py` + `juego.py`, fuente PressStart2P en `assets/`):
 
-3. Asegúrate de que la fuente retro `PressStart2P.ttf` esté en la carpeta `assets/fonts/`.
-
-## Cómo jugar
-
-1. Ejecuta el juego:
-   ```bash
-   python menu.py
-   ```
-
-2. En el menú principal:
-   - Usa las **flechas izquierda y derecha** para seleccionar el color del barco.
-   - Pulsa **ENTER** para comenzar el juego.
-
-3. Durante el juego:
-   - Usa las **flechas izquierda y derecha** para cambiar el ángulo del barco.
-   - Pulsa **ESPACIO** para avanzar utilizando el viento.
-
-## Controles
-
-- **Flechas izquierda/derecha**: Cambiar el ángulo del barco.
-- **Espacio**: Mover el barco.
-- **ESC**: Salir del juego.
-
-## Estructura del proyecto
-
+```bash
+git clone https://github.com/kr0n7/sail.git
+cd sail
+pip install pygame
+python menu.py
 ```
-sailmaniac/
-├── assets/
-│   └── fonts/
-│       └── PressStart2P.ttf
-├── menu.py
-├── juego.py
-└── README.md
-```
-
-## Créditos
-
-- **Fuente retro**: [Press Start 2P](https://www.fontspace.com/press-start-2p-font-19318)
 
 ## Licencia
 
-Este proyecto está bajo la licencia MIT. Consulta el archivo `LICENSE` para más detalles.
-```
+MIT. Ver `LICENSE`.
