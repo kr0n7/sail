@@ -16,7 +16,7 @@ Encima de eso hay un juego completo: modos para uno y dos jugadores, campeonato 
 
 ## Cómo se juega
 
-Guía tu barco por las **8 boyas en orden** contra el resto de la flota. La boya que toca parpadea y una flecha marca el rumbo hacia ella. Cada boya suma **+6 segundos** al reloj; chocar con una roca resta **3 segundos** y te empuja. La clasificación en directo va integrada en la pantalla.
+Guía tu barco por las **8 boyas en orden** contra el resto de la flota. La boya que toca parpadea y una flecha marca el rumbo hacia ella. Cada boya suma **+6 segundos** al reloj; chocar con una roca resta **3 segundos** y te empuja. La clasificación en directo va integrada en la pantalla. Los barcos ya no se atraviesan: al tocarse hay empujón suave y se pierde algo de arrancada, así que la salida amontonada hay que pelearla con espacio.
 
 ### Navegar
 
@@ -36,7 +36,7 @@ En la esquina del campo, la flecha amarilla y las olas marcan hacia dónde sopla
 |---|---|
 | **1 jugador** | Una regata contra los otros nueve barcos de la flota. |
 | **2 jugadores** | Pantalla compartida y mismo viento, con ocho rivales. Cada uno elige barco, incluso el mismo. |
-| **Campeonato** | 10 regatas con mapa nuevo en cada una, puntos acumulados, taller entre regatas y entrega de premios con podio para los tres primeros. |
+| **Campeonato** | 10 regatas con mapa nuevo en cada una, puntos acumulados, taller entre regatas y entrega de premios con podio para los tres primeros. Se guarda solo: si cierras a mitad, al volver puedes continuar donde lo dejaste. |
 | **Taller** | Mejora tus barcos con los puntos ganados en regata. |
 
 Según el puesto se suman **25-18-15-12-10-8-6-4-2-1** puntos. En campeonato se acumulan regata a regata, con desempate por victorias, podios y último puesto. Tus récords (mejor tiempo, victorias y nivel máximo de flota) se guardan en el navegador.
@@ -71,11 +71,11 @@ Diez barcos de la vela latina de 21 palmos del CN Santa Lucía, cada uno con su 
 | Sígame | | Maniobrable y constante |
 | Quesos Pedro Díaz | | Ceñida y maniobra, lento de serie |
 
-Los rivales navegan con la misma física y distinta pericia: cada uno ciñe, vira y comete errores a su manera.
+Los rivales navegan con la misma física, sus estadísticas de serie y distinta pericia: unos ciñen finos, otros viran tarde o llevan el rumbo imperfecto y se despistan de vez en cuando, sin ser imposibles.
 
 ## Mapas con semilla
 
-Cada regata genera un **mapa al azar**: boyas y **rocas aleatorias** con distancia mínima entre ellas y de la salida, para que ningún mapa sea imposible ni regalado. La **semilla** del mapa se ve en la cuenta atrás y al final de la regata: misma semilla, mismo mapa. Útil para la revancha.
+Cada regata genera un **mapa al azar**: boyas y **rocas aleatorias** con distancia mínima entre ellas y de la salida, para que ningún mapa sea imposible ni regalado. La **semilla** del mapa se ve en la cuenta atrás y al final de la regata: misma semilla, mismo mapa. Útil para la revancha. Al terminar una regata o el campeonato, el botón **Compartir** manda tu puesto, tiempo y semilla (o los copia al portapapeles si el navegador no ofrece compartir).
 
 ## Controles
 

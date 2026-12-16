@@ -1711,6 +1711,10 @@
           <span class="mode-title">2 JUGADORES</span>
           <span class="mode-desc">Misma pantalla, mismo viento, ocho rivales</span>
         </button>
+        <button class="mode-btn" id="continueChampBtn" hidden>
+          <span class="mode-title">CONTINUAR CAMPEONATO</span>
+          <span class="mode-desc" id="continueChampDesc">Retoma donde lo dejaste</span>
+        </button>
         <button class="mode-btn" id="modeChampBtn">
           <span class="mode-title">CAMPEONATO · 10 REGATAS</span>
           <span class="mode-desc">Mapas al azar, puntos acumulados y podio final</span>
@@ -1756,8 +1760,9 @@
       <ol class="end-ranking" id="endRanking" aria-label="Clasificación final de la flota"></ol>
       <div class="btn-row">
         <button class="btn" id="againBtn">▶ SIGUIENTE REGATA</button>
-        <button class="btn secondary" id="endTallerBtn">🔧 TALLER</button><button class="btn secondary" id="menuBtn">CAMBIAR BARCO</button><button class="btn secondary" id="endModeBtn">MODO</button>
+        <button class="btn secondary" id="endTallerBtn">🔧 TALLER</button><button class="btn secondary" id="menuBtn">CAMBIAR BARCO</button><button class="btn secondary" id="endModeBtn">MODO</button><button class="btn secondary" id="endShareBtn">COMPARTIR</button>
       </div>
+      <p class="howto" id="endShareFeedback" aria-live="polite"></p>
     </div>
 
 
@@ -1777,8 +1782,9 @@
       <p class="result" id="podiumText"></p>
       <div class="btn-row">
         <button class="btn" id="podiumAgainBtn">↻ NUEVO CAMPEONATO</button>
-        <button class="btn secondary" id="podiumTallerBtn">🔧 TALLER</button><button class="btn secondary" id="podiumMenuBtn">CAMBIAR BARCO</button><button class="btn secondary" id="podiumModeBtn">MODO</button>
+        <button class="btn secondary" id="podiumTallerBtn">🔧 TALLER</button><button class="btn secondary" id="podiumMenuBtn">CAMBIAR BARCO</button><button class="btn secondary" id="podiumModeBtn">MODO</button><button class="btn secondary" id="podiumShareBtn">COMPARTIR</button>
       </div>
+      <p class="howto" id="podiumShareFeedback" aria-live="polite"></p>
     </div>
 
     <div class="overlay" id="pause" hidden>
@@ -1806,7 +1812,7 @@
         <ul>
           <li><b>1 jugador:</b> una regata contra los otros nueve barcos.</li>
           <li><b>2 jugadores:</b> misma pantalla y mismo viento, ocho rivales. J1 en amarillo, J2 en verde; cada uno elige barco, incluso el mismo, y los puntos van al barco usado.</li>
-          <li><b>Campeonato:</b> 10 regatas con mapa nuevo en cada una, puntos acumulados y entrega de premios con podio para los tres primeros.</li>
+          <li><b>Campeonato:</b> 10 regatas con mapa nuevo en cada una, puntos acumulados y entrega de premios con podio para los tres primeros. Se guarda solo: si cierras a mitad, al volver puedes <b>continuar el campeonato</b> donde lo dejaste.</li>
           <li><b>Taller:</b> mejora tus barcos con los puntos ganados en regata.</li>
         </ul>
 
@@ -1830,7 +1836,9 @@
         <p>Cada regata genera un <b>mapa al azar</b>: boyas y <b>rocas aleatorias</b> con distancia mínima
         entre ellas y de la salida. La <b>semilla</b> del mapa se ve en la cuenta atrás y al final:
         misma semilla, mismo mapa, por si quieres revancha. Las rocas penalizan con empuje y segundos;
-        rodearlas con margen sale más barato que apurar.</p>
+        rodearlas con margen sale más barato que apurar. Y los barcos ya no se atraviesan:
+        al tocarse hay <b>empujón suave</b> y se pierde algo de arrancada, así que la salida
+        amontonada hay que pelearla con espacio.</p>
 
         <h3>LA FLOTA Y LOS BARCOS</h3>
         <p>Diez barcos de la flota de Santa Lucía: Flecha, Perla Negra, Pinto, Temporal, Gitano, Gavira,
@@ -1839,7 +1847,10 @@
         bajas y distintas en cada barco (1 a 3, fijas entre sesiones), más la mejora
         del taller en verde hasta un máximo de 6, junto a su nivel y sus puntos guardados.
         Ningún barco nace con todo al máximo: el crecimiento viene del taller.
-        Los rivales navegan con la misma física y distinta pericia.</p>
+        Los rivales navegan con la misma física, sus stats de serie y distinta pericia:
+        unos ciñen finos, otros viran tarde o llevan el rumbo imperfecto y se despistan
+        de vez en cuando. Al terminar una regata o el campeonato puedes <b>compartir tu
+        resultado</b> con puesto, tiempo y semilla del mapa.</p>
 
         <h3>TALLER RPG Y MEJORAS</h3>
         <p>Según tu puesto ganas <b>puntos de taller</b> (25-18-15-12-10-8-6-4-2-1) para el barco
@@ -2159,6 +2170,148 @@
     return u.vela + u.quilla + u.timon + u.casco;
   }
   function totalRaces() { return gameMode === "champ" ? TOTAL_RACES : 1; }
+
+  /* Campeonato en curso guardado: cerrar a mitad y seguir después.
+     Se guarda la regata que toca navegar (al zarpar, la actual; al
+     acabar una, la siguiente) con los puntos acumulados y el barco.
+     Los puntos y mejoras del taller viven en el perfil, aparte. */
+  var CHAMP_SAVE_KEY = "sailmaniac-champ-v1";
+  var lastShareText = "";
+  function cleanChampArray(v, fallback) {
+    if (!Array.isArray(v)) return FLEET.map(function () { return fallback; });
+    return FLEET.map(function (f, i) {
+      var n = Math.floor(Number(v[i]));
+      return isFinite(n) && n >= 0 ? n : fallback;
+    });
+  }
+  function normalizeSavedChamp(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    var race = Math.floor(Number(raw.raceNumber));
+    var boatIdx = Math.floor(Number(raw.selectedIdx));
+    if (!isFinite(race) || race < 1 || race > TOTAL_RACES) return null;
+    if (!isFinite(boatIdx) || boatIdx < 0 || boatIdx >= FLEET.length) return null;
+    var venues = [];
+    if (Array.isArray(raw.venueOrder)) {
+      raw.venueOrder.forEach(function (name) {
+        var v = VENUES.filter(function (x) { return x.name === name; })[0];
+        if (v && venues.indexOf(v) < 0) venues.push(v);
+      });
+    }
+    VENUES.forEach(function (v) { if (venues.indexOf(v) < 0) venues.push(v); });
+    return {
+      version: 1, raceNumber: race, selectedIdx: boatIdx,
+      champPoints: cleanChampArray(raw.champPoints, 0),
+      champWins: cleanChampArray(raw.champWins, 0),
+      champPodiums: cleanChampArray(raw.champPodiums, 0),
+      champLastPos: cleanChampArray(raw.champLastPos, 99),
+      lastRacePoints: cleanChampArray(raw.lastRacePoints, 0),
+      champScore: cleanCount(raw.champScore),
+      venueOrder: venues.map(function (v) { return v.name; })
+    };
+  }
+  function loadSavedChamp() {
+    try { return normalizeSavedChamp(JSON.parse(localStorage.getItem(CHAMP_SAVE_KEY) || "null")); }
+    catch (e) { return null; }
+  }
+  function saveChampionship(nextRace) {
+    if (gameMode !== "champ") return;
+    var race = nextRace || raceNumber;
+    if (race < 1 || race > TOTAL_RACES) return;
+    try {
+      localStorage.setItem(CHAMP_SAVE_KEY, JSON.stringify({
+        version: 1, raceNumber: race, selectedIdx: selectedIdx,
+        champPoints: champPoints, champWins: champWins,
+        champPodiums: champPodiums, champLastPos: champLastPos,
+        lastRacePoints: lastRacePoints, champScore: champScore,
+        venueOrder: venueOrder.map(function (v) { return v.name; })
+      }));
+    } catch (e) { /* sin guardado, sin drama */ }
+  }
+  function clearSavedChamp() {
+    try { localStorage.removeItem(CHAMP_SAVE_KEY); } catch (e) {}
+  }
+  function refreshContinueChamp() {
+    var btn = document.getElementById("continueChampBtn");
+    if (!btn) return null;
+    var saved = loadSavedChamp();
+    var show = !!saved && (saved.raceNumber > 1 ||
+      saved.champPoints.some(function (n) { return n > 0; }));
+    btn.hidden = !show;
+    if (show) {
+      document.getElementById("continueChampDesc").textContent =
+        "Regata " + saved.raceNumber + "/" + TOTAL_RACES + " · " +
+        FLEET[saved.selectedIdx].name + " · " + saved.champPoints[saved.selectedIdx] + " PTS";
+    }
+    return show ? saved : null;
+  }
+  function continueChampionship() {
+    var saved = loadSavedChamp();
+    if (!saved) return false;
+    gameMode = "champ"; pickFor = 1;
+    selectedIdx = saved.selectedIdx;
+    raceNumber = saved.raceNumber;
+    champPoints = saved.champPoints; champWins = saved.champWins;
+    champPodiums = saved.champPodiums; champLastPos = saved.champLastPos;
+    lastRacePoints = saved.lastRacePoints; champScore = saved.champScore;
+    venueOrder = saved.venueOrder.map(function (name) {
+      return VENUES.filter(function (v) { return v.name === name; })[0];
+    }).filter(Boolean);
+    if (!venueOrder.length) venueOrder = VENUES.slice();
+    setupRaceMap();
+    resetRace();
+    beginRace();
+    return true;
+  }
+
+  /* Compartir resultado: Web Share si el navegador lo ofrece; si no,
+     copiar al portapapeles y avisar en la propia pantalla. */
+  function buildShareText(o) {
+    var lines = ["⛵ Sailmaniac — vela latina de 21 palmos"];
+    if (o.final) {
+      lines.push(o.boatName + ": " + o.pos + "º del campeonato · " + o.points + " PTS");
+    } else {
+      lines.push(o.boatName + ": " + o.pos + "º de " + o.total +
+        (o.time ? " · Tiempo " + o.time : " · Boyas " + o.buoys + " de 8"));
+      lines.push("Regata " + o.race + "/" + o.races + " · " + o.venue);
+    }
+    lines.push("Semilla del mapa: " + o.seed + " (misma semilla, mismo mapa)");
+    return lines.join("\n");
+  }
+  function shareResult(feedbackId) {
+    var feedback = document.getElementById(feedbackId);
+    function say(msg) { if (feedback) feedback.textContent = msg; }
+    if (!lastShareText) { say("Todavía no hay resultado que compartir."); return; }
+    var url = "";
+    try { url = window.location.href.split("#")[0]; } catch (e) {}
+    if (navigator.share) {
+      navigator.share({ title: "Sailmaniac", text: lastShareText, url: url })
+        .then(function () { say("Resultado compartido."); })
+        .catch(function (err) {
+          if (err && err.name === "AbortError") { say(""); return; }
+          copyShareText(say);
+        });
+      return;
+    }
+    copyShareText(say);
+    function copyShareText(done) {
+      function fallback() {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = lastShareText + (url ? "\n" + url : "");
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          var ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          done(ok ? "Resultado copiado al portapapeles." : "No se pudo copiar el resultado.");
+        } catch (e) { done("No se pudo copiar el resultado."); }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastShareText + (url ? "\n" + url : ""))
+          .then(function () { done("Resultado copiado al portapapeles."); })
+          .catch(fallback);
+      } else fallback();
+    }
+  }
   function isHuman(r) { return r.isPlayer || r.isPlayer2; }
 
   // Estado del campeonato (se reinicia al zarpar o al cambiar de barco)
@@ -2565,7 +2718,13 @@
         tackSide: Math.random() < 0.5 ? -1 : 1, tacking: false,
         tackTimer: 0, stallTimer: 0, recoverTimer: 0,
         errorPhase: Math.random() * 6.283,
-        mistakeTimer: 4 + Math.random() * 14, mistake: 0
+        mistakeTimer: 4 + Math.random() * 14, mistake: 0,
+        bumpCooldown: 0,
+        // Carácter del rival en esta regata: pericia de la flota con
+        // una variación pequeña, y despistes según su maniobra de serie.
+        skillEff: human ? 1 : Math.max(0.68, Math.min(0.98,
+          FLEET[e.idx].skill + (Math.random() - 0.5) * 0.07)),
+        errorAmp: human ? 0 : (1 - FLEET[e.idx].skill) * 22 + (3 - FLEET[e.idx].base.man) * 2.5
       };
     });
     boat = racers[0];
@@ -2665,6 +2824,7 @@
     document.getElementById("modeMenu").hidden = true;
     document.getElementById("taller").hidden = true;
     state = "countdown"; countdown = 2.999;
+    saveChampionship(raceNumber); // cerrar a mitad retoma esta regata
     updateRanking(true);
     updateHud();
     startMusic(); // zarpar es interacción: si no sonaba, arranca aquí
@@ -2672,6 +2832,7 @@
     maybeFullscreenOnStart();
   }
   function startChampionship() {
+    if (gameMode === "champ") clearSavedChamp(); // campeonato nuevo, borrón
     resetChampionship();
     beginRace();
   }
@@ -2742,6 +2903,21 @@
     rec.maxLevel = Math.max(rec.maxLevel, boatLevel(selectedIdx), boat2 ? boatLevel(selected2Idx) : 0);
     rec.bestScore = Math.max(rec.bestScore, champScore);
     saveProfile();
+    lastShareText = buildShareText({
+      final: isFinal, boatName: boat.fleet.name,
+      pos: isFinal ? champStandings().indexOf(selectedIdx) + 1 : myPos,
+      total: racers.length, time: won ? fmtTime(elapsed) : "",
+      buoys: buoyIdx, race: raceNumber, races: TOTAL_RACES,
+      venue: currentVenue.name, seed: mapSeed,
+      points: champPoints[selectedIdx]
+    });
+    ["endShareFeedback", "podiumShareFeedback"].forEach(function (id) {
+      var el = document.getElementById(id); if (el) el.textContent = "";
+    });
+    if (gameMode === "champ") {
+      if (isFinal) clearSavedChamp();
+      else saveChampionship(raceNumber + 1); // cerrar aquí retoma la siguiente
+    }
     if (typeof refreshBoatCards === "function") refreshBoatCards();
     score = 0; // ya está sumado en el total del campeonato
     updateRanking(true);
@@ -3047,7 +3223,7 @@
   // virar y comprometerse con la virada una vez lanzado, porque a poca
   // velocidad el timón no vence la caída de proa de la zona muerta.
   function rivalRudder(r, dt) {
-    var skill = r.fleet.skill;
+    var skill = typeof r.skillEff === "number" ? r.skillEff : r.fleet.skill;
     var desired;
     if (r.finished) {
       desired = wind.from + 150; // ya llegó: se aleja de largo, sin estorbar
@@ -3060,8 +3236,11 @@
       if (r.mistakeTimer <= 0) {
         if (Math.random() < (1 - skill) * 1.7) {
           // despiste breve: pinchar de más o arribar, más probable con menos pericia
-          r.mistake = (Math.random() < 0.5 ? -1 : 1) * (3 + Math.random() * 4);
-          r.mistakeTimer = 2 + Math.random() * 2.5;
+          // virada tardía o rumbo imperfecto: más y más largos con
+          // menos pericia y menos maniobra de serie, sin ser imposibles
+          r.mistake = (Math.random() < 0.5 ? -1 : 1) *
+            (3 + Math.random() * 4 + (3 - r.fleet.base.man) * 1.2);
+          r.mistakeTimer = 2 + Math.random() * 2.5 + (1 - skill) * 2;
         } else {
           r.mistake = 0;
           r.mistakeTimer = 8 + Math.random() * 14;
@@ -3146,7 +3325,8 @@
       }
     }
     // error de rumbo del patrón, menor cuanto más pericia
-    desired += Math.sin(tGlobal * (0.5 + skill) + r.errorPhase) * (1 - skill) * 22;
+    desired += Math.sin(tGlobal * (0.5 + skill) + r.errorPhase) *
+      (typeof r.errorAmp === "number" ? r.errorAmp : (1 - skill) * 22);
     var err = signedDiff(desired, r.heading);
     if (Math.abs(err) < 2) return 0;
     return Math.max(-1, Math.min(1, err / 22));
@@ -3184,7 +3364,12 @@
   function updateRivals(dt) {
     racers.forEach(function (r) {
       if (isHuman(r)) return;
-      var trim = (0.78 + 0.15 * r.fleet.skill) * (r.finished ? 0.55 : 1);
+      var skillEff = typeof r.skillEff === "number" ? r.skillEff : r.fleet.skill;
+      // trimado según pericia y stats de serie: VEL/CEN altos ayudan un
+      // poco, con techo para que ningún rival sea inalcanzable
+      var trim = Math.min(0.95, 0.78 + 0.15 * skillEff +
+        (r.fleet.base.vel - 2) * 0.008 + (r.fleet.base.cen - 2) * 0.006) *
+        (r.finished ? 0.55 : 1);
       stepBoat(r, rivalRudder(r, dt), dt, trim);
       if (r.rockCooldown > 0) r.rockCooldown -= dt;
       for (var i = 0; i < ROCKS.length; i++) {
@@ -3202,6 +3387,42 @@
         }
       }
     });
+  }
+
+  // Choques entre barcos: empujón suave que separa los cascos y quita
+  // algo de arrancada a ambos. La física de viento no cambia; solo
+  // dejan de atravesarse. El enfriamiento evita drenar velocidad en
+  // cada fotograma mientras siguen pegados.
+  function resolveBoatCollisions(dt) {
+    var MIN_DIST = 18;
+    racers.forEach(function (r) { if (r.bumpCooldown > 0) r.bumpCooldown -= dt; });
+    for (var i = 0; i < racers.length; i++) {
+      for (var j = i + 1; j < racers.length; j++) {
+        var a = racers[i], b = racers[j];
+        var dx = b.x - a.x, dy = b.y - a.y;
+        var dist = Math.hypot(dx, dy);
+        if (dist >= MIN_DIST) continue;
+        if (dist < 0.001) { // mismo punto: separar en horizontal
+          dx = i % 2 ? 1 : -1; dy = 0; dist = 1;
+        }
+        var push = (MIN_DIST - dist) / 2;
+        var ux = dx / dist, uy = dy / dist;
+        a.x -= ux * push; a.y -= uy * push;
+        b.x += ux * push; b.y += uy * push;
+        a.x = Math.max(14, Math.min(W - 14, a.x));
+        a.y = Math.max(14, Math.min(H - 14, a.y));
+        b.x = Math.max(14, Math.min(W - 14, b.x));
+        b.y = Math.max(14, Math.min(H - 14, b.y));
+        if (a.bumpCooldown <= 0 && b.bumpCooldown <= 0) {
+          a.speed *= 0.92; b.speed *= 0.92; // pérdida leve de arrancada
+          a.bumpCooldown = 0.6; b.bumpCooldown = 0.6;
+          if (isHuman(a) || isHuman(b)) {
+            burst((a.x + b.x) / 2, (a.y + b.y) / 2, "#dff2ff", 6);
+            beep(140, 0.12, 0, "triangle");
+          }
+        }
+      }
+    }
   }
 
   function update(dt) {
@@ -3274,6 +3495,7 @@
     }
 
     updateRivals(dt);
+    resolveBoatCollisions(dt);
 
     // rocas: rebote con deslizamiento (ver rockContact) y penalización
     if (boat.rockCooldown > 0) boat.rockCooldown -= dt;
@@ -3747,6 +3969,8 @@
     });
     document.getElementById("modeMenu").hidden = false;
     state = "mode";
+    refreshContinueChamp();
+    if (typeof refreshModeSelection === "function") refreshModeSelection();
     renderRecords();
     clearInput(); updateHud();
   }
@@ -3774,32 +3998,48 @@
   // Selección de modo visible: fondo rojo, borde amarillo y cursor ▶.
   // Se mueve con el ratón, el foco o ↑/↓; ENTER activa el marcado.
   // Por defecto, campeonato, como antes con ENTER.
-  var modeBtnEls = ["modeSingleBtn", "modeDuoBtn", "modeChampBtn", "modeTallerBtn"]
+  var modeBtnEls = ["modeSingleBtn", "modeDuoBtn", "continueChampBtn", "modeChampBtn", "modeTallerBtn"]
     .map(function (id) { return document.getElementById(id); });
-  var modeSelIdx = 2;
+  var modeSelIdx = 3; // campeonato, como antes con ENTER
+  function visibleModeBtns() {
+    return modeBtnEls.filter(function (el) { return el && !el.hidden; });
+  }
   function refreshModeSelection() {
+    var vis = visibleModeBtns();
+    if (modeSelIdx >= vis.length) modeSelIdx = vis.length - 1;
     modeBtnEls.forEach(function (el, j) {
-      el.classList.toggle("mode-selected", j === modeSelIdx);
-      el.setAttribute("aria-current", j === modeSelIdx ? "true" : "false");
+      var selected = vis[modeSelIdx] === el;
+      el.classList.toggle("mode-selected", selected);
+      el.setAttribute("aria-current", selected ? "true" : "false");
     });
   }
   function setModeSelection(i) {
-    modeSelIdx = (i + modeBtnEls.length) % modeBtnEls.length;
+    var vis = visibleModeBtns();
+    modeSelIdx = ((i % vis.length) + vis.length) % vis.length;
     refreshModeSelection();
   }
   function activateModeSelection() {
-    if (modeSelIdx === 3) openTaller("mode");
-    else chooseMode(["single", "duo", "champ"][modeSelIdx]);
+    var el = visibleModeBtns()[modeSelIdx];
+    if (!el) return;
+    if (el.id === "modeTallerBtn") openTaller("mode");
+    else if (el.id === "continueChampBtn") continueChampionship();
+    else chooseMode({ modeSingleBtn: "single", modeDuoBtn: "duo", modeChampBtn: "champ" }[el.id]);
   }
-  modeBtnEls.forEach(function (el, i) {
-    el.addEventListener("mouseenter", function () { setModeSelection(i); });
-    el.addEventListener("focus", function () { setModeSelection(i); });
+  modeBtnEls.forEach(function (el) {
+    function selectThis() {
+      var vis = visibleModeBtns();
+      var i = vis.indexOf(el);
+      if (i >= 0) setModeSelection(i);
+    }
+    el.addEventListener("mouseenter", selectThis);
+    el.addEventListener("focus", selectThis);
     el.addEventListener("click", function (e) {
       e.currentTarget.blur();
-      setModeSelection(i);
+      selectThis();
       activateModeSelection();
     });
   });
+  refreshContinueChamp();
   refreshModeSelection();
   document.getElementById("menuModeBtn").addEventListener("click", function (e) {
     e.currentTarget.blur(); showModeMenu();
@@ -3812,6 +4052,12 @@
   });
   document.getElementById("podiumModeBtn").addEventListener("click", function (e) {
     e.currentTarget.blur(); showModeMenu();
+  });
+  document.getElementById("endShareBtn").addEventListener("click", function (e) {
+    e.currentTarget.blur(); shareResult("endShareFeedback");
+  });
+  document.getElementById("podiumShareBtn").addEventListener("click", function (e) {
+    e.currentTarget.blur(); shareResult("podiumShareFeedback");
   });
   /* Taller: compra de mejoras del barco, con vuelta a la pantalla
      desde la que se abrió (modo, fin de regata o podio). Desde modos
@@ -4129,8 +4375,8 @@
       else if (k === "ArrowUp" || k === "w" || k === "W") { setModeSelection(modeSelIdx - 1); beep(440 + modeSelIdx * 55, 0.06); }
       else if (k === "1") { setModeSelection(0); chooseMode("single"); }
       else if (k === "2") { setModeSelection(1); chooseMode("duo"); }
-      else if (k === "3") { setModeSelection(2); chooseMode("champ"); }
-      else if (k === "t" || k === "T") { setModeSelection(3); openTaller("mode"); }
+      else if (k === "3") { setModeSelection(visibleModeBtns().indexOf(document.getElementById("modeChampBtn"))); chooseMode("champ"); }
+      else if (k === "t" || k === "T") { setModeSelection(visibleModeBtns().indexOf(document.getElementById("modeTallerBtn"))); openTaller("mode"); }
       else if (k === "i" || k === "I") openInstructions("mode");
       else if (k === "Enter" || k === " ") activateModeSelection();
       return;
