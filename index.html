@@ -1526,6 +1526,29 @@
      botón de pantalla completa (iPhone), la pareja se centra sola. */
   html.is-mobile .cabinet.no-fs #pauseBtn{left:calc(50% - 40px)}
   html.is-mobile .cabinet.no-fs #soundBtn{left:calc(50% + 4px)}
+
+  /* ---------- móvil 17 dic (3): clasificación bajo los timones e
+     iconos de pausa/sonido centrados ---------- */
+  /* Clasificación: franja fina centrada en el borde inferior, justo
+     debajo de timones y pausa/sonido; estos suben para dejarle sitio. */
+  html.is-mobile .ranking{
+    top:auto;
+    bottom:calc(3px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    left:6px; right:6px; padding:2px 6px; border-radius:7px;
+  }
+  html.is-mobile .ranking li{font-size:10px; line-height:1.2; padding:1px 6px}
+  html.is-mobile .ctl.turn,
+  html.is-mobile.is-landscape .ctl.turn,
+  html.is-mobile .ctl.small{
+    bottom:calc(29px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  /* La rosa recupera el hueco que deja la clasificación arriba. */
+  html.is-mobile .compass{top:calc(42px + env(safe-area-inset-top,0px))}
+  html.is-mobile.is-landscape .compass{top:calc(42px + env(safe-area-inset-top,0px))}
+  /* Iconos SVG de pausa/sonido: mismo tamaño visual, centrados exactos. */
+  .ctl.small{display:flex; align-items:center; justify-content:center; padding:0; line-height:0}
+  .ctl.small svg{width:16px; height:16px; display:block; flex:0 0 auto}
+  html.is-mobile .ctl.small svg{width:15px; height:15px}
 </style>
 </head>
 <body>
@@ -1804,8 +1827,8 @@
   <section class="controls" aria-label="Controles">
     <button class="ctl turn" id="leftBtn" aria-label="Girar a babor (izquierda)">◀</button>
     <button class="ctl turn" id="rightBtn" aria-label="Girar a estribor (derecha)">▶</button>
-    <button class="ctl small" id="pauseBtn" aria-label="Pausa">❚❚</button>
-    <button class="ctl small" id="soundBtn" aria-label="Silenciar sonido y música" aria-pressed="false" title="Silenciar sonido y música">♪</button>
+    <button class="ctl small" id="pauseBtn" aria-label="Pausa"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg></button>
+    <button class="ctl small" id="soundBtn" aria-label="Silenciar sonido y música" aria-pressed="false" title="Silenciar sonido y música"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/><path d="M15 9.2a4 4 0 0 1 0 5.6M17.4 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <button class="ctl small" id="fsBtn" aria-label="Pantalla completa">⛶</button>
   </section>
 
@@ -3884,7 +3907,7 @@
     e.currentTarget.blur();
     audioUnlocked = true; // el click ya es la interacción que desbloquea
     soundOn = !soundOn;
-    soundBtn.innerHTML = soundOn ? "♪" : "✕";
+    soundBtn.innerHTML = soundOn ? '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/><path d="M15 9.2a4 4 0 0 1 0 5.6M17.4 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
     soundBtn.classList.toggle("muted", !soundOn);
     soundBtn.setAttribute("aria-pressed", soundOn ? "false" : "true");
     var label = soundOn ? "Silenciar sonido y música" : "Activar sonido y música";
