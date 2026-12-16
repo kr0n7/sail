@@ -1498,6 +1498,34 @@
     html.is-mobile .hud .value,html.is-mobile #sailPoint{font-size:12px}
     html.is-mobile #hudRaceLabel{font-size:10px}
   }
+
+  /* ---------- móvil 17 dic (2): clasificación centrada, sin sombreado,
+     HUD fuera de menús y textos que caben ---------- */
+  /* 4. En menús no se ve el HUD (el flex !important móvil lo resucitaba
+     sobre el título); tampoco clasificación ni rosa. */
+  html.is-mobile .cabinet:has(.overlay:not([hidden])) .hud,
+  html.is-mobile .cabinet:has(.overlay:not([hidden])) .ranking,
+  html.is-mobile .cabinet:has(.overlay:not([hidden])) .compass{display:none !important}
+  /* 1. Clasificación centrada de verdad: franja a todo el ancho útil
+     (el max-width:42vw de bloques anteriores la pegaba a la izquierda)
+     y contenido centrado. */
+  html.is-mobile.is-portrait .ranking,
+  html.is-mobile.is-landscape .ranking{
+    left:6px; right:6px; width:auto; max-width:none; transform:none;
+    justify-content:center; text-align:center;
+  }
+  html.is-mobile.is-portrait .ranking li,
+  html.is-mobile.is-landscape .ranking li{max-width:100%}
+  html.is-mobile .ranking ol{justify-content:center}
+  /* 3. Stats de tarjeta en una línea por fila, sin partir ni cortarse. */
+  html.is-mobile .boat-stats{white-space:nowrap; letter-spacing:0}
+  /* 5. INSTRUCCIONES entero en la barra inferior: más sitio y letra menor. */
+  html.is-mobile #menu .btn-row{grid-template-columns:minmax(0,1.25fr) minmax(0,.65fr) minmax(0,1.2fr)}
+  html.is-mobile #menu #menuInstructionsBtn{font-size:9.5px; padding:10px 2px; letter-spacing:0}
+  /* Pausa y sonido centrados de verdad entre los timones: si no hay
+     botón de pantalla completa (iPhone), la pareja se centra sola. */
+  html.is-mobile .cabinet.no-fs #pauseBtn{left:calc(50% - 40px)}
+  html.is-mobile .cabinet.no-fs #soundBtn{left:calc(50% + 4px)}
 </style>
 </head>
 <body>
@@ -1611,7 +1639,7 @@
         </button>
       </div>
       <div class="btn-row" style="margin-top:14px">
-        <button class="btn secondary" id="instructionsBtn">📖 INSTRUCCIONES</button>
+        <button class="btn secondary" id="instructionsBtn">INSTRUCCIONES</button>
       </div>
       <p class="records-line" id="recordsLine"></p>
     </div>
@@ -1637,7 +1665,7 @@
         y las rocas, <b>-3</b>. Según tu puesto sumas <b>25-18-15-12-10-8-6-4-2-1</b> puntos
         y se acumulan: al final, <b>podio para los tres primeros</b>.
       </p>
-      <div class="btn-row"><button class="btn" id="startBtn">▶ ZARPAR</button><button class="btn secondary" id="menuModeBtn">MODO</button><button class="btn secondary" id="menuInstructionsBtn">📖 INSTRUCCIONES</button></div>
+      <div class="btn-row"><button class="btn" id="startBtn">▶ ZARPAR</button><button class="btn secondary" id="menuModeBtn">MODO</button><button class="btn secondary" id="menuInstructionsBtn">INSTRUCCIONES</button></div>
     </div>
 
     <div class="overlay" id="end" hidden>
@@ -1678,14 +1706,14 @@
         <button class="btn" id="resumeBtn">▶ SEGUIR</button>
         <button class="btn secondary" id="restartBtn">↻ REINICIAR CAMPEONATO</button>
         <button class="btn secondary" id="pauseMenuBtn">CAMBIAR BARCO</button>
-        <button class="btn secondary" id="pauseInstructionsBtn">📖 INSTRUCCIONES</button>
+        <button class="btn secondary" id="pauseInstructionsBtn">INSTRUCCIONES</button>
       </div>
     </div>
 
     <div class="overlay" id="instructions" hidden>
       <div class="manual">
         <div class="manual-back top"><button class="btn" id="instructionsBackTopBtn">▶ VOLVER</button></div>
-        <h2>📖 INSTRUCCIONES</h2>
+        <h2>INSTRUCCIONES</h2>
 
         <h3>EL OBJETIVO</h3>
         <p>Guía tu vela latina de 21 palmos del CN Santa Lucía por las <b>8 boyas en orden</b>
@@ -3200,11 +3228,11 @@
   function drawSea() {
     px(0, 0, W, H, currentTheme.sea);
     // bandas de profundidad, con la luz de esta pantalla
-    var band = Math.round(Math.min(W, H) * 70 / 300);
-    px(0, 0, W, band, currentTheme.top);
-    // En móvil, sin banda oscura inferior: el mar llega hasta abajo y
-    // timón/utilidades flotan translúcidos sobre él.
+    // En móvil, mar uniforme: sin banda clara arriba ni oscura abajo,
+    // para que no quede sombreado bajo instrumentos/clasificación/timón.
     if (!document.documentElement.classList.contains("is-mobile")) {
+      var band = Math.round(Math.min(W, H) * 70 / 300);
+      px(0, 0, W, band, currentTheme.top);
       px(0, H - band, W, band, currentTheme.bottom);
     }
     // Olas: crestas pixeladas perpendiculares al viento que viajan
@@ -3560,7 +3588,7 @@
     return "VEL " + bar(f.base.vel, up.vela) +
            "<br>CEN " + bar(f.base.cen, up.quilla) +
            "<br>MAN " + bar(f.base.man, up.timon) +
-           "<br>NIVEL " + boatLevel(i) + "/12 · 🔧 " + boatWallet(i) + " PTS";
+           "<br>NV " + boatLevel(i) + "/12 · 🔧" + boatWallet(i) + "p";
   }
   fleetBoatsEl.innerHTML = FLEET.map(function (f, i) {
     var dots = Math.round((f.skill - 0.7) / 0.3 * 5);
@@ -3937,7 +3965,7 @@
      Al zarpar ya en apaisado con el dedo, el propio toque lo activa. */
   var fsBtn = document.getElementById("fsBtn");
   var fsAvailable = !!(document.fullscreenEnabled && document.documentElement.requestFullscreen);
-  if (!fsAvailable) fsBtn.style.display = "none";
+  if (!fsAvailable) { fsBtn.style.display = "none"; document.querySelector(".cabinet").classList.add("no-fs"); }
   function lockLandscape() {
     try {
       if (screen.orientation && screen.orientation.lock) {
