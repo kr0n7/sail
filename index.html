@@ -1188,8 +1188,9 @@
     background:rgba(4,12,38,.97); box-shadow:0 -8px 18px rgba(4,12,38,.85);
   }
   #instructions{padding-top:calc(8px + env(safe-area-inset-top,0px))}
-  .manual .manual-back.top{top:0;background:#040c26;padding:10px 0;box-shadow:0 8px 16px rgba(4,12,38,.9)}
-  .manual .manual-back:not(.top){position:sticky;bottom:calc(64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:#040c26;padding:10px 0;z-index:8}
+  .manual .manual-back{position:sticky;bottom:0;background:#040c26;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));margin:18px 0 0;z-index:8;box-shadow:0 -8px 16px rgba(4,12,38,.9)}
+  .manual .manual-back .btn{min-height:44px;padding:10px 22px;font-size:12px}
+  #instructions{padding-bottom:0}
   .boat-name{display:flex;align-items:center;justify-content:center;min-height:2.7em;font-size:11px;line-height:1.35;overflow-wrap:anywhere}
   #pause .btn-row{width:min(640px,100%)}
   #pause .btn{min-height:56px}
@@ -1793,7 +1794,6 @@
 
     <div class="overlay" id="instructions" hidden>
       <div class="manual">
-        <div class="manual-back top"><button class="btn" id="instructionsBackTopBtn">▶ VOLVER</button></div>
         <h2>INSTRUCCIONES</h2>
 
         <h3>EL OBJETIVO</h3>
@@ -3926,7 +3926,6 @@
   document.getElementById("menuInstructionsBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openInstructions("menu"); });
   document.getElementById("pauseInstructionsBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openInstructions("pause"); });
   document.getElementById("instructionsBackBtn").addEventListener("click", function (e) { e.currentTarget.blur(); closeInstructions(); });
-  document.getElementById("instructionsBackTopBtn").addEventListener("click", function (e) { e.currentTarget.blur(); closeInstructions(); });
 
   // blur() tras cada click: si el botón conserva el foco, ESPACIO/ENTER
   // durante la regata lo reactivaría (pausa o reinicio fantasma).
