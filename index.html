@@ -1574,6 +1574,24 @@
   html.is-mobile.is-landscape .compass{
     top:calc(42px + env(safe-area-inset-top,0px));
   }
+
+  /* ---------- móvil 17 dic (5): clasificación sin sombra inferior ----------
+     La franja quedaba a 3px del borde con su box-shadow heredado
+     (0 4px 0) asomando debajo como banda oscura. Pegada al borde
+     inferior, sin sombra y con el safe-area dentro del relleno. */
+  html.is-mobile .ranking,
+  html.is-mobile.is-portrait .ranking,
+  html.is-mobile.is-landscape .ranking{
+    bottom:0; box-shadow:none;
+    border-bottom:0; border-radius:7px 7px 0 0;
+    padding-bottom:calc(2px + env(safe-area-inset-bottom,0px));
+  }
+  html.is-mobile .ranking li{box-shadow:none}
+  html.is-mobile .ctl.turn,
+  html.is-mobile.is-landscape .ctl.turn,
+  html.is-mobile .ctl.small{
+    bottom:calc(26px + env(safe-area-inset-bottom,0px));
+  }
 </style>
 </head>
 <body>
