@@ -566,25 +566,154 @@
      en línea durante la regata y pisaría esta regla. */
   .stage:has(.overlay:not([hidden])) .compass { visibility: hidden; }
   html:fullscreen { background: #07122e; }
-  /* Modos, taller RPG y récords */
-  .mode-btns { display:flex; flex-direction:column; gap:12px; width:min(420px,92%); }
-  .mode-btns .btn { width:100%; }
-  .records-line { font-size:clamp(8px,2vw,10px); color:#a9ccff; line-height:2; margin:16px 0 0; }
-  .records-line b { color:#ffd23f; font-weight:normal; }
-  .boat-stats { font-size:7px; color:#a9ccff; line-height:1.7; letter-spacing:1px; }
-  .boat-stats .bar { color:#ffd23f; }
-  .boat-opt.selected2 { border-color:#2ec45e; background:#0d3a24; }
-  .taller-cols { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; width:min(760px,100%); }
-  .taller-col { background:#0b1e4b; border:4px solid #1d3f8f; box-shadow:0 5px 0 #040a20; padding:12px; width:min(340px,94vw); }
-  .taller-col h3 { margin:0 0 6px; font-size:12px; color:#ffd23f; line-height:1.6; }
-  .taller-wallet { font-size:10px; color:#fff; margin-bottom:10px; line-height:1.8; }
-  .up-row { display:flex; align-items:center; gap:8px; margin:8px 0; text-align:left; }
-  .up-info { flex:1; font-size:8px; line-height:1.7; color:#cfe4ff; }
-  .up-info b { color:#fff; font-weight:normal; }
-  .up-pips { color:#ffd23f; letter-spacing:2px; }
-  .up-buy { font-family:inherit; cursor:pointer; background:#2ec45e; color:#07122e; border:0;
-    box-shadow:0 4px 0 #14532d; padding:10px 10px; font-size:9px; min-height:40px; }
-  .up-buy:disabled { background:#33415e; color:#8fa8cc; box-shadow:0 4px 0 #040a20; cursor:default; }
+  /* ---------- pantallas de inicio grandes y legibles ----------
+     Modos, elección de barco y taller: botones a todo ancho útil,
+     texto grande y selección inequívoca (fondo + borde + cursor ▶).
+     Las descripciones van en monoespaciada gruesa: la fuente pixel
+     a tamaño pequeño no se lee en el móvil. Solo pantallas de
+     inicio; la regata, la rosa y el layout de juego no se tocan. */
+  #modeMenu h1 { font-size:clamp(24px,5vw,38px); margin-bottom:4px; }
+  #modeMenu .tagline { display:none; }
+  #modeMenu .pick, #menu .pick {
+    font-size:clamp(13px,3vw,19px); color:#ffd23f; letter-spacing:1px;
+    margin:0 0 14px; text-shadow:3px 3px 0 #040a20;
+  }
+  .mode-btns { display:flex; flex-direction:column; gap:12px; width:min(640px,calc(100% - 8px)); }
+  .mode-btn {
+    position:relative; width:100%; min-height:72px; cursor:pointer;
+    font-family:inherit; text-align:left; color:#fff;
+    background:#0b1e4b; border:4px solid #1d3f8f;
+    box-shadow:0 6px 0 #040a20; padding:14px 18px 14px 54px;
+    display:flex; flex-direction:column; justify-content:center; gap:7px;
+  }
+  .mode-btn .mode-title { font-size:clamp(15px,3.4vw,22px); line-height:1.35; letter-spacing:1px; }
+  .mode-btn .mode-desc {
+    font-family:"Courier New",monospace; font-weight:700;
+    font-size:clamp(13px,2.6vw,16px); line-height:1.35; color:#a9ccff;
+  }
+  .mode-btn::before {
+    content:"▶"; position:absolute; left:16px; top:50%;
+    transform:translateY(-50%); font-size:22px; color:transparent;
+  }
+  .mode-btn.mode-selected, .mode-btn:hover, .mode-btn:focus-visible {
+    background:#e63946; border-color:#ffd23f; outline:none;
+    box-shadow:0 6px 0 #7d1620, 0 0 0 3px #040a20;
+    transform:translateX(6px);
+  }
+  .mode-btn.mode-selected::before, .mode-btn:hover::before,
+  .mode-btn:focus-visible::before { color:#ffd23f; animation:blink 1s steps(2) infinite; }
+  .mode-btn.mode-selected .mode-desc, .mode-btn:hover .mode-desc,
+  .mode-btn:focus-visible .mode-desc { color:#fff; }
+  .mode-btn:active { transform:translate(6px,4px); box-shadow:0 2px 0 #7d1620; }
+  @media (prefers-reduced-motion: reduce) {
+    .mode-btn::before { animation:none !important; }
+  }
+  .records-line {
+    font-family:"Courier New",monospace; font-weight:700;
+    font-size:clamp(13px,2.8vw,16px); color:#cfe4ff; line-height:1.55; margin:16px 0 0;
+  }
+  .records-line b { color:#ffd23f; }
+  #modeMenu .splash-hint {
+    font-family:"Courier New",monospace; font-weight:700;
+    font-size:clamp(12px,2.6vw,15px); color:#7fb2ff; margin:12px 0 0; line-height:1.5;
+  }
+  /* Elección de barco: nombre y stats legibles, elegido inconfundible */
+  #menu .boats { width:min(920px,100%); gap:10px; }
+  #menu .boat-opt {
+    position:relative; font-size:11px; line-height:1.45;
+    padding:10px 6px 8px; gap:4px; min-height:138px;
+  }
+  #menu .boat-opt svg { width:38px; height:38px; }
+  #menu .boat-opt .year { font-size:9px; }
+  #menu .boat-opt .skill { display:none; }
+  .boat-stats {
+    font-family:"Courier New",monospace; font-weight:700;
+    font-size:14px; color:#cfe4ff; line-height:1.35; letter-spacing:1px;
+  }
+  .boat-stats .bar { color:#ffd23f; font-size:15px; }
+  #menu .boat-opt.selected {
+    border-color:#ffd23f; background:#7d1620;
+    box-shadow:0 6px 0 #040a20, 0 0 0 3px #ffd23f;
+    transform:translateY(-4px);
+  }
+  #menu .boat-opt.selected::before, #menu .boat-opt.selected2::before {
+    position:absolute; top:-14px; left:50%; transform:translateX(-50%);
+    font-size:11px; line-height:1; padding:5px 8px; white-space:nowrap;
+    color:#07122e; background:#ffd23f; border:3px solid #040a20; z-index:2;
+  }
+  #menu .boat-opt.selected::before { content:"▶ J1"; }
+  .boat-opt.selected2 { border-color:#2ec45e; background:#0d3a24;
+    box-shadow:0 6px 0 #040a20, 0 0 0 3px #2ec45e; transform:translateY(-4px); }
+  #menu .boat-opt.selected2::before { content:"▶ J2"; background:#2ec45e; }
+  #menu #startBtn { font-size:clamp(15px,3.2vw,20px); padding:18px 34px; min-height:64px; }
+  #menu #menuModeBtn { font-size:13px; padding:16px 22px; min-height:64px; }
+  /* Taller: filas grandes, coste claro en el botón */
+  #taller h2 { font-size:clamp(24px,5vw,36px); }
+  #taller .howto {
+    font-family:"Courier New",monospace; font-weight:700;
+    font-size:clamp(14px,2.8vw,17px); line-height:1.5; max-width:720px; margin-bottom:14px;
+  }
+  .taller-cols { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; width:min(880px,100%); }
+  .taller-col { background:#0b1e4b; border:4px solid #1d3f8f; box-shadow:0 6px 0 #040a20;
+    padding:16px; width:min(430px,100%); }
+  .taller-col h3 { margin:0 0 10px; font-size:clamp(14px,3vw,18px); color:#ffd23f; line-height:1.5; }
+  .taller-wallet {
+    font-size:clamp(13px,2.8vw,16px); color:#07122e; background:#ffd23f;
+    border:3px solid #040a20; padding:10px 12px; margin-bottom:14px; line-height:1.5;
+  }
+  .up-row {
+    display:flex; align-items:center; gap:14px; margin:10px 0; text-align:left;
+    background:#07122e; border:3px solid #1d3f8f; padding:14px;
+  }
+  .up-info { flex:1; min-width:0; color:#cfe4ff; }
+  .up-info b { display:block; color:#fff; font-weight:normal;
+    font-size:clamp(13px,2.8vw,16px); line-height:1.5; margin-bottom:4px; }
+  .up-pips { display:block; color:#ffd23f; font-size:18px; letter-spacing:5px; line-height:1.3; }
+  .up-desc { display:block; font-family:"Courier New",monospace; font-weight:700;
+    font-size:clamp(13px,2.6vw,15px); line-height:1.4; margin-top:4px; }
+  .up-buy { font-family:inherit; cursor:pointer; background:#2ec45e; color:#07122e; border:3px solid #040a20;
+    box-shadow:0 5px 0 #14532d; padding:12px 14px; font-size:12px; line-height:1.6;
+    min-width:132px; min-height:64px; flex-shrink:0; }
+  .up-buy .up-cost { display:block; font-size:16px; }
+  .up-buy:active:not(:disabled) { transform:translateY(3px); box-shadow:0 2px 0 #14532d; }
+  .up-buy:disabled { background:#33415e; color:#a9bede; box-shadow:0 5px 0 #040a20; cursor:default; }
+  #tallerBackBtn { font-size:clamp(15px,3.2vw,20px); padding:18px 40px; min-height:64px; }
+  /* Móvil: sigue grande; solo se recorta el adorno para que quepa */
+  @media (max-width:640px) {
+    #modeMenu h1 { font-size:24px; }
+    #modeMenu .tagline { display:block; font-size:9px; margin-bottom:8px; }
+    .mode-btns { gap:12px; }
+    .mode-btn { min-height:76px; padding:13px 14px 13px 48px; }
+    .mode-btn::before { left:13px; font-size:20px; }
+    #menu .boats { grid-template-columns:repeat(5,1fr); gap:6px; }
+    #menu .boat-opt { font-size:8.5px; min-height:128px; padding:10px 2px 8px; gap:4px; }
+    #menu .boat-opt svg { width:34px; height:34px; }
+    #menu .boat-opt .year, #menu .boat-opt .skill { display:none; }
+    .boat-stats { font-size:12px; }
+    .boat-stats .bar { font-size:13px; }
+    .up-row { gap:10px; padding:12px; }
+    .up-buy { min-width:112px; min-height:60px; padding:10px; }
+  }
+  /* Apaisado bajo: botones aún grandes, título y adornos mínimos */
+  @media (orientation:landscape) and (max-height:540px) {
+    #modeMenu h1, #menu h1 { font-size:20px; margin-bottom:2px; }
+    #modeMenu .tagline, #menu .tagline { display:none; }
+    #modeMenu .pick, #menu .pick { font-size:14px; margin-bottom:10px; }
+    .mode-btns { display:grid; grid-template-columns:1fr 1fr; gap:10px; width:min(760px,calc(100% - 8px)); }
+    .mode-btn { min-height:68px; padding:10px 12px 10px 46px; gap:4px; }
+    .mode-btn .mode-title { font-size:15px; }
+    .mode-btn .mode-desc { font-size:14px; }
+    .records-line { margin-top:10px; font-size:14px; }
+    #modeMenu .splash-hint { display:none; }
+    #menu .boat-opt { min-height:112px; font-size:9px; padding:8px 3px; }
+    #menu .boat-opt svg { width:30px; height:30px; }
+    #menu .boat-opt .year, #menu .boat-opt .skill { display:none; }
+    .boat-stats { font-size:12.5px; line-height:1.4; }
+    #taller h2 { font-size:22px; }
+    #taller .howto { font-size:14px; margin-bottom:10px; }
+    .up-row { padding:10px 12px; margin:8px 0; }
+    .up-buy { min-height:56px; }
+  }
   .ranking li.me2 { color:#07122e; background:#2ec45e; border-color:#2ec45e; }
   @media (max-width:900px) { .ranking li.me2 { display:block; background:rgba(46,196,94,.92); } }
 
@@ -682,11 +811,23 @@
       <h1>SAILMANIAC</h1>
       <p class="tagline">VELA LATINA DE 21 PALMOS · CN SANTA LUCÍA</p>
       <p class="pick">ELIGE MODO</p>
-      <div class="mode-btns">
-        <button class="btn" id="modeSingleBtn">1 JUGADOR · REGATA</button>
-        <button class="btn" id="modeDuoBtn">2 JUGADORES · MISMA PANTALLA</button>
-        <button class="btn" id="modeChampBtn">CAMPEONATO · 10 REGATAS</button>
-        <button class="btn secondary" id="modeTallerBtn">🔧 TALLER · MEJORAS</button>
+      <div class="mode-btns" role="menu" aria-label="Modos de juego">
+        <button class="mode-btn" id="modeSingleBtn">
+          <span class="mode-title">1 JUGADOR</span>
+          <span class="mode-desc">Una regata contra la flota de Santa Lucía</span>
+        </button>
+        <button class="mode-btn" id="modeDuoBtn">
+          <span class="mode-title">2 JUGADORES</span>
+          <span class="mode-desc">Misma pantalla, mismo viento, ocho rivales</span>
+        </button>
+        <button class="mode-btn" id="modeChampBtn">
+          <span class="mode-title">CAMPEONATO · 10 REGATAS</span>
+          <span class="mode-desc">Mapas al azar, puntos acumulados y podio final</span>
+        </button>
+        <button class="mode-btn" id="modeTallerBtn">
+          <span class="mode-title">🔧 TALLER</span>
+          <span class="mode-desc">Gasta tus puntos en vela, quilla, timón y casco</span>
+        </button>
       </div>
       <p class="records-line" id="recordsLine"></p>
       <p class="splash-hint">J1: FLECHAS ◀ ▶ · J2: A / D · EN MÓVIL, CUARTOS DE PANTALLA</p>
@@ -2549,12 +2690,36 @@
     startMusic();
     beep(659, 0.09);
   }
-  ["modeSingleBtn", "modeDuoBtn", "modeChampBtn"].forEach(function (id, i) {
-    document.getElementById(id).addEventListener("click", function (e) {
+  // Selección de modo visible: fondo rojo, borde amarillo y cursor ▶.
+  // Se mueve con el ratón, el foco o ↑/↓; ENTER activa el marcado.
+  // Por defecto, campeonato, como antes con ENTER.
+  var modeBtnEls = ["modeSingleBtn", "modeDuoBtn", "modeChampBtn", "modeTallerBtn"]
+    .map(function (id) { return document.getElementById(id); });
+  var modeSelIdx = 2;
+  function refreshModeSelection() {
+    modeBtnEls.forEach(function (el, j) {
+      el.classList.toggle("mode-selected", j === modeSelIdx);
+      el.setAttribute("aria-current", j === modeSelIdx ? "true" : "false");
+    });
+  }
+  function setModeSelection(i) {
+    modeSelIdx = (i + modeBtnEls.length) % modeBtnEls.length;
+    refreshModeSelection();
+  }
+  function activateModeSelection() {
+    if (modeSelIdx === 3) openTaller("mode");
+    else chooseMode(["single", "duo", "champ"][modeSelIdx]);
+  }
+  modeBtnEls.forEach(function (el, i) {
+    el.addEventListener("mouseenter", function () { setModeSelection(i); });
+    el.addEventListener("focus", function () { setModeSelection(i); });
+    el.addEventListener("click", function (e) {
       e.currentTarget.blur();
-      chooseMode(["single", "duo", "champ"][i]);
+      setModeSelection(i);
+      activateModeSelection();
     });
   });
+  refreshModeSelection();
   document.getElementById("menuModeBtn").addEventListener("click", function (e) {
     e.currentTarget.blur(); showModeMenu();
   });
@@ -2569,10 +2734,16 @@
       var rows = UPGRADES.map(function (u) {
         var lvl = up[u.key], maxed = lvl >= 3, cost = maxed ? null : UP_COST[lvl];
         var afford = !maxed && profile.wallet[pl] >= cost;
-        return '<div class="up-row"><div class="up-info"><b>' + u.name + '</b> ' +
-          '<span class="up-pips">' + "●".repeat(lvl) + "○".repeat(3 - lvl) + '</span><br>' + u.desc + '</div>' +
+        return '<div class="up-row"><div class="up-info"><b>' + u.name + '</b>' +
+          '<span class="up-pips" aria-label="Nivel ' + lvl + ' de 3">' +
+          "●".repeat(lvl) + "○".repeat(3 - lvl) + '</span>' +
+          '<span class="up-desc">' + u.desc + '</span></div>' +
           '<button class="up-buy" data-player="' + pl + '" data-up="' + u.key + '"' +
-          (afford ? "" : " disabled") + '>' + (maxed ? "MÁX" : "🔧 " + cost) + '</button></div>';
+          (afford ? "" : " disabled") + '>' +
+          (maxed ? 'MÁXIMO<span class="up-cost">●●●</span>'
+                 : (afford ? "MEJORAR" : "SIN PUNTOS") +
+                   '<span class="up-cost">🔧 ' + cost + ' PTS</span>') +
+          '</button></div>';
       }).join("");
       return '<div class="taller-col"><h3>' + (gameMode === "duo" ? "JUGADOR " + (pl + 1) + " · " : "") +
         f.name + ' · NIVEL ' + boatLevel(idx) + '</h3>' +
@@ -2613,7 +2784,6 @@
     else if (tallerReturn === "podium") { document.getElementById("podium").hidden = false; state = "podium"; }
     else showModeMenu();
   }
-  document.getElementById("modeTallerBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openTaller("mode"); });
   document.getElementById("endTallerBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openTaller("end"); });
   document.getElementById("podiumTallerBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openTaller("podium"); });
   document.getElementById("tallerBackBtn").addEventListener("click", function (e) { e.currentTarget.blur(); closeTaller(); });
@@ -2818,10 +2988,13 @@
       return;
     }
     if (state === "mode") {
-      if (k === "1") chooseMode("single");
-      else if (k === "2") chooseMode("duo");
-      else if (k === "3" || k === "Enter" || k === " ") chooseMode("champ");
-      else if (k === "t" || k === "T") openTaller("mode");
+      if (k === "ArrowDown" || k === "s" || k === "S") { setModeSelection(modeSelIdx + 1); beep(440 + modeSelIdx * 55, 0.06); }
+      else if (k === "ArrowUp" || k === "w" || k === "W") { setModeSelection(modeSelIdx - 1); beep(440 + modeSelIdx * 55, 0.06); }
+      else if (k === "1") { setModeSelection(0); chooseMode("single"); }
+      else if (k === "2") { setModeSelection(1); chooseMode("duo"); }
+      else if (k === "3") { setModeSelection(2); chooseMode("champ"); }
+      else if (k === "t" || k === "T") { setModeSelection(3); openTaller("mode"); }
+      else if (k === "Enter" || k === " ") activateModeSelection();
       return;
     }
     if (state === "taller") {
