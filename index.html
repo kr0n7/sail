@@ -1549,6 +1549,31 @@
   .ctl.small{display:flex; align-items:center; justify-content:center; padding:0; line-height:0}
   .ctl.small svg{width:16px; height:16px; display:block; flex:0 0 auto}
   html.is-mobile .ctl.small svg{width:15px; height:15px}
+
+  /* ---------- móvil 17 dic (4): clasificación abajo, de raíz ----------
+     El bloque (3) no bastaba: html.is-mobile .ranking{top:auto} pierde
+     contra html.is-mobile.is-portrait .ranking{top:74px} y su gemela
+     apaisada, de mayor especificidad y anteriores. Resultado en el
+     iPhone: top y bottom a la vez, la clasificación estirada a casi
+     toda la pantalla, su fondo semitransparente como tarjeta oscura
+     sobre el campo y el chip centrado en mitad. Aquí se repite la
+     posición con selectores de igual especificidad que esas reglas
+     (y al final de la cascada), para que top:auto gane de verdad. */
+  html.is-mobile .ranking,
+  html.is-mobile.is-portrait .ranking,
+  html.is-mobile.is-landscape .ranking{
+    position:absolute; top:auto; height:auto; max-height:30px;
+    bottom:calc(3px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    left:6px; right:6px; width:auto; max-width:none; margin:0;
+    transform:none; flex-direction:row; align-items:center;
+    justify-content:center; text-align:center; overflow:hidden;
+  }
+  /* La rosa, igual: su top:42px perdía contra las reglas de
+     orientación y se quedaba a 74px en vertical. */
+  html.is-mobile.is-portrait .compass,
+  html.is-mobile.is-landscape .compass{
+    top:calc(42px + env(safe-area-inset-top,0px));
+  }
 </style>
 </head>
 <body>
