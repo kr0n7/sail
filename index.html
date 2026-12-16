@@ -1592,6 +1592,21 @@
   html.is-mobile .ctl.small{
     bottom:calc(26px + env(safe-area-inset-bottom,0px));
   }
+
+  /* ---------- móvil 17 dic (6): sin banda oscura inferior ----------
+     La sombrita rodeada en rojo era el fondo a todo el ancho del
+     contenedor de clasificación (rgba oscuro, left:6px/right:6px)
+     con el chip centrado y los laterales vacíos oscuros, más el
+     área de controles sin fondo pero sobre esa franja. En móvil el
+     contenedor queda transparente y sin borde: solo se ve el chip
+     de clasificación, flotando sobre mar uniforme. Las bandas de
+     profundidad del canvas ya no se dibujan en móvil (drawSea). */
+  html.is-mobile .ranking,
+  html.is-mobile.is-portrait .ranking,
+  html.is-mobile.is-landscape .ranking{
+    background:none; border:0; box-shadow:none;
+  }
+  html.is-mobile .controls{background:none; box-shadow:none}
 </style>
 </head>
 <body>
