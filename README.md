@@ -1,33 +1,132 @@
-# Sailmaniac 8-bit
+# Sailmaniac
 
-Regata retro de vela latina de 21 palmos del CN Santa Lucía (Cartagena): 8 boyas en orden, viento del Mar Menor que rola despacio como el de verdad y la flota al completo de rivales.
+**Vela latina de 21 palmos · CN Santa Lucía**
 
-Elige tu barco entre Flecha, Perla Negra, Pinto, Temporal, Gitano, Gavira, Tramontana, Taka-Tak, Sígame y Quesos Pedro Díaz. Las otras nueve salen a regatear contigo, con clasificación en directo.
+Una regata retro de 8 bits en el Mar Menor: diez barcos de la flota de Santa Lucía, ocho boyas en orden, viento que rola despacio como el de verdad y la obligación de navegar bien para ganar. De popa vuelas; de proa al viento te paras.
 
-## Jugar
+**[▶ Jugar en el navegador](https://kr0n7.github.io/sail/)**
 
-En el navegador, sin instalar nada: abre `index.html` o la versión publicada en GitHub Pages.
+Sin instalar nada, en escritorio y en móvil. El juego detecta si entras desde un teléfono o una tableta táctil y presenta la versión optimizada: campo a pantalla completa, instrumentos compactos y timón táctil.
 
-En el móvil es totalmente jugable: timón táctil grande, sin scroll, pantalla completa al girar y opción de «añadir a pantalla de inicio».
+## Qué es
 
-## Cómo se navega
+Sailmaniac es un juego de regatas con física de vela de verdad, no un arcade de esquivar cosas. La velocidad depende del ángulo respecto al viento, las viradas cuestan arrancada, sin velocidad el timón no manda y quedarse aproado es un problema real que hay que resolver dejando caer la proa. El viento cambia de dirección y fuerza con la lentitud del viento real, se nombra como se nombra aquí y se anuncia con previsión de rolada para que puedas anticiparte.
 
-- **Timón**: flechas ◀ ▶ o A/D en teclado; botones táctiles en móvil. Al soltar, el timón vuelve a crujía.
-- El viento se nombra como aquí: Tramontana, Gregal, Levante, Jaloque, Mediodía, Lebeche, Poniente y Mistral. La rosa de los vientos de la esquina indica de dónde sopla y tu rumbo, con previsión de rolada.
-- La velocidad depende del punto de navegación: máximo en largo, menos ciñendo y nada aproado. Si te quedas aproado sin arrancada, el timón no manda: deja caer la proa a sotavento hasta coger viento, como en el agua.
-- Las rocas penalizan. La virada cuesta arrancada. Sin velocidad no hay gobierno.
+Encima de eso hay un juego completo: modos para uno y dos jugadores, campeonato de diez regatas con podio, taller de mejoras que progresa barco a barco, mapas aleatorios con semilla y récords guardados.
 
-## Versión original en Python
+## Cómo se juega
 
-El juego nació como simulación en Python/pygame (`menu.py` + `juego.py`, fuente PressStart2P en `assets/`):
+Guía tu barco por las **8 boyas en orden** contra el resto de la flota. La boya que toca parpadea y una flecha marca el rumbo hacia ella. Cada boya suma **+6 segundos** al reloj; chocar con una roca resta **3 segundos** y te empuja. La clasificación en directo va integrada en la pantalla.
+
+### Navegar
+
+- De **popa** (viento por detrás) y en **largos** se vuela. De **ceñida**, contra el viento en bordos en zigzag, se avanza más despacio pero se gana barlovento.
+- De **proa al viento** está la zona muerta: el barco se para. Si quedas **aproado**, el timón no responde hasta recuperar arrancada; deja caer la proa a sotavento, coge viento y vuelve a ceñir.
+- Entra en cada **virada** con velocidad y no apures el ángulo: ceñir demasiado frena más que abrir un poco.
+- El viento **rola despacio** y entra a rachas. La previsión del panel de instrumentos anuncia la rolada de los próximos 20 segundos: virar con el role a favor es media regata.
+- Ojo con la **escora**: pasado de trapo en las rachas, el barco se tumba y frena.
+
+### La rosa de los vientos
+
+En la esquina del campo, la flecha amarilla y las olas marcan hacia dónde sopla el viento; el círculo y el nombre resaltado, de dónde viene. Los ocho vientos llevan su nombre mediterráneo: **Tramontana, Gregal, Levante, Jaloque, Mediodía, Lebeche, Poniente y Mistral**. La marca blanca es tu rumbo. El panel superior repite viento, nudos, previsión y tu punto de navegación.
+
+## Modos de juego
+
+| Modo | Qué es |
+|---|---|
+| **1 jugador** | Una regata contra los otros nueve barcos de la flota. |
+| **2 jugadores** | Pantalla compartida y mismo viento, con ocho rivales. Cada uno elige barco, incluso el mismo. |
+| **Campeonato** | 10 regatas con mapa nuevo en cada una, puntos acumulados, taller entre regatas y entrega de premios con podio para los tres primeros. |
+| **Taller** | Mejora tus barcos con los puntos ganados en regata. |
+
+Según el puesto se suman **25-18-15-12-10-8-6-4-2-1** puntos. En campeonato se acumulan regata a regata, con desempate por victorias, podios y último puesto. Tus récords (mejor tiempo, victorias y nivel máximo de flota) se guardan en el navegador.
+
+## Taller RPG: tu barco progresa
+
+Los puntos y las mejoras pertenecen **al barco, no al patrón**. Cada barco tiene su saldo y sus niveles, guardados en el navegador, y se mantienen igual en 1 jugador, 2 jugadores y campeonato: cambiar de modo o de barco no pierde nada. En 2 jugadores podéis elegir el mismo barco; ambos navegáis con sus mejoras y ambos sumáis puntos a ese barco.
+
+Cada barco nace con estadísticas de serie **VEL** (velocidad), **CEN** (ceñida) y **MAN** (maniobra) bajas y distintas, entre 1 y 3, fijas entre sesiones. Ningún barco viene con todo al máximo: el crecimiento viene del taller, hasta un máximo de 6 por estadística. En la selección se ve la base en amarillo y la mejora en verde, junto al nivel y los puntos de cada barco.
+
+Las mejoras, en niveles 0 a 3 con coste de 10, 20 y 35 puntos:
+
+- **Vela**: más velocidad en largos y popa. Se ve más grande.
+- **Quilla**: mejor ceñida y menos abatimiento.
+- **Timón**: gira antes y sale mejor del aproado.
+- **Casco**: las rocas penalizan menos. Se ve la franja dorada.
+
+## La flota
+
+Diez barcos de la vela latina de 21 palmos del CN Santa Lucía, cada uno con su casco, su vela y su carácter:
+
+| Barco | Año | De serie |
+|---|---|---|
+| Flecha | 1958 | Equilibrado, buena velocidad |
+| Perla Negra | 1954 | Maniobra fina, ceñida justa |
+| Pinto | 1940 | El decano; ciñe como ninguno |
+| Temporal | | Rápido, timón perezoso |
+| Gitano | 1958 | Buena ceñida, todo en su sitio |
+| Gavira | | Ágil, necesita taller para correr |
+| Tramontana | | Velocidad y ceñida, giro lento |
+| Taka-Tak | | Corre en largos, sufre ciñendo |
+| Sígame | | Maniobrable y constante |
+| Quesos Pedro Díaz | | Ceñida y maniobra, lento de serie |
+
+Los rivales navegan con la misma física y distinta pericia: cada uno ciñe, vira y comete errores a su manera.
+
+## Mapas con semilla
+
+Cada regata genera un **mapa al azar**: boyas y **rocas aleatorias** con distancia mínima entre ellas y de la salida, para que ningún mapa sea imposible ni regalado. La **semilla** del mapa se ve en la cuenta atrás y al final de la regata: misma semilla, mismo mapa. Útil para la revancha.
+
+## Controles
+
+**Teclado**
+
+- J1: flechas **◀ ▶** para virar. J2: **A / D**.
+- Menús: **↑ ↓** y **ENTER** en modos; flechas y **ENTER** al elegir barco; **ESC** vuelve.
+- Regata: **P** o **ESC** pausa, **R** reinicia, **I** instrucciones.
+
+**Móvil**
+
+- 1 jugador: mantén pulsado **◀** o **▶**, o cada mitad del campo, para virar. Al soltar, el timón vuelve a crujía.
+- 2 jugadores: cuartos de pantalla, cada jugador su lado.
+- Pausa, sonido y pantalla completa van integrados abajo, discretos. Se puede añadir a la pantalla de inicio.
+
+## Música
+
+Chiptune marinera original generada por código con WebAudio, sin ficheros de audio: melodía de onda cuadrada con bajo y arpegio, efectos de boya, roca y victoria. Nada suena hasta el primer toque, y el botón de sonido silencia música y efectos. En iPhone suena aunque esté puesto el interruptor de silencio.
+
+## Tecnología
+
+Un solo `index.html` autocontenido: HTML, CSS y JavaScript sin dependencias, sin build y sin servidor. Gráficos en canvas con pixel art dibujado por código, física de vela con polar de velocidad por ángulo al viento, viento con deriva lenta, régimen y rachas, rivales con IA de bordos a barlovento, y progreso guardado en `localStorage`. El manifiesto y el icono permiten instalarlo como aplicación web.
+
+## Ejecutar en local
 
 ```bash
 git clone https://github.com/kr0n7/sail.git
 cd sail
-pip install pygame
-python menu.py
 ```
+
+Y abre `index.html` en el navegador. Si prefieres servirlo:
+
+```bash
+python3 -m http.server 8000
+# http://localhost:8000
+```
+
+## Estructura del repositorio
+
+```
+index.html          El juego completo, en un solo fichero
+manifest.webmanifest  Manifiesto para instalar como app web
+icon.svg            Icono
+CAMBIOS-RPG-2P.md   Notas de los modos, el taller y el 2 jugadores
+LICENSE             Licencia MIT
+```
+
+La rama **`sailmaniac-rpg`** guarda el desarrollo del taller RPG, los dos jugadores y los mapas con semilla antes de su fusión a `main`. La versión publicada en GitHub Pages sale de `main`.
+
+El juego nació como simulación en Python/pygame y creció hasta esta versión web, que es la que se mantiene.
 
 ## Licencia
 
-MIT. Ver `LICENSE`.
+MIT. Ver [LICENSE](LICENSE).
