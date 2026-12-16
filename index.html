@@ -1701,7 +1701,7 @@
     <div class="overlay" id="modeMenu" hidden>
       <h1>SAILMANIAC</h1>
       <p class="tagline">VELA LATINA DE 21 PALMOS · CN SANTA LUCÍA</p>
-      <p class="pick">1 · ELIGE MODO</p>
+      <p class="pick">ELIGE MODO</p>
       <div class="mode-btns" role="menu" aria-label="Modos de juego">
         <button class="mode-btn" id="modeSingleBtn">
           <span class="mode-title">1 JUGADOR</span>
@@ -3705,9 +3705,9 @@
       el.setAttribute("aria-checked", j === selectedIdx ? "true" : "false");
     });
     document.getElementById("pickLabel").innerHTML = gameMode === "duo"
-      ? (pickFor === 1 ? "2 · JUGADOR 1: ELIGE BARCO <span class=\"blink\">◀ ▶</span>"
-                       : "2 · JUGADOR 2: ELIGE BARCO <span class=\"blink\">A D</span>")
-      : "2 · ELIGE TU BARCO <span class=\"blink\">◀ ▶</span> · LAS OTRAS, RIVALES";
+      ? (pickFor === 1 ? "JUGADOR 1: ELIGE BARCO <span class=\"blink\">◀ ▶</span>"
+                       : "JUGADOR 2: ELIGE BARCO <span class=\"blink\">A D</span>")
+      : "ELIGE TU BARCO <span class=\"blink\">◀ ▶</span> · LAS OTRAS, RIVALES";
     document.getElementById("startBtn").textContent = gameMode === "duo" && pickFor === 1
       ? "▶ SIGUIENTE: JUGADOR 2"
       : gameMode === "champ" ? "▶ ZARPAR · REGATA 1/10" : "▶ ZARPAR";
