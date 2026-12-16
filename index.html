@@ -1608,7 +1608,6 @@
         <button class="btn secondary" id="instructionsBtn">📖 INSTRUCCIONES</button>
       </div>
       <p class="records-line" id="recordsLine"></p>
-      <button class="controls-link" id="controlsBtn" type="button">CONTROLES</button>
     </div>
 
     <div class="overlay" id="taller" hidden>
@@ -3795,7 +3794,6 @@
     else showModeMenu();
   }
   document.getElementById("instructionsBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openInstructions("mode"); });
-  document.getElementById("controlsBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openInstructions("mode"); });
   document.getElementById("menuInstructionsBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openInstructions("menu"); });
   document.getElementById("pauseInstructionsBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openInstructions("pause"); });
   document.getElementById("instructionsBackBtn").addEventListener("click", function (e) { e.currentTarget.blur(); closeInstructions(); });
