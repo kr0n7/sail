@@ -1445,30 +1445,36 @@
   }
   /* Rosa mínima: solo estrella, flechas y rumbo; sin nombres que tapen. */
   html.is-mobile .compass{
-    top:calc(40px + env(safe-area-inset-top,0px));
+    top:calc(72px + env(safe-area-inset-top,0px));
     left:max(6px,env(safe-area-inset-left,0px));
     width:46px; opacity:.82; background:none; border-radius:0;
   }
   html.is-mobile .compass .rose-name,
   html.is-mobile .compass .rose-card,
   html.is-mobile .compass figcaption{display:none}
-  /* Clasificación integrada bajo la franja, centrada y en línea. */
+  /* Clasificación: segunda franja fina centrada bajo los instrumentos,
+     ancho útil completo, sin cortarse ni mezclarse con los barcos. */
   html.is-mobile .ranking{
-    top:calc(40px + env(safe-area-inset-top,0px)); bottom:auto;
-    left:50%; right:auto; transform:translateX(-50%);
-    max-width:calc(100vw - 116px); padding:2px 6px; gap:4px;
+    top:calc(42px + env(safe-area-inset-top,0px)); bottom:auto;
+    left:6px; right:6px; transform:none;
+    width:auto; max-width:none; padding:3px 8px; gap:4px;
     flex-direction:row; align-items:center; justify-content:center;
-    background:rgba(7,18,46,.55); border:1px solid rgba(29,63,143,.6); border-radius:8px;
+    background:rgba(7,18,46,.62); border:1px solid rgba(29,63,143,.65); border-radius:8px;
     overflow:hidden;
   }
-  html.is-mobile .ranking ol{flex-direction:row; align-items:center; gap:4px; flex-wrap:nowrap}
-  html.is-mobile .ranking li{
-    font-size:10px; line-height:1.25; padding:2px 6px; max-width:38vw;
-    background:rgba(7,18,46,.45); border:0; white-space:nowrap;
-    overflow:hidden; text-overflow:ellipsis;
+  html.is-mobile .ranking ol{
+    display:flex; flex-direction:row; align-items:center; justify-content:center;
+    gap:6px; flex-wrap:nowrap; width:100%; min-width:0;
   }
-  html.is-mobile.is-landscape .compass{top:calc(40px + env(safe-area-inset-top,0px)); width:42px}
-  html.is-mobile.is-landscape .ranking{top:calc(40px + env(safe-area-inset-top,0px))}
+  html.is-mobile .ranking li{
+    flex:0 1 auto; min-width:0;
+    font-family:"Courier New",monospace; font-weight:700;
+    font-size:11px; line-height:1.25; padding:2px 7px; max-width:none;
+    color:#eaf4ff; background:rgba(7,18,46,.45); border:0; border-radius:6px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  html.is-mobile.is-landscape .compass{top:calc(72px + env(safe-area-inset-top,0px)); width:42px}
+  html.is-mobile.is-landscape .ranking{top:calc(42px + env(safe-area-inset-top,0px))}
   /* Timón más pequeño y translúcido; utilidades mínimas. */
   html.is-mobile .ctl.turn,
   html.is-mobile.is-landscape .ctl.turn{
@@ -3195,7 +3201,12 @@
     px(0, 0, W, H, currentTheme.sea);
     // bandas de profundidad, con la luz de esta pantalla
     var band = Math.round(Math.min(W, H) * 70 / 300);
-    px(0, 0, W, band, currentTheme.top); px(0, H - band, W, band, currentTheme.bottom);
+    px(0, 0, W, band, currentTheme.top);
+    // En móvil, sin banda oscura inferior: el mar llega hasta abajo y
+    // timón/utilidades flotan translúcidos sobre él.
+    if (!document.documentElement.classList.contains("is-mobile")) {
+      px(0, H - band, W, band, currentTheme.bottom);
+    }
     // Olas: crestas pixeladas perpendiculares al viento que viajan
     // hacia donde sopla (seaX/seaY ya integran direccion y fuerza).
     // Mas viento, cresta mas larga y gruesa. Antes derivaban siempre
