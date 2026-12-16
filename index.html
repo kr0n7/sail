@@ -1722,7 +1722,7 @@
       <ol class="end-ranking" id="endRanking" aria-label="Clasificación final de la flota"></ol>
       <div class="btn-row">
         <button class="btn" id="againBtn">▶ SIGUIENTE REGATA</button>
-        <button class="btn secondary" id="endTallerBtn">🔧 TALLER</button><button class="btn secondary" id="menuBtn">CAMBIAR BARCO</button>
+        <button class="btn secondary" id="endTallerBtn">🔧 TALLER</button><button class="btn secondary" id="menuBtn">CAMBIAR BARCO</button><button class="btn secondary" id="endModeBtn">MODO</button>
       </div>
     </div>
 
@@ -1743,7 +1743,7 @@
       <p class="result" id="podiumText"></p>
       <div class="btn-row">
         <button class="btn" id="podiumAgainBtn">↻ NUEVO CAMPEONATO</button>
-        <button class="btn secondary" id="podiumTallerBtn">🔧 TALLER</button><button class="btn secondary" id="podiumMenuBtn">CAMBIAR BARCO</button>
+        <button class="btn secondary" id="podiumTallerBtn">🔧 TALLER</button><button class="btn secondary" id="podiumMenuBtn">CAMBIAR BARCO</button><button class="btn secondary" id="podiumModeBtn">MODO</button>
       </div>
     </div>
 
@@ -3769,6 +3769,15 @@
   });
   refreshModeSelection();
   document.getElementById("menuModeBtn").addEventListener("click", function (e) {
+    e.currentTarget.blur(); showModeMenu();
+  });
+  // Cambiar de modo al acabar una regata o el campeonato: vuelta a la
+  // selección de modo. Los puntos y mejoras viven en el perfil de cada
+  // barco, así que el cambio de modo no los toca.
+  document.getElementById("endModeBtn").addEventListener("click", function (e) {
+    e.currentTarget.blur(); showModeMenu();
+  });
+  document.getElementById("podiumModeBtn").addEventListener("click", function (e) {
     e.currentTarget.blur(); showModeMenu();
   });
   /* Taller: compra de mejoras del barco, con vuelta a la pantalla
