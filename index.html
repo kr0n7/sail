@@ -717,6 +717,114 @@
   .ranking li.me2 { color:#07122e; background:#2ec45e; border-color:#2ec45e; }
   @media (max-width:900px) { .ranking li.me2 { display:block; background:rgba(46,196,94,.92); } }
 
+  /* ---------- pantalla integrada: todo dentro del viewport ----------
+     Instrumentos arriba, flota abajo y controles flotan como overlays
+     semitransparentes sobre el campo, también en escritorio. El campo
+     ocupa todo el viewport: sin scroll de página en ningún tamaño y
+     las pantallas de selección caben enteras. En móvil se mantiene el
+     layout ya probado; aquí solo se extiende la idea a escritorio. */
+  html, body { height:100dvh; overflow:hidden; overscroll-behavior:none; }
+  body { padding:0; display:block; }
+  .cabinet { position:relative; width:100%; height:100dvh; }
+  .stage { position:absolute; inset:0; border:0; box-shadow:none; container-type:size; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; }
+  .hud {
+    position:absolute; z-index:6; pointer-events:none; margin:0;
+    top:max(8px, env(safe-area-inset-top,0px));
+    left:max(8px, env(safe-area-inset-left,0px));
+    right:max(8px, env(safe-area-inset-right,0px));
+  }
+  .hud .cell { background:rgba(7,18,46,.72); border-color:rgba(29,63,143,.85); box-shadow:none; }
+  .compass { top:calc(82px + env(safe-area-inset-top,0px)); left:max(8px, env(safe-area-inset-left,0px)); z-index:5; }
+  .ranking {
+    position:absolute; z-index:6; pointer-events:none; margin:0;
+    left:50%; transform:translateX(-50%);
+    bottom:calc(74px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    max-width:min(96vw, 1100px); flex-wrap:nowrap; overflow:hidden;
+    background:rgba(7,18,46,.72); border-color:rgba(29,63,143,.85); box-shadow:none;
+    padding:5px 8px;
+  }
+  .ranking ol { flex-wrap:nowrap; }
+  .ranking li { background:rgba(7,18,46,.55); }
+  .controls { position:absolute; inset:0; z-index:7; margin:0; display:block; pointer-events:none; }
+  .ctl { position:absolute; pointer-events:auto; background:rgba(11,30,75,.55);
+    border-color:rgba(127,178,255,.75); box-shadow:none; }
+  .ctl:active, .ctl.held { background:rgba(29,63,143,.85); box-shadow:none; }
+  #leftBtn, #rightBtn, #pauseBtn, #soundBtn, #fsBtn { order:0; }
+  .ctl.turn {
+    bottom:calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    width:clamp(84px,10vw,120px); height:56px; min-height:0; border-radius:10px;
+  }
+  #leftBtn { left:max(10px, env(safe-area-inset-left,0px)); }
+  #rightBtn { right:max(10px, env(safe-area-inset-right,0px)); }
+  .ctl.small {
+    bottom:calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    width:76px; height:56px; min-height:0; padding:2px 0; border-radius:8px;
+  }
+  #pauseBtn { left:calc(50% - 122px); }
+  #soundBtn { left:calc(50% - 38px); }
+  #fsBtn { left:calc(50% + 46px); }
+  .hint { display:none; }
+  /* Con una pantalla de selección abierta sobran timón y flota en
+     directo; quedan instrumentos y utilidades, sin tapar el contenido:
+     el overlay reserva hueco arriba y abajo para ellos. */
+  .cabinet:has(.overlay:not([hidden])) .ctl.turn,
+  .cabinet:has(.overlay:not([hidden])) .ranking { display:none; }
+  .overlay {
+    justify-content:flex-start; justify-content:safe center;
+    padding:calc(84px + env(safe-area-inset-top,0px)) 14px
+            calc(80px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    overscroll-behavior:contain;
+  }
+  /* Instrucciones: manual completo legible, scroll solo dentro de la
+     propia pantalla y vuelta siempre visible arriba y abajo. */
+  #instructions { justify-content:flex-start; text-align:left; }
+  .manual { width:min(760px,100%); margin:0 auto; }
+  .manual h2 { text-align:center; }
+  .manual h3 {
+    font-size:clamp(13px,2.8vw,17px); color:#ffd23f; line-height:1.6;
+    margin:22px 0 8px; text-shadow:3px 3px 0 #040a20;
+  }
+  .manual p, .manual li {
+    font-family:"Courier New",monospace; font-weight:700;
+    font-size:clamp(14px,2.6vw,17px); line-height:1.65; color:#eaf4ff;
+  }
+  .manual p { margin:0 0 10px; }
+  .manual ul { margin:0 0 10px; padding-left:22px; }
+  .manual li { margin-bottom:6px; }
+  .manual b { color:#ffd23f; }
+  .manual .manual-back { display:flex; justify-content:center; margin:18px 0 6px; }
+  .manual .manual-back.top { position:sticky; top:0; z-index:2; margin:0 0 10px;
+    padding:8px 0; background:rgba(4,12,38,.92); }
+  #instructionsBtn, #menuInstructionsBtn, #pauseInstructionsBtn { min-height:56px; }
+  /* Escritorio bajo o ventana pequeña: instrumentos en una franja fina
+     como en móvil, para que selección y campo sigan cabiendo. */
+  @media (min-width:901px) and (max-height:760px) {
+    .hud .cell { min-height:0; padding:5px 8px; }
+    .hud .label { margin-bottom:3px; }
+    .wind-forecast, .hud-sub { margin-top:3px; }
+    .compass { top:calc(72px + env(safe-area-inset-top,0px)); width:clamp(96px,13vw,128px); }
+    .overlay { padding-top:calc(74px + env(safe-area-inset-top,0px)); }
+  }
+
+  /* Móvil: se mantiene el hueco ya probado para HUD y utilidades. */
+  @media (max-width:900px), (max-height:540px) and (orientation:landscape) {
+    .overlay { padding:calc(58px + env(safe-area-inset-top,0px)) 10px
+      calc(66px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
+    .compass { top:calc(74px + env(safe-area-inset-top,0px)); }
+    .ranking { left:auto; transform:none; bottom:auto; }
+    .ctl.turn { height:clamp(86px,24vw,118px); }
+    .ctl.small { width:52px; height:48px; }
+    #pauseBtn { left:calc(50% - 82px); }
+    #soundBtn { left:calc(50% - 26px); }
+    #fsBtn { left:calc(50% + 30px); }
+  }
+  @media (orientation:landscape) and (max-height:540px) {
+    .overlay { padding-top:calc(50px + env(safe-area-inset-top,0px)); }
+    .compass { top:calc(52px + env(safe-area-inset-top,0px)); }
+    .ctl.turn { height:92px; }
+  }
+
 </style>
 </head>
 <body>
@@ -829,6 +937,9 @@
           <span class="mode-desc">Gasta tus puntos en vela, quilla, timón y casco</span>
         </button>
       </div>
+      <div class="btn-row" style="margin-top:14px">
+        <button class="btn secondary" id="instructionsBtn">📖 INSTRUCCIONES</button>
+      </div>
       <p class="records-line" id="recordsLine"></p>
       <p class="splash-hint">J1: FLECHAS ◀ ▶ · J2: A / D · EN MÓVIL, CUARTOS DE PANTALLA</p>
     </div>
@@ -866,7 +977,7 @@
           rumbo. Y ojo con la <b>escora</b> en las rachas: pasado de trapo, el barco frena.
         </p>
       </details>
-      <div class="btn-row"><button class="btn" id="startBtn">▶ ZARPAR</button><button class="btn secondary" id="menuModeBtn">MODO</button></div>
+      <div class="btn-row"><button class="btn" id="startBtn">▶ ZARPAR</button><button class="btn secondary" id="menuModeBtn">MODO</button><button class="btn secondary" id="menuInstructionsBtn">📖 INSTRUCCIONES</button></div>
     </div>
 
     <div class="overlay" id="end" hidden>
@@ -907,6 +1018,86 @@
         <button class="btn" id="resumeBtn">▶ SEGUIR</button>
         <button class="btn secondary" id="restartBtn">↻ REINICIAR CAMPEONATO</button>
         <button class="btn secondary" id="pauseMenuBtn">CAMBIAR BARCO</button>
+        <button class="btn secondary" id="pauseInstructionsBtn">📖 INSTRUCCIONES</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="instructions" hidden>
+      <div class="manual">
+        <div class="manual-back top"><button class="btn" id="instructionsBackTopBtn">▶ VOLVER</button></div>
+        <h2>📖 INSTRUCCIONES</h2>
+
+        <h3>EL OBJETIVO</h3>
+        <p>Guía tu vela latina de 21 palmos del CN Santa Lucía por las <b>8 boyas en orden</b>
+        contra el resto de la flota. La boya que toca parpadea. Cada boya suma <b>+6 segundos</b>
+        al reloj y chocar con una roca resta <b>3 segundos</b>. Gana quien complete el recorrido
+        en mejor puesto; el tiempo y la clasificación en directo van integrados en la pantalla.</p>
+
+        <h3>MODOS DE JUEGO</h3>
+        <ul>
+          <li><b>1 jugador:</b> una regata contra los otros nueve barcos.</li>
+          <li><b>2 jugadores:</b> misma pantalla y mismo viento, ocho rivales. J1 en amarillo, J2 en verde; cada uno elige barco y gana sus propios puntos de taller.</li>
+          <li><b>Campeonato:</b> 10 regatas con mapa nuevo en cada una, puntos acumulados y entrega de premios con podio para los tres primeros.</li>
+          <li><b>Taller:</b> mejora tus barcos con los puntos ganados en regata.</li>
+        </ul>
+
+        <h3>NAVEGAR: VIENTO Y VELA</h3>
+        <ul>
+          <li>De <b>popa</b> (viento por detrás) y en <b>largos</b> vuelas; de <b>ceñida</b> (contra el viento, en zigzag) avanzas más despacio pero ganas barlovento.</li>
+          <li>De <b>proa al viento</b> te paras: es la zona muerta. Si quedas <b>aproado</b>, deja caer la proa a sotavento hasta coger viento y arrancada; sin velocidad, el timón no manda.</li>
+          <li>Entra en cada <b>virada</b> con arrancada y no apures el ángulo: ceñir demasiado frena más que abrir un poco.</li>
+          <li>El viento <b>rola despacio</b> y cambia de fuerza con rachas. La <b>previsión</b> del instrumento anuncia la rolada de los próximos 20 segundos: anticípate y vira con el role a favor.</li>
+          <li>Ojo con la <b>escora</b>: en las rachas, pasado de trapo, el barco se tumba y frena.</li>
+        </ul>
+
+        <h3>LA ROSA DE LOS VIENTOS</h3>
+        <p>En la esquina superior izquierda, la <b>flecha amarilla</b> y las olas marcan hacia dónde
+        sopla el viento; el <b>círculo amarillo</b> y el nombre resaltado, de dónde viene, con su nombre
+        mediterráneo: Tramontana, Gregal, Levante, Siroco/Jaloque, Mediodía/Migjorn, Lebeche/Garbí,
+        Poniente y Mistral. La <b>marca blanca</b> es tu rumbo. El instrumento superior repite viento,
+        nudos, previsión y tu punto de navegación.</p>
+
+        <h3>MAPAS, BOYAS Y ROCAS</h3>
+        <p>Cada regata genera un <b>mapa al azar</b>: boyas y <b>rocas aleatorias</b> con distancia mínima
+        entre ellas y de la salida. La <b>semilla</b> del mapa se ve en la cuenta atrás y al final:
+        misma semilla, mismo mapa, por si quieres revancha. Las rocas penalizan con empuje y segundos;
+        rodearlas con margen sale más barato que apurar.</p>
+
+        <h3>LA FLOTA Y LOS BARCOS</h3>
+        <p>Diez barcos de la flota de Santa Lucía: Flecha, Perla Negra, Pinto, Temporal, Gitano, Gavira,
+        Tramontana, Taka-Tak, Sígame y Quesos Pedro Díaz. Cada uno se elige con sus estadísticas
+        <b>VEL</b> (velocidad), <b>CEN</b> (ceñida) y <b>MAN</b> (maniobra) y su nivel de taller.
+        Los rivales navegan con la misma física y distinta pericia.</p>
+
+        <h3>TALLER RPG Y MEJORAS</h3>
+        <p>Según tu puesto ganas <b>puntos de taller</b> (25-18-15-12-10-8-6-4-2-1). Se gastan por barco,
+        en niveles 0 a 3, con coste <b>10 / 20 / 35</b> puntos, y se guardan en este navegador:</p>
+        <ul>
+          <li><b>Vela:</b> más velocidad en largos y popa. Se ve más grande.</li>
+          <li><b>Quilla:</b> mejor ceñida y menos abatimiento.</li>
+          <li><b>Timón:</b> gira antes y sale mejor del aproado.</li>
+          <li><b>Casco:</b> las rocas penalizan menos. Se ve la franja dorada.</li>
+        </ul>
+        <p>En 2 jugadores cada uno tiene su bolsa y mejora su propio barco. El taller se abre desde
+        el menú de modos, al final de cada regata y en el podio.</p>
+
+        <h3>PUNTUACIONES Y RÉCORDS</h3>
+        <p>En campeonato, los puntos por puesto se acumulan regata a regata; el desempate premia más
+        victorias, más podios y mejor puesto en la última. La flota integrada abajo muestra la
+        clasificación en directo con los puntos. Tus <b>récords</b> (mejor tiempo, victorias y nivel
+        máximo de flota) se guardan y se ven en la pantalla de modos.</p>
+
+        <h3>CONTROLES</h3>
+        <ul>
+          <li><b>J1 teclado:</b> flechas ◀ ▶ para virar. <b>J2 teclado:</b> A / D.</li>
+          <li><b>Menús:</b> ↑ ↓ y ENTER en modos; flechas y ENTER al elegir barco; ESC vuelve.</li>
+          <li><b>Regata:</b> P o ESC pausa; R reinicia. ENTER sigue al acabar.</li>
+          <li><b>Móvil 1P:</b> mantén pulsado ◀ o ▶, o cada mitad del campo, para virar.</li>
+          <li><b>Móvil 2P:</b> cuartos de pantalla, cada jugador su lado.</li>
+          <li><b>Utilidades:</b> pausa, sonido y pantalla completa, integradas abajo en el centro.</li>
+        </ul>
+
+        <div class="manual-back"><button class="btn" id="instructionsBackBtn">▶ VOLVER</button></div>
       </div>
     </div>
   </section>
@@ -1005,7 +1196,8 @@
   // Zonas donde una boya o roca quedaría tapada por lo que flota
   // encima del campo: rosa, clasificación y esquinas del timón.
   function avoidFieldSpot(x, y) {
-    if (!mobileField) return x < 128 && y < 118; // bajo la rosa, en escritorio
+    if (!mobileField) return y < 64 || (x < 150 && y < 210) ||
+      (y > H - 96 && (x < 130 || x > W - 130)) || y > H - 52; // instrumentos, rosa, flota y controles integrados
     if (fieldPortrait) {
       return (x < 108 && y < 148) || (x > W - 82 && y < 98) ||
              (y > H - 100 && (x < 88 || x > W - 88));
@@ -1017,7 +1209,9 @@
     var stage = canvas.parentNode;
     var mobile = mobileMq.matches;
     var newW = 480, newH = 300;
-    if (mobile && stage.clientWidth > 0 && stage.clientHeight > 0) {
+    // El campo ocupa todo el viewport también en escritorio: la
+    // resolución interna sigue la proporción real, sin deformar.
+    if (stage.clientWidth > 0 && stage.clientHeight > 0) {
       var a = stage.clientWidth / stage.clientHeight;
       a = Math.max(0.40, Math.min(2.30, a));
       if (a >= 1) { newH = 300; newW = Math.round(300 * a); }
@@ -1026,8 +1220,8 @@
     mobileField = mobile;
     fieldPortrait = newH > newW;
     // Avisos del lienzo bajo el HUD superpuesto, no tras él.
-    hintY = !mobile ? 14 : (fieldPortrait ? Math.round(newH * 0.24) : 56);
-    countdownTitleY = !mobile ? 40 : (fieldPortrait ? Math.round(newH * 0.24) : 72);
+    hintY = !mobile ? 66 : (fieldPortrait ? Math.round(newH * 0.24) : 56);
+    countdownTitleY = !mobile ? 92 : (fieldPortrait ? Math.round(newH * 0.24) : 72);
     START_SLOTS = computeStartSlots(newW, newH, mobile);
     if (newW === W && newH === H && canvas.width === W && canvas.height === H) return;
     var sx = newW / W, sy = newH / H;
@@ -2660,7 +2854,7 @@
       "<br>🔧 Taller J1: <b>" + profile.wallet[0] + " pts</b> · J2: <b>" + profile.wallet[1] + " pts</b>";
   }
   function showModeMenu() {
-    ["menu", "end", "podium", "pause", "taller", "splash"].forEach(function (id) {
+    ["menu", "end", "podium", "pause", "taller", "splash", "instructions"].forEach(function (id) {
       document.getElementById(id).hidden = true;
     });
     document.getElementById("modeMenu").hidden = false;
@@ -2787,6 +2981,30 @@
   document.getElementById("endTallerBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openTaller("end"); });
   document.getElementById("podiumTallerBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openTaller("podium"); });
   document.getElementById("tallerBackBtn").addEventListener("click", function (e) { e.currentTarget.blur(); closeTaller(); });
+  /* Instrucciones: manual completo con vuelta a la pantalla de origen
+     (modos, elección de barco o pausa), sin perder la regata en pausa. */
+  var instructionsReturn = "mode";
+  function openInstructions(from) {
+    instructionsReturn = from;
+    ["modeMenu", "menu", "pause"].forEach(function (id) {
+      document.getElementById(id).hidden = true;
+    });
+    var el = document.getElementById("instructions");
+    el.hidden = false; el.scrollTop = 0;
+    state = "instructions";
+    clearInput();
+  }
+  function closeInstructions() {
+    document.getElementById("instructions").hidden = true;
+    if (instructionsReturn === "menu") { document.getElementById("menu").hidden = false; state = "menu"; }
+    else if (instructionsReturn === "pause") { document.getElementById("pause").hidden = false; state = "paused"; }
+    else showModeMenu();
+  }
+  document.getElementById("instructionsBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openInstructions("mode"); });
+  document.getElementById("menuInstructionsBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openInstructions("menu"); });
+  document.getElementById("pauseInstructionsBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openInstructions("pause"); });
+  document.getElementById("instructionsBackBtn").addEventListener("click", function (e) { e.currentTarget.blur(); closeInstructions(); });
+  document.getElementById("instructionsBackTopBtn").addEventListener("click", function (e) { e.currentTarget.blur(); closeInstructions(); });
 
   // blur() tras cada click: si el botón conserva el foco, ESPACIO/ENTER
   // durante la regata lo reactivaría (pausa o reinicio fantasma).
@@ -2994,7 +3212,12 @@
       else if (k === "2") { setModeSelection(1); chooseMode("duo"); }
       else if (k === "3") { setModeSelection(2); chooseMode("champ"); }
       else if (k === "t" || k === "T") { setModeSelection(3); openTaller("mode"); }
+      else if (k === "i" || k === "I") openInstructions("mode");
       else if (k === "Enter" || k === " ") activateModeSelection();
+      return;
+    }
+    if (state === "instructions") {
+      if (k === "Escape" || k === "Enter") closeInstructions();
       return;
     }
     if (state === "taller") {
@@ -3009,9 +3232,11 @@
       else if (k === "ArrowUp" || k === "w" || k === "W") selectBoat(cur - 5);
       else if (k === "ArrowDown" || k === "s" || k === "S") selectBoat(cur + 5);
       else if (k === "Enter" || k === " ") pressStart();
+      else if (k === "i" || k === "I") openInstructions("menu");
       else if (k === "Escape") showModeMenu();
       return;
     }
+    if (state === "paused" && (k === "i" || k === "I")) { openInstructions("pause"); return; }
     if (k === "ArrowLeft" || k === "a" || k === "A" || k === "ArrowRight" || k === "d" || k === "D") {
       // En pausa o al final no se acumula timón para después.
       if (state !== "playing" && state !== "countdown") return;
@@ -3039,7 +3264,7 @@
   function frame(now) {
     var dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    if (state === "splash" || state === "menu" || state === "mode" || state === "taller" || state === "ended" || state === "podium") tGlobal += dt; // mar vivo tras los menús
+    if (state === "splash" || state === "menu" || state === "mode" || state === "taller" || state === "instructions" || state === "ended" || state === "podium") tGlobal += dt; // mar vivo tras los menús
     update(dt);
     updateCompass();
     draw();
@@ -3055,7 +3280,8 @@
     get boat2() { return boat2; }, get profile() { return profile; },
     get seed() { return mapSeed; }, get buoys() { return BUOYS; },
     get rocks() { return ROCKS; }, chooseMode: chooseMode,
-    openTaller: openTaller, pressStart: pressStart
+    openTaller: openTaller, pressStart: pressStart,
+    openInstructions: openInstructions, closeInstructions: closeInstructions
   };
 })();
 </script>
