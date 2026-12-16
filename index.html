@@ -1050,10 +1050,28 @@
   // su propio click gestiona el arranque al reactivar.
   function unlockAudio(e) {
     audioUnlocked = true;
+    // iOS: pedir sesión de reproducción para que el interruptor de
+    // silencio no mute el juego (Safari 17+; en el resto, sin efecto).
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = "playback";
+    } catch (err) { /* sin sesión, sin drama */ }
+    try {
+      ensureAudio();
+      // Buffer silencioso dentro del gesto: es lo que iOS exige para
+      // dar el contexto por desbloqueado de verdad.
+      var src = audio.createBufferSource();
+      src.buffer = audio.createBuffer(1, 1, 22050);
+      src.connect(audio.destination);
+      src.start(0);
+    } catch (err) { /* sin sonido, sin drama */ }
     if (e && e.target && e.target.closest && e.target.closest("#soundBtn")) return;
     startMusic();
   }
+  // pointerdown no basta en iOS: el desbloqueo fiable llega con
+  // touchend/click. Se escuchan todos; unlockAudio es idempotente.
   window.addEventListener("pointerdown", unlockAudio, true);
+  window.addEventListener("touchend", unlockAudio, true);
+  window.addEventListener("click", unlockAudio, true);
   window.addEventListener("keydown", unlockAudio, true);
 
   /* ---------- utilidades ---------- */
