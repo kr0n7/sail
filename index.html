@@ -17,6 +17,35 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sailmaniac">
 <title>Sailmaniac 8-bit</title>
+<script>
+  // Detección temprana de acceso, antes del primer pintado: el mismo
+  // index.html sirve escritorio y móvil. No basta el ancho (un móvil
+  // apaisado puede superar 900px y una tableta táctil también); manda
+  // el puntero principal grueso sin hover, con el lado corto como
+  // límite de teléfono/tableta. Una ventana de escritorio estrecha o
+  // baja entra en compacto por espacio, aunque tenga ratón. El script
+  // principal repite esta detección al girar, redimensionar o cambiar
+  // el puntero, y mantiene las clases al día.
+  (function () {
+    var root = document.documentElement;
+    var vv = window.visualViewport;
+    var w = vv ? vv.width : window.innerWidth;
+    var h = vv ? vv.height : window.innerHeight;
+    var coarse = window.matchMedia("(pointer: coarse)").matches;
+    var noHover = window.matchMedia("(hover: none)").matches;
+    var touch = (navigator.maxTouchPoints || 0) > 0 || "ontouchstart" in window;
+    var touchDevice = coarse && (noHover || touch);
+    var compact = w <= 900 || (h <= 540 && w > h);
+    var mobile = compact || (touchDevice && Math.min(w, h) <= 1100 && Math.max(w, h) <= 1400);
+    root.classList.toggle("is-mobile", mobile);
+    root.classList.toggle("is-desktop", !mobile);
+    root.classList.toggle("is-touch", touchDevice);
+    root.classList.toggle("is-compact", compact);
+    root.classList.toggle("is-portrait", h >= w);
+    root.classList.toggle("is-landscape", w > h);
+    root.dataset.access = mobile ? "mobile" : "desktop";
+  })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -910,6 +939,223 @@
     .up-buy { min-height:50px; }
   }
 
+  /* ---------- acceso detectado: móvil/táctil frente a escritorio ----------
+     Las clases las pone la detección de <head> y las mantiene el script
+     principal al girar/redimensionar. Así, una tableta o un móvil
+     apaisado grande reciben la versión táctil aunque superen los
+     breakpoints clásicos, y un escritorio con ratón conserva la suya.
+     Solo presentación y controles: física y diseño de regata intactos. */
+  .controls-link {
+    font-family:"Courier New",monospace; font-weight:700; cursor:pointer;
+    background:none; border:0; color:#7fb2ff; letter-spacing:2px;
+    font-size:clamp(12px,2.4vw,14px); line-height:1.4;
+    margin:8px 0 0; padding:10px 18px; min-height:44px;
+  }
+  .controls-link:hover, .controls-link:focus-visible {
+    color:#ffd23f; outline:3px solid #fff; outline-offset:2px;
+  }
+  /* Táctil grande clasificado como escritorio: mismo layout, timón
+     con altura de dedo en vez de la pastilla baja de ratón. */
+  html.is-touch .ctl.turn { height:76px; font-size:34px; }
+  html.is-mobile body {
+    touch-action:manipulation;
+    user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+  }
+  html.is-mobile .hint { display:none; }
+  html.is-mobile .overlay {
+    padding:calc(54px + env(safe-area-inset-top,0px)) 10px
+      calc(64px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    overscroll-behavior:contain;
+  }
+  /* Selección sin scroll de ventana ni de overlay en los pasos 1 y 2;
+     el taller conserva scroll interno solo si un teléfono muy bajo y
+     dos jugadores lo hacen imprescindible. */
+  html.is-mobile #modeMenu, html.is-mobile #menu { overflow:hidden; }
+  html.is-mobile #modeMenu h1, html.is-mobile #menu h1 {
+    font-size:clamp(21px,5.6vw,30px); margin-bottom:2px;
+  }
+  html.is-mobile #modeMenu .pick, html.is-mobile #menu .pick {
+    font-size:clamp(13px,3.6vw,16px); margin-bottom:9px;
+  }
+  html.is-mobile .mode-btns { width:min(640px,100%); gap:9px; }
+  html.is-mobile .mode-btn {
+    min-height:64px; padding:11px 14px 11px 48px; gap:4px;
+  }
+  html.is-mobile .mode-btn .mode-title { font-size:clamp(15px,4vw,19px); }
+  html.is-mobile .mode-btn .mode-desc { font-size:clamp(13px,3.5vw,15px); }
+  html.is-mobile #instructionsBtn { min-height:52px; padding:12px 20px; }
+  html.is-mobile .records-line { font-size:13px; margin-top:8px; }
+  html.is-mobile #menu .boats { width:100%; gap:6px; margin-bottom:8px; }
+  html.is-mobile #menu .boat-opt {
+    min-height:112px; padding:8px 2px 7px; gap:3px; font-size:9px;
+  }
+  html.is-mobile #menu .boat-opt svg { width:31px; height:31px; }
+  html.is-mobile #menu .boat-opt .year,
+  html.is-mobile #menu .boat-opt .skill { display:none; }
+  html.is-mobile .boat-stats { font-size:12.5px; line-height:1.35; }
+  html.is-mobile .boat-stats .bar { font-size:13px; }
+  html.is-mobile #menu .howto {
+    font-family:"Courier New",monospace; font-weight:700;
+    font-size:13px; line-height:1.45; margin-bottom:6px;
+  }
+  html.is-mobile #menu .howto-more { display:none; }
+  html.is-mobile #menu #startBtn,
+  html.is-mobile #menu #menuModeBtn,
+  html.is-mobile #menuInstructionsBtn {
+    min-height:54px; padding:13px 20px;
+  }
+  html.is-mobile .taller-cols { width:100%; gap:10px; }
+  html.is-mobile .taller-col { padding:11px; }
+  html.is-mobile .up-row { padding:10px; margin:8px 0; gap:10px; }
+  html.is-mobile .up-buy { min-width:108px; min-height:56px; }
+  /* Taller 2P en móvil: columnas lado a lado y compra a todo ancho,
+     para no convertirlo en una lista interminable. */
+  html.is-mobile .taller-cols:has(.taller-col:nth-child(2)) {
+    flex-wrap:nowrap; align-items:stretch;
+  }
+  html.is-mobile .taller-cols:has(.taller-col:nth-child(2)) .taller-col {
+    flex:1 1 0; min-width:0; width:auto; padding:9px;
+  }
+  html.is-mobile .taller-cols:has(.taller-col:nth-child(2)) .up-row {
+    flex-direction:column; align-items:stretch; gap:7px; padding:9px;
+  }
+  html.is-mobile .taller-cols:has(.taller-col:nth-child(2)) .up-buy {
+    width:100%; min-width:0; min-height:50px;
+  }
+  /* HUD compacto: etiquetas fuera salvo regata, valores legibles. */
+  html.is-mobile .hud {
+    top:max(6px, env(safe-area-inset-top,0px));
+    left:max(6px, env(safe-area-inset-left,0px));
+    right:max(6px, env(safe-area-inset-right,0px));
+    gap:4px;
+  }
+  html.is-mobile .hud .cell {
+    min-height:0; min-width:0; padding:5px 7px; overflow:hidden;
+    display:flex; align-items:center; gap:6px;
+    background:rgba(7,18,46,.76); border:2px solid rgba(29,63,143,.88);
+    box-shadow:none;
+  }
+  html.is-mobile .hud .label, html.is-mobile .hud-sub { display:none; }
+  html.is-mobile #hudRaceLabel {
+    display:block; margin:0; font-size:7px; color:#7fb2ff; white-space:nowrap;
+  }
+  html.is-mobile .hud .value { font-size:11px; line-height:1.3; }
+  html.is-mobile .hud .cell:nth-child(4) .value,
+  html.is-mobile #sailPoint { font-size:10px; white-space:nowrap; }
+  html.is-mobile .wind-forecast { margin:0; font-size:7px; white-space:nowrap; }
+  html.is-mobile .compass {
+    top:calc(72px + env(safe-area-inset-top,0px));
+    left:max(6px, env(safe-area-inset-left,0px));
+    width:clamp(88px,24vw,116px);
+  }
+  /* Flota en directo reducida arriba a la derecha: líder y humanos. */
+  html.is-mobile .ranking {
+    left:auto; transform:none; bottom:auto;
+    top:calc(72px + env(safe-area-inset-top,0px));
+    right:max(6px, env(safe-area-inset-right,0px));
+    max-width:54vw; padding:0; gap:3px;
+    flex-direction:column; align-items:flex-end;
+    background:none; border:0; box-shadow:none;
+  }
+  html.is-mobile .ranking .ranking-title { display:none; }
+  html.is-mobile .ranking ol {
+    flex-direction:column; align-items:flex-end; gap:3px; flex-wrap:nowrap;
+  }
+  html.is-mobile .ranking li {
+    display:none; font-size:8px; padding:4px 7px; max-width:54vw;
+    overflow:hidden; text-overflow:ellipsis;
+    background:rgba(7,18,46,.76); border-color:rgba(29,63,143,.88);
+  }
+  html.is-mobile .ranking li:first-child,
+  html.is-mobile .ranking li.me,
+  html.is-mobile .ranking li.me2 { display:block; }
+  html.is-mobile .ranking li.me { background:rgba(255,210,63,.94); }
+  html.is-mobile .ranking li.me2 { background:rgba(46,196,94,.94); }
+  /* Timón grande y claro en esquinas; utilidades tocables en el centro. */
+  html.is-mobile .ctl.turn {
+    width:clamp(92px,24vw,124px); height:clamp(92px,24vw,124px);
+    min-height:92px; font-size:42px; border-radius:14px;
+    background:rgba(11,30,75,.62); border-color:rgba(127,178,255,.9);
+  }
+  html.is-mobile #leftBtn { left:max(10px, env(safe-area-inset-left,0px)); }
+  html.is-mobile #rightBtn { right:max(10px, env(safe-area-inset-right,0px)); }
+  html.is-mobile .ctl.small {
+    width:52px; height:52px; min-height:52px; font-size:17px;
+    opacity:.88; background:rgba(7,18,46,.52);
+  }
+  html.is-mobile #pauseBtn { left:calc(50% - 82px); }
+  html.is-mobile #soundBtn { left:calc(50% - 26px); }
+  html.is-mobile #fsBtn { left:calc(50% + 30px); }
+  html.is-mobile.is-portrait .hud { grid-template-columns:repeat(3,1fr); }
+  html.is-mobile.is-portrait .hud .cell:nth-child(2) {
+    flex-direction:column; align-items:flex-start; gap:1px;
+  }
+  html.is-mobile.is-portrait .hud .cell:nth-child(4) { grid-column:span 3; }
+  html.is-mobile.is-portrait .hud .cell:nth-child(5) { display:none; }
+  html.is-mobile.is-landscape .hud {
+    grid-template-columns:repeat(5,auto); justify-content:space-between;
+  }
+  html.is-mobile.is-landscape .overlay {
+    padding-top:calc(48px + env(safe-area-inset-top,0px));
+    padding-bottom:calc(60px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  html.is-mobile.is-landscape .compass {
+    top:calc(54px + env(safe-area-inset-top,0px));
+    width:clamp(92px,15vw,112px);
+  }
+  html.is-mobile.is-landscape .ranking {
+    top:calc(54px + env(safe-area-inset-top,0px));
+  }
+  html.is-mobile.is-landscape .ctl.turn {
+    width:clamp(96px,15vw,118px); height:92px; min-height:92px; font-size:38px;
+  }
+  html.is-mobile.is-landscape .mode-btns {
+    display:grid; grid-template-columns:1fr 1fr; width:min(760px,100%);
+  }
+  html.is-mobile.is-landscape .mode-btn { min-height:60px; }
+  html.is-mobile.is-landscape #menu .boat-opt { min-height:104px; }
+  html.is-mobile.is-landscape #menu .howto,
+  html.is-mobile.is-landscape .records-line,
+  html.is-mobile.is-landscape #modeMenu .controls-link { display:none; }
+  html.is-mobile.is-landscape #menu #startBtn,
+  html.is-mobile.is-landscape #menu #menuModeBtn,
+  html.is-mobile.is-landscape #menuInstructionsBtn {
+    min-height:50px; padding:11px 20px;
+  }
+  /* Teléfonos bajos/estrechos: la selección sigue entera y legible,
+     sin depender de scroll ni recortar el botón principal. */
+  @media (max-height:700px) {
+    html.is-mobile .overlay {
+      padding-top:calc(48px + env(safe-area-inset-top,0px));
+      padding-bottom:calc(58px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    }
+    html.is-mobile #modeMenu h1, html.is-mobile #menu h1 { font-size:19px; }
+    html.is-mobile #modeMenu .pick, html.is-mobile #menu .pick {
+      font-size:12px; margin-bottom:6px;
+    }
+    html.is-mobile .mode-btn { min-height:54px; padding-top:8px; padding-bottom:8px; }
+    html.is-mobile .mode-btn .mode-desc { font-size:12.5px; }
+    html.is-mobile #instructionsBtn { min-height:46px; padding:9px 16px; }
+    html.is-mobile .records-line { font-size:12px; margin-top:5px; }
+    html.is-mobile .controls-link { min-height:38px; padding:6px 14px; margin-top:2px; }
+    html.is-mobile #menu .boat-opt { min-height:94px; padding-top:6px; padding-bottom:5px; }
+    html.is-mobile #menu .boat-opt svg { width:25px; height:25px; }
+    html.is-mobile #menu .howto { display:none; }
+    html.is-mobile #menu #startBtn,
+    html.is-mobile #menu #menuModeBtn,
+    html.is-mobile #menuInstructionsBtn { min-height:48px; padding:10px 16px; }
+  }
+  @media (max-width:360px) {
+    html.is-mobile .mode-btn { padding-left:42px; padding-right:10px; }
+    html.is-mobile .mode-btn .mode-title { font-size:14px; }
+    html.is-mobile .mode-btn .mode-desc { font-size:12px; }
+    html.is-mobile #menu .boats { gap:4px; }
+    html.is-mobile #menu .boat-opt { font-size:7.5px; }
+    html.is-mobile .boat-stats { font-size:10.5px; letter-spacing:0; }
+    html.is-mobile .boat-stats .bar { font-size:11px; }
+    html.is-mobile .up-buy { min-width:96px; }
+  }
+
 </style>
 </head>
 <body>
@@ -1026,7 +1272,7 @@
         <button class="btn secondary" id="instructionsBtn">📖 INSTRUCCIONES</button>
       </div>
       <p class="records-line" id="recordsLine"></p>
-      <p class="splash-hint">J1: FLECHAS ◀ ▶ · J2: A / D · EN MÓVIL, CUARTOS DE PANTALLA</p>
+      <button class="controls-link" id="controlsBtn" type="button">CONTROLES</button>
     </div>
 
     <div class="overlay" id="taller" hidden>
@@ -1251,17 +1497,43 @@
   var START_SLOTS = [[240, 250], [80, 250], [160, 250], [320, 250], [400, 250],
                      [40, 278], [120, 278], [200, 278], [280, 278], [360, 278]];
 
-  /* ---------- tamaño del campo ----------
-     En escritorio el campo es el clásico 480x300. En móvil (la misma
-     media query del CSS) el escenario ocupa toda la pantalla y la
-     resolución interna sigue su proporción, con el lado corto fijo en
-     300: en vertical el campo es alto (p. ej. 300x649) y en apaisado
-     ancho (649x300), sin estirar barcos ni boyas. Las distancias del
-     juego (tramos, radios, velocidades) no cambian; el generador de
-     mapas reparte las boyas en una rejilla transpuesta en vertical.
-     Al girar el teléfono en plena regata, todo se reescala en
-     proporción y la regata sigue donde iba. */
-  var mobileMq = window.matchMedia("(max-width: 900px), (max-height: 540px) and (orientation: landscape)");
+  /* ---------- acceso y tamaño del campo ----------
+     Un solo index.html para escritorio y móvil. La detección no se
+     fía solo del ancho: un teléfono apaisado o una tableta pueden
+     superar 900px. Es móvil/táctil si el puntero principal es grueso
+     y no hay hover (o hay pantalla táctil) con lado corto de
+     teléfono/tableta; una ventana de escritorio estrecha o baja entra
+     en compacto por espacio. Un portátil táctil con ratón como
+     puntero principal se queda en escritorio. Las clases de <html>
+     mandan en CSS y aquí en parrilla/zonas evitadas; se recalculan al
+     girar, redimensionar, cambiar el viewport visual o el puntero.
+     El escenario ocupa toda la pantalla y la resolución interna sigue
+     su proporción, con el lado corto fijo en 300, sin estirar barcos
+     ni boyas. Al girar en plena regata, todo se reescala y sigue. */
+  var coarseMq = window.matchMedia("(pointer: coarse)");
+  var hoverNoneMq = window.matchMedia("(hover: none)");
+  var landscapeMq = window.matchMedia("(orientation: landscape)");
+  var accessMode = { mobile: false, touch: false, compact: false, portrait: false };
+  function updateAccessMode() {
+    var vv = window.visualViewport;
+    var w = vv ? vv.width : window.innerWidth;
+    var h = vv ? vv.height : window.innerHeight;
+    var touchPoints = (navigator.maxTouchPoints || 0) > 0 || "ontouchstart" in window;
+    var touch = coarseMq.matches && (hoverNoneMq.matches || touchPoints);
+    var compact = w <= 900 || (h <= 540 && w > h);
+    var mobile = compact || (touch && Math.min(w, h) <= 1100 && Math.max(w, h) <= 1400);
+    accessMode = { mobile: mobile, touch: touch, compact: compact, portrait: h >= w };
+    var root = document.documentElement;
+    root.classList.toggle("is-mobile", mobile);
+    root.classList.toggle("is-desktop", !mobile);
+    root.classList.toggle("is-touch", touch);
+    root.classList.toggle("is-compact", compact);
+    root.classList.toggle("is-portrait", h >= w);
+    root.classList.toggle("is-landscape", w > h);
+    root.dataset.access = mobile ? "mobile" : "desktop";
+    return accessMode;
+  }
+  updateAccessMode();
   var mobileField = false, fieldPortrait = false;
   var hintY = 14, countdownTitleY = 40;
   function computeStartSlots(fw, fh, mobile) {
@@ -1292,7 +1564,7 @@
   }
   function fitField() {
     var stage = canvas.parentNode;
-    var mobile = mobileMq.matches;
+    var mobile = updateAccessMode().mobile;
     var newW = 480, newH = 300;
     // El campo ocupa todo el viewport también en escritorio: la
     // resolución interna sigue la proporción real, sin deformar.
@@ -1869,9 +2141,21 @@
   // reajuste al girar el teléfono o entrar/salir de pantalla completa.
   fitField();
   var fitTimer = null;
-  window.addEventListener("resize", function () {
+  function scheduleFit() {
+    updateAccessMode(); // clases al instante; el campo, con calma
     clearTimeout(fitTimer);
     fitTimer = setTimeout(fitField, 120);
+  }
+  window.addEventListener("resize", scheduleFit);
+  window.addEventListener("orientationchange", function () {
+    scheduleFit();
+    setTimeout(scheduleFit, 250); // algunos navegadores tardan en dar el tamaño nuevo
+  });
+  document.addEventListener("fullscreenchange", scheduleFit);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", scheduleFit);
+  [coarseMq, hoverNoneMq, landscapeMq].forEach(function (mq) {
+    if (mq.addEventListener) mq.addEventListener("change", scheduleFit);
+    else if (mq.addListener) mq.addListener(scheduleFit);
   });
   resetChampionship();
 
@@ -3086,6 +3370,7 @@
     else showModeMenu();
   }
   document.getElementById("instructionsBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openInstructions("mode"); });
+  document.getElementById("controlsBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openInstructions("mode"); });
   document.getElementById("menuInstructionsBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openInstructions("menu"); });
   document.getElementById("pauseInstructionsBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openInstructions("pause"); });
   document.getElementById("instructionsBackBtn").addEventListener("click", function (e) { e.currentTarget.blur(); closeInstructions(); });
@@ -3245,16 +3530,14 @@
       if (document.exitFullscreen) document.exitFullscreen();
     } else goFullscreen();
   });
-  var coarsePointer = window.matchMedia("(pointer: coarse)");
-  var landscapeMq = window.matchMedia("(orientation: landscape)");
   function maybeFullscreenOnStart() {
-    if (coarsePointer.matches && landscapeMq.matches) goFullscreen();
+    if (updateAccessMode().touch && landscapeMq.matches) goFullscreen();
   }
   var userInteracted = false;
   window.addEventListener("pointerdown", function () { userInteracted = true; }, true);
   window.addEventListener("keydown", function () { userInteracted = true; }, true);
   function onRotate() {
-    if (landscapeMq.matches && userInteracted && coarsePointer.matches &&
+    if (landscapeMq.matches && userInteracted && updateAccessMode().touch &&
         (state === "playing" || state === "countdown" || state === "paused")) {
       goFullscreen();
     }
@@ -3364,7 +3647,8 @@
     get racers() { return racers; }, get boat() { return boat; },
     get boat2() { return boat2; }, get profile() { return profile; },
     get seed() { return mapSeed; }, get buoys() { return BUOYS; },
-    get rocks() { return ROCKS; }, chooseMode: chooseMode,
+    get rocks() { return ROCKS; }, get access() { return accessMode; },
+    updateAccessMode: updateAccessMode, chooseMode: chooseMode,
     openTaller: openTaller, pressStart: pressStart,
     openInstructions: openInstructions, closeInstructions: closeInstructions
   };
