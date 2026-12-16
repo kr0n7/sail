@@ -660,6 +660,7 @@
     font-size:14px; color:#cfe4ff; line-height:1.35; letter-spacing:1px;
   }
   .boat-stats .bar { color:#ffd23f; font-size:15px; }
+  .boat-stats .bar-up { color:#2ec45e; font-size:15px; }
   #menu .boat-opt.selected {
     border-color:#ffd23f; background:#7d1620;
     box-shadow:0 6px 0 #040a20, 0 0 0 3px #ffd23f;
@@ -1647,8 +1648,10 @@
         <h3>LA FLOTA Y LOS BARCOS</h3>
         <p>Diez barcos de la flota de Santa Lucía: Flecha, Perla Negra, Pinto, Temporal, Gitano, Gavira,
         Tramontana, Taka-Tak, Sígame y Quesos Pedro Díaz. Cada uno se elige con sus estadísticas
-        <b>VEL</b> (velocidad), <b>CEN</b> (ceñida) y <b>MAN</b> (maniobra) ya mejoradas,
-        junto a su nivel de taller y sus puntos guardados.
+        <b>VEL</b> (velocidad), <b>CEN</b> (ceñida) y <b>MAN</b> (maniobra) de serie,
+        bajas y distintas en cada barco (1 a 3, fijas entre sesiones), más la mejora
+        del taller en verde hasta un máximo de 6, junto a su nivel y sus puntos guardados.
+        Ningún barco nace con todo al máximo: el crecimiento viene del taller.
         Los rivales navegan con la misma física y distinta pericia.</p>
 
         <h3>TALLER RPG Y MEJORAS</h3>
@@ -1712,20 +1715,24 @@
   ctx.imageSmoothingEnabled = false;
 
   // Flota de vela latina de 21 palmos del CN Santa Lucía. Cada barco con
-  // su color de casco y vela distintivos; skill es la pericia del rival
+  // su color de casco y vela distintivos. base son sus stats de serie,
+  // repartidos al azar una vez y fijos entre sesiones: 1-3 por stat y
+  // suma 6-7, para que ninguno nazca dominante ni inútil. El crecimiento
+  // viene del taller: cada mejora suma +1, máximo 6 por stat.
+  // skill es la pericia del rival
   // en el juego (ángulo de ceñida, error de rumbo, trimado y reacción),
   // no una valoración de la tripulación real.
   var FLEET = [
-    { name: "FLECHA", label: "FLECHA", year: "1958", hull: "#e63946", dark: "#9e1b28", sail: "#ffffff", accent: "#e63946", pattern: "stripe", skill: 0.92 },
-    { name: "PERLA NEGRA", label: "PERLA NEGRA", year: "1954", hull: "#22242a", dark: "#0d0e12", sail: "#2b2f3a", accent: "#c9d6e8", pattern: "band", skill: 0.88 },
-    { name: "PINTO", label: "PINTO", year: "1940", hull: "#8a5a2b", dark: "#5d3a17", sail: "#f4e3c1", accent: "#8a5a2b", pattern: "spots", skill: 0.84 },
-    { name: "TEMPORAL", label: "TEMPORAL", year: "", hull: "#3a86ff", dark: "#1c4fa3", sail: "#dfe9ff", accent: "#ffd23f", pattern: "diagonal", skill: 0.96 },
-    { name: "GITANO", label: "GITANO", year: "1958", hull: "#7b2d8b", dark: "#4c1a57", sail: "#ffe9a8", accent: "#7b2d8b", pattern: "cross", skill: 0.90 },
-    { name: "GAVIRA", label: "GAVIRA", year: "", hull: "#2ec45e", dark: "#17753a", sail: "#ffffff", accent: "#17753a", pattern: "stripe", skill: 0.80 },
-    { name: "TRAMONTANA", label: "TRAMONTANA", year: "", hull: "#00a6a6", dark: "#006b6b", sail: "#e0ffff", accent: "#e63946", pattern: "diagonal", skill: 0.94 },
-    { name: "TAKA-TAK", label: "TAKA-TAK", year: "", hull: "#ff8c1a", dark: "#b35c08", sail: "#fff3d6", accent: "#1d3f8f", pattern: "spots", skill: 0.76 },
-    { name: "SÍGAME", label: "SÍGAME", year: "", hull: "#ff5d8f", dark: "#b52e5c", sail: "#ffffff", accent: "#ff5d8f", pattern: "band", skill: 0.86 },
-    { name: "QUESOS PEDRO DÍAZ", label: "QUESOS P. DÍAZ", year: "", hull: "#ffd23f", dark: "#c9a24d", sail: "#fff8dc", accent: "#b33a3a", pattern: "cross", skill: 0.93 }
+    { name: "FLECHA", label: "FLECHA", year: "1958", hull: "#e63946", dark: "#9e1b28", sail: "#ffffff", accent: "#e63946", pattern: "stripe", base:{vel:3,cen:2,man:2}, skill: 0.92 },
+    { name: "PERLA NEGRA", label: "PERLA NEGRA", year: "1954", hull: "#22242a", dark: "#0d0e12", sail: "#2b2f3a", accent: "#c9d6e8", pattern: "band", base:{vel:2,cen:1,man:3}, skill: 0.88 },
+    { name: "PINTO", label: "PINTO", year: "1940", hull: "#8a5a2b", dark: "#5d3a17", sail: "#f4e3c1", accent: "#8a5a2b", pattern: "spots", base:{vel:1,cen:3,man:2}, skill: 0.84 },
+    { name: "TEMPORAL", label: "TEMPORAL", year: "", hull: "#3a86ff", dark: "#1c4fa3", sail: "#dfe9ff", accent: "#ffd23f", pattern: "diagonal", base:{vel:3,cen:2,man:1}, skill: 0.96 },
+    { name: "GITANO", label: "GITANO", year: "1958", hull: "#7b2d8b", dark: "#4c1a57", sail: "#ffe9a8", accent: "#7b2d8b", pattern: "cross", base:{vel:2,cen:3,man:2}, skill: 0.90 },
+    { name: "GAVIRA", label: "GAVIRA", year: "", hull: "#2ec45e", dark: "#17753a", sail: "#ffffff", accent: "#17753a", pattern: "stripe", base:{vel:1,cen:2,man:3}, skill: 0.80 },
+    { name: "TRAMONTANA", label: "TRAMONTANA", year: "", hull: "#00a6a6", dark: "#006b6b", sail: "#e0ffff", accent: "#e63946", pattern: "diagonal", base:{vel:3,cen:3,man:1}, skill: 0.94 },
+    { name: "TAKA-TAK", label: "TAKA-TAK", year: "", hull: "#ff8c1a", dark: "#b35c08", sail: "#fff3d6", accent: "#1d3f8f", pattern: "spots", base:{vel:3,cen:1,man:2}, skill: 0.76 },
+    { name: "SÍGAME", label: "SÍGAME", year: "", hull: "#ff5d8f", dark: "#b52e5c", sail: "#ffffff", accent: "#ff5d8f", pattern: "band", base:{vel:2,cen:2,man:3}, skill: 0.86 },
+    { name: "QUESOS PEDRO DÍAZ", label: "QUESOS P. DÍAZ", year: "", hull: "#ffd23f", dark: "#c9a24d", sail: "#fff8dc", accent: "#b33a3a", pattern: "cross", base:{vel:1,cen:3,man:3}, skill: 0.93 }
   ];
   // Vientos del Mediterráneo con su nombre local en el Mar Menor,
   // Cartagena y Levante, por sector de procedencia cada 45° desde el N:
@@ -1904,9 +1911,9 @@
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
   var UPGRADES = [
-    { key: "vela", name: "VELA", desc: "más velocidad en largos y popa" },
-    { key: "quilla", name: "QUILLA", desc: "mejor ceñida, menos abatimiento" },
-    { key: "timon", name: "TIMÓN", desc: "gira antes y sale del aproado" },
+    { key: "vela", stat: "vel", name: "VELA", desc: "más velocidad en largos y popa" },
+    { key: "quilla", stat: "cen", name: "QUILLA", desc: "mejor ceñida, menos abatimiento" },
+    { key: "timon", stat: "man", name: "TIMÓN", desc: "gira antes y sale del aproado" },
     { key: "casco", name: "CASCO", desc: "las rocas penalizan menos" }
   ];
   var UP_COST = [10, 20, 35];
@@ -2765,7 +2772,7 @@
     // Sin arrancada el timón no manda.
     var authority = Math.min(1, r.speed / 30);
     authority = authority * authority * (3 - 2 * authority);
-    r.heading = norm360(r.heading + r.rudder * 68 * (1 + 0.12 * r.up.timon) * authority * dt);
+    r.heading = norm360(r.heading + r.rudder * 68 * (1 + (r.fleet.base.man - 2) * 0.06 + 0.12 * r.up.timon) * authority * dt);
 
     var relSigned = signedDiff(r.heading, wind.from);
     var rel = Math.abs(relSigned);
@@ -2778,7 +2785,7 @@
     // viento no se avanza; hay que dejar caer la proa y arribar.
     if (rel < 55 && r.speed < 22) {
       var fallSide = relSigned > 0 ? 1 : relSigned < 0 ? -1 : (r.rudder < 0 ? -1 : 1);
-      var fallRate = 15 * (1 + 0.25 * r.up.timon) * (1 - r.speed / 22) * Math.min(1, (55 - rel) / 18);
+      var fallRate = 15 * (1 + (r.fleet.base.man - 2) * 0.10 + 0.25 * r.up.timon) * (1 - r.speed / 22) * Math.min(1, (55 - rel) / 18);
       r.heading = norm360(r.heading + fallSide * fallRate * dt);
       relSigned = signedDiff(r.heading, wind.from);
       rel = Math.abs(relSigned);
@@ -2789,8 +2796,8 @@
     r.heel += (heelTarget - r.heel) * (1 - Math.exp(-dt / 0.8));
     var overpowered = r.heel > 0.85;
     var eff = efficiency(rel);
-    if (rel > 90) eff *= 1 + 0.03 * r.up.vela;       // vela: portantes
-    if (rel < 70) eff *= 1 + 0.02 * r.up.quilla;     // quilla: ceñida
+    if (rel >= 70) eff *= 1 + (r.fleet.base.vel - 2) * 0.02 + 0.03 * r.up.vela; // VEL base + vela
+    if (rel < 70) eff *= 1 + (r.fleet.base.cen - 2) * 0.015 + 0.02 * r.up.quilla; // CEN base + quilla
     if (r.heel > 0.7) eff *= 1 - 0.28 * Math.min(1, (r.heel - 0.7) / 0.5);
 
     // Inercia de barco: acelera y frena con constantes de tiempo largas.
@@ -2801,7 +2808,7 @@
     if (r.speed < 0.05 && targetSpeed === 0) r.speed = 0;
 
     // Abatimiento ciñendo y deriva parado de proa al viento.
-    var leeway = rel < 95 ? (95 - rel) / 95 * (2.5 + 5 * (1 - Math.min(1, r.speed / 38))) * (1 - 0.15 * r.up.quilla) : 0;
+    var leeway = rel < 95 ? (95 - rel) / 95 * (2.5 + 5 * (1 - Math.min(1, r.speed / 38))) * Math.max(0.45, 1 - (r.fleet.base.cen - 2) * 0.08 - 0.15 * r.up.quilla) : 0;
     var course = r.heading + (relSigned >= 0 ? 1 : -1) * leeway;
     var courseRad = course * Math.PI / 180;
     r.x += Math.sin(courseRad) * r.speed * dt;
@@ -3457,12 +3464,15 @@
   var fleetBoatsEl = document.getElementById("fleetBoats");
   function boatStatsHtml(i) {
     var f = FLEET[i], up = profile.upgrades[i];
-    function bar(v) { var n = Math.max(1, Math.min(5, Math.round(v))); return '<span class="bar">' + "▮".repeat(n) + "</span>" + "▯".repeat(5 - n); }
-    function plus(n) { return n ? " +" + n : ""; }
-    // Stats ya mejoradas, con el nivel y los puntos del propio barco.
-    return "VEL " + bar(2 + f.skill * 3 + up.vela) + plus(up.vela) +
-           "<br>CEN " + bar(1.5 + f.skill * 3 + up.quilla) + plus(up.quilla) +
-           "<br>MAN " + bar(5 - f.skill * 2.5 + up.timon) + plus(up.timon) +
+    // Base fija 1-3 (amarillo) + mejora de taller 0-3 (verde), máximo 6.
+    function bar(base, bonus) {
+      return '<span class="bar">' + "▮".repeat(base) + '</span>' +
+             '<span class="bar-up">' + "▮".repeat(bonus) + "</span>" +
+             "▯".repeat(6 - base - bonus) + " " + base + "+" + bonus + "/6";
+    }
+    return "VEL " + bar(f.base.vel, up.vela) +
+           "<br>CEN " + bar(f.base.cen, up.quilla) +
+           "<br>MAN " + bar(f.base.man, up.timon) +
            "<br>NIVEL " + boatLevel(i) + "/12 · 🔧 " + boatWallet(i) + " PTS";
   }
   fleetBoatsEl.innerHTML = FLEET.map(function (f, i) {
@@ -3629,7 +3639,7 @@
         return '<div class="up-row"><div class="up-info"><b>' + u.name + '</b>' +
           '<span class="up-pips" aria-label="Nivel ' + lvl + ' de 3">' +
           "●".repeat(lvl) + "○".repeat(3 - lvl) + '</span>' +
-          '<span class="up-desc">' + u.desc + '</span></div>' +
+           '<span class="up-desc">' + u.desc + (u.stat ? ' · ' + u.stat.toUpperCase() + ' ' + f.base[u.stat] + '+' + lvl + '/6' : '') + '</span></div>' +
           '<button class="up-buy" data-boat="' + idx + '" data-up="' + u.key + '"' +
           (afford ? "" : " disabled") + '>' +
           (maxed ? 'MÁXIMO<span class="up-cost">●●●</span>'
