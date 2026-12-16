@@ -1156,6 +1156,59 @@
     html.is-mobile .up-buy { min-width:96px; }
   }
 
+
+  /* ---------- mejoras visuales 16 dic: foco móvil ---------- */
+  .overlay { background:rgba(4,12,38,.97); }
+  .overlay.splash { background:rgba(4,12,38,.98); }
+  .cabinet:has(.overlay:not([hidden])) .hud,
+  .cabinet:has(.overlay:not([hidden])) .compass { display:none; }
+  .overlay { padding-top:calc(18px + env(safe-area-inset-top,0px)); }
+  .tagline,.splash-fleet,.howto,.howto-detail,.records-line,.mode-btn .mode-desc,.up-desc,.podium-sub {
+    font-family:"Courier New",monospace; font-weight:700; color:#d7e9ff;
+  }
+  .tagline{font-size:clamp(13px,2.6vw,16px);letter-spacing:1px}
+  .splash-fleet{font-size:clamp(13px,2.6vw,15px);line-height:1.7;color:#a9ccff}
+  .howto,.howto-detail{font-size:clamp(14px,2.6vw,16px);line-height:1.6}
+  .records-line,.mode-btn .mode-desc,.up-desc{font-size:clamp(14px,2.6vw,16px)}
+  #menu .btn-row,#taller .btn-row,#end .btn-row,#podium .btn-row{
+    position:sticky; bottom:calc(64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:8; width:min(920px,100%); padding:10px 6px;
+    background:rgba(4,12,38,.97); box-shadow:0 -8px 18px rgba(4,12,38,.85);
+  }
+  #instructions{padding-top:calc(8px + env(safe-area-inset-top,0px))}
+  .manual .manual-back.top{top:0;background:#040c26;padding:10px 0;box-shadow:0 8px 16px rgba(4,12,38,.9)}
+  .manual .manual-back:not(.top){position:sticky;bottom:calc(64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:#040c26;padding:10px 0;z-index:8}
+  .boat-name{display:flex;align-items:center;justify-content:center;min-height:2.7em;font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+  #pause .btn-row{width:min(640px,100%)}
+  #pause .btn{min-height:56px}
+  html.is-mobile .hud{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:6px}
+  html.is-mobile .hud .cell:nth-child(3),html.is-mobile .hud .cell:nth-child(5),html.is-mobile .wind-forecast{display:none !important}
+  html.is-mobile .hud .cell{padding:7px 8px;min-height:48px;align-items:center}
+  html.is-mobile .hud .label{display:block;font-family:"Courier New",monospace;font-weight:700;font-size:11px;color:#a9ccff;margin:0 0 2px;letter-spacing:.5px}
+  html.is-mobile #hudRaceLabel{font-size:11px}
+  html.is-mobile .hud .value{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html.is-mobile .hud .cell:nth-child(2),html.is-mobile .hud .cell:nth-child(4){flex-direction:column;align-items:flex-start;gap:0}
+  html.is-mobile.is-portrait .hud .cell:nth-child(4){grid-column:auto}
+  html.is-mobile .compass{top:calc(66px + env(safe-area-inset-top,0px))}
+  html.is-mobile.is-landscape .compass{top:calc(66px + env(safe-area-inset-top,0px))}
+  html.is-mobile .ranking{top:calc(66px + env(safe-area-inset-top,0px));max-width:62vw}
+  html.is-mobile .ranking li{font-family:"Courier New",monospace;font-weight:700;font-size:12px;line-height:1.35;padding:5px 8px;max-width:62vw}
+  html.is-mobile #menu{overflow-y:auto}
+  html.is-mobile.is-portrait #menu .boats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  html.is-mobile.is-portrait #menu .boat-opt{min-height:132px;font-size:11px;padding:9px 6px}
+  html.is-mobile.is-portrait .boat-stats{font-size:14px;line-height:1.45}
+  html.is-mobile.is-portrait .boat-stats .bar{font-size:15px}
+  html.is-mobile.is-landscape #menu .boats{grid-template-columns:repeat(5,minmax(0,1fr))}
+  html.is-mobile #pause .btn-row{display:grid;grid-template-columns:1fr;gap:10px}
+  html.is-mobile.is-landscape #pause .btn-row{grid-template-columns:1fr 1fr}
+  html.is-mobile #pause .btn{width:100%;white-space:normal;line-height:1.4}
+  @media (max-width:640px){
+    .hud{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .hud .cell:nth-child(3),.hud .cell:nth-child(5),.wind-forecast{display:none}
+    #menu .boats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #pause .btn-row{display:grid;grid-template-columns:1fr}
+  }
+
 </style>
 </head>
 <body>
@@ -3159,7 +3212,7 @@
       '<path d="M9 5 L12 10 L9 10 Z" fill="' + f.accent + '"/>' +
       '<path d="M7 4 L3 10 L7 10 Z" fill="' + f.accent + '"/>' +
       '<path d="M2 11 L14 11 L12 14 L4 14 Z" fill="' + f.hull + '"/></svg>' +
-      '<span>' + f.name + '</span>' +
+      '<span class="boat-name">' + f.name + '</span>' +
       (f.year ? '<span class="year">' + f.year + '</span>' : '<span class="year">21 PALMOS</span>') +
       '<span class="skill" title="Pericia del rival en el juego">' + skillDots + '</span>' +
       '<span class="boat-stats">' + stats + '</span>' +
@@ -3410,7 +3463,7 @@
       state = "paused";
       document.getElementById("pauseText").textContent =
         "REGATA " + raceNumber + "/" + TOTAL_RACES + " · " + currentVenue.name +
-        " · Llevas " + champPoints[selectedIdx] + " PTS" + (boat2 ? " · J2 " + champPoints[selected2Idx] + " PTS" : "") + ". El viento te espera. Más o menos.";
+        " · Llevas " + champPoints[selectedIdx] + " PTS" + (boat2 ? " · J2 " + champPoints[selected2Idx] + " PTS" : "") + " · Navegación: " + document.getElementById("sailPoint").textContent + ". El viento te espera. Más o menos.";
       document.getElementById("pause").hidden = false; clearInput(); stopMusic();
     }
     else if (state === "paused") { state = "playing"; document.getElementById("pause").hidden = true; clearInput(); startMusic(); }
