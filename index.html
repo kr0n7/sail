@@ -674,6 +674,10 @@
   .boat-opt.selected2 { border-color:#2ec45e; background:#0d3a24;
     box-shadow:0 6px 0 #040a20, 0 0 0 3px #2ec45e; transform:translateY(-4px); }
   #menu .boat-opt.selected2::before { content:"▶ J2"; background:#2ec45e; }
+  #menu .boat-opt.selected.selected2 { border-color:#ffd23f; background:#17351f;
+    box-shadow:0 6px 0 #040a20, 0 0 0 3px #ffd23f, inset 0 0 0 3px #2ec45e; }
+  #menu .boat-opt.selected.selected2::before { content:"▶ J1+J2";
+    background:linear-gradient(90deg,#ffd23f 50%,#2ec45e 50%); }
   #menu #startBtn { font-size:clamp(15px,3.2vw,20px); padding:18px 34px; min-height:64px; }
   #menu #menuModeBtn { font-size:13px; padding:16px 22px; min-height:64px; }
   /* Taller: filas grandes, coste claro en el botón */
@@ -682,6 +686,13 @@
     font-family:"Courier New",monospace; font-weight:700;
     font-size:clamp(14px,2.8vw,17px); line-height:1.5; max-width:720px; margin-bottom:14px;
   }
+  .taller-boat-picker { display:flex; flex-wrap:wrap; gap:8px; justify-content:center;
+    width:min(880px,100%); margin:0 auto 14px; }
+  .taller-boat-chip { font-family:"Courier New",monospace; font-weight:700; cursor:pointer;
+    font-size:12px; line-height:1.35; color:#cfe4ff; background:#0b1e4b;
+    border:3px solid #1d3f8f; padding:8px 10px; min-height:44px; }
+  .taller-boat-chip.active { color:#07122e; background:#ffd23f; border-color:#040a20;
+    box-shadow:0 4px 0 #040a20; }
   .taller-cols { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; width:min(880px,100%); }
   .taller-col { background:#0b1e4b; border:4px solid #1d3f8f; box-shadow:0 6px 0 #040a20;
     padding:16px; width:min(430px,100%); }
@@ -1249,6 +1260,152 @@
     #pause .btn-row{display:grid;grid-template-columns:1fr}
   }
 
+
+  /* ---------- capturas iPhone 16 dic: selección y HUD sin solapes ----------
+     Selección: rejilla con scroll interno y barra de acciones como
+     último bloque flex, fija abajo con fondo sólido; nada pasa por
+     debajo y las utilidades no flotan sobre las tarjetas. */
+  .cabinet:has(#menu:not([hidden])) .controls,
+  .cabinet:has(#modeMenu:not([hidden])) .controls,
+  .cabinet:has(#taller:not([hidden])) .controls,
+  .cabinet:has(#instructions:not([hidden])) .controls { display:none; }
+  #menu {
+    justify-content:flex-start; overflow:hidden;
+    padding:calc(12px + env(safe-area-inset-top,0px)) 10px 0;
+  }
+  #menu > h1, #menu > .tagline, #menu > .pick { flex:0 0 auto; }
+  #menu .boats {
+    flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+    align-content:start; width:100%; margin:0; padding:16px 2px 12px;
+    scrollbar-width:thin;
+  }
+  #menu .howto, #menu .howto-more { flex:0 0 auto; }
+  #menu .btn-row {
+    position:static; transform:none; flex:0 0 auto; z-index:9;
+    width:calc(100% + 20px); margin:0 -10px; padding:10px 10px
+      calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:#040c26; border-top:3px solid #1d3f8f;
+    box-shadow:0 -10px 22px rgba(0,0,0,.55);
+    display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,.7fr) minmax(0,1.05fr);
+    gap:8px; flex-wrap:nowrap;
+  }
+  #menu .btn-row .btn { width:100%; min-width:0; white-space:nowrap; }
+  html.is-mobile #menu { padding-bottom:0; }
+  html.is-mobile.is-portrait #menu .howto,
+  html.is-mobile.is-portrait #menu .howto-more { display:none; }
+  html.is-mobile #menu .btn-row .btn {
+    min-height:56px; padding:10px 6px; font-size:13px; letter-spacing:0;
+  }
+  html.is-mobile #menu #menuModeBtn,
+  html.is-mobile #menu #menuInstructionsBtn { font-size:11px; padding:10px 4px; }
+
+  /* HUD móvil: viento y navegación en celdas propias, texto que cabe
+     sin desbordar; clasificación y rosa debajo del panel, sin invadir. */
+  html.is-mobile .hud .cell { min-width:0; overflow:hidden; }
+  html.is-mobile .hud .label, html.is-mobile .hud .value,
+  html.is-mobile .hud-sub, html.is-mobile .wind-forecast {
+    max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  html.is-mobile .hud .cell:nth-child(4) .value,
+  html.is-mobile #sailPoint {
+    font-family:"Courier New",monospace; font-weight:700;
+    font-size:14px; line-height:1.25; letter-spacing:0;
+  }
+  html.is-mobile.is-portrait .hud {
+    top:max(6px,env(safe-area-inset-top,0px));
+    grid-template-columns:repeat(6,minmax(0,1fr)) !important; gap:5px;
+  }
+  html.is-mobile.is-portrait .ranking,
+  html.is-mobile.is-portrait .compass {
+    top:calc(114px + env(safe-area-inset-top,0px));
+  }
+  html.is-mobile.is-portrait .compass {
+    width:118px; background:rgba(4,12,38,.42); border-radius:50%;
+  }
+  html.is-mobile.is-portrait .ranking { max-width:46vw; }
+  html.is-mobile.is-portrait .ranking li { max-width:46vw; }
+  html.is-mobile.is-landscape .ranking,
+  html.is-mobile.is-landscape .compass {
+    top:calc(62px + env(safe-area-inset-top,0px));
+  }
+  html.is-mobile.is-landscape .compass {
+    width:112px; background:rgba(4,12,38,.42); border-radius:50%;
+  }
+  @media (max-width:640px) {
+    .hud .cell { min-width:0; overflow:hidden; }
+    .hud .label, .hud .value, .hud-sub, .wind-forecast {
+      max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    }
+    .hud .cell:nth-child(4) .value, #sailPoint {
+      font-family:"Courier New",monospace; font-weight:700; font-size:14px;
+    }
+    .ranking, .compass { top:calc(114px + env(safe-area-inset-top,0px)); }
+    .compass { width:118px; background:rgba(4,12,38,.42); border-radius:50%; }
+    .ranking { max-width:46vw; }
+    .ranking li { max-width:46vw; }
+  }
+
+  /* ---------- móvil compacto: el campo y los barcos mandan ----------
+     HUD en franjas finas semitransparentes con los cinco instrumentos,
+     clasificación mínima, rosa pequeña legible, timón y utilidades
+     reducidos y translúcidos en las esquinas/centro inferior. */
+  html.is-mobile .hud { gap:4px; }
+  html.is-mobile .hud .cell {
+    flex-direction:row !important; flex-wrap:wrap; align-items:baseline;
+    column-gap:5px; row-gap:0; padding:3px 6px;
+    background:rgba(7,18,46,.58); border-width:2px;
+  }
+  html.is-mobile .hud .label, html.is-mobile #hudRaceLabel {
+    font-size:8px; line-height:1.25; letter-spacing:0;
+  }
+  html.is-mobile .hud .value { font-size:11px; line-height:1.25; }
+  html.is-mobile .hud .cell:nth-child(4) .value,
+  html.is-mobile #sailPoint { font-size:12.5px; line-height:1.25; }
+  html.is-mobile .hud-sub, html.is-mobile .wind-forecast {
+    font-size:8.5px; line-height:1.25; margin-left:auto;
+  }
+  html.is-mobile.is-portrait .ranking,
+  html.is-mobile.is-portrait .compass {
+    top:calc(74px + env(safe-area-inset-top,0px));
+  }
+  html.is-mobile.is-portrait .compass { width:88px; }
+  html.is-mobile.is-portrait .ranking { max-width:42vw; }
+  html.is-mobile.is-portrait .ranking li {
+    max-width:42vw; font-size:10px; line-height:1.3; padding:3px 6px;
+    background:rgba(7,18,46,.58);
+  }
+  html.is-mobile.is-landscape .ranking,
+  html.is-mobile.is-landscape .compass {
+    top:calc(46px + env(safe-area-inset-top,0px));
+  }
+  html.is-mobile.is-landscape .compass { width:84px; }
+  html.is-mobile .ctl.turn {
+    width:72px; height:72px; min-height:72px; font-size:34px;
+    bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:rgba(11,30,75,.38); border-color:rgba(127,178,255,.55);
+    opacity:.78;
+  }
+  html.is-mobile.is-landscape .ctl.turn { width:72px; height:64px; min-height:64px; }
+  html.is-mobile .ctl.small {
+    width:40px; height:40px; min-height:40px; font-size:14px;
+    bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:rgba(7,18,46,.34); opacity:.68;
+  }
+  html.is-mobile #pauseBtn { left:calc(50% - 64px); }
+  html.is-mobile #soundBtn { left:calc(50% - 20px); }
+  html.is-mobile #fsBtn { left:calc(50% + 24px); }
+  @media (max-width:640px) {
+    .hud { gap:4px; }
+    .hud .cell { padding:3px 6px; background:rgba(7,18,46,.58); }
+    .hud .label { font-size:8px; }
+    .hud .value { font-size:11px; }
+    .hud .cell:nth-child(4) .value, #sailPoint { font-size:12.5px; }
+    .hud-sub, .wind-forecast { font-size:8.5px; }
+    .ranking, .compass { top:calc(74px + env(safe-area-inset-top,0px)); }
+    .compass { width:88px; }
+    .ranking { max-width:42vw; }
+    .ranking li { max-width:42vw; font-size:10px; padding:3px 6px; }
+  }
 </style>
 </head>
 <body>
@@ -1358,7 +1515,7 @@
         </button>
         <button class="mode-btn" id="modeTallerBtn">
           <span class="mode-title">🔧 TALLER</span>
-          <span class="mode-desc">Gasta tus puntos en vela, quilla, timón y casco</span>
+          <span class="mode-desc">Cada barco guarda sus puntos y mejoras en todos los modos</span>
         </button>
       </div>
       <div class="btn-row" style="margin-top:14px">
@@ -1370,8 +1527,8 @@
 
     <div class="overlay" id="taller" hidden>
       <h2>🔧 TALLER</h2>
-      <p class="howto">Gana regatas, suma <b>puntos de taller</b> y mejora tu barco.
-      Las mejoras se guardan en este navegador y se ven en la vela y el casco.</p>
+      <p class="howto">Los <b>puntos y mejoras son de cada barco</b>, no del patrón:
+      se mantienen en 1 jugador, 2 jugadores y campeonato, y se ven en la vela y el casco.</p>
       <div class="taller-cols" id="tallerCols"></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn" id="tallerBackBtn">▶ VOLVER</button>
@@ -1460,7 +1617,7 @@
         <h3>MODOS DE JUEGO</h3>
         <ul>
           <li><b>1 jugador:</b> una regata contra los otros nueve barcos.</li>
-          <li><b>2 jugadores:</b> misma pantalla y mismo viento, ocho rivales. J1 en amarillo, J2 en verde; cada uno elige barco y gana sus propios puntos de taller.</li>
+          <li><b>2 jugadores:</b> misma pantalla y mismo viento, ocho rivales. J1 en amarillo, J2 en verde; cada uno elige barco, incluso el mismo, y los puntos van al barco usado.</li>
           <li><b>Campeonato:</b> 10 regatas con mapa nuevo en cada una, puntos acumulados y entrega de premios con podio para los tres primeros.</li>
           <li><b>Taller:</b> mejora tus barcos con los puntos ganados en regata.</li>
         </ul>
@@ -1490,11 +1647,13 @@
         <h3>LA FLOTA Y LOS BARCOS</h3>
         <p>Diez barcos de la flota de Santa Lucía: Flecha, Perla Negra, Pinto, Temporal, Gitano, Gavira,
         Tramontana, Taka-Tak, Sígame y Quesos Pedro Díaz. Cada uno se elige con sus estadísticas
-        <b>VEL</b> (velocidad), <b>CEN</b> (ceñida) y <b>MAN</b> (maniobra) y su nivel de taller.
+        <b>VEL</b> (velocidad), <b>CEN</b> (ceñida) y <b>MAN</b> (maniobra) ya mejoradas,
+        junto a su nivel de taller y sus puntos guardados.
         Los rivales navegan con la misma física y distinta pericia.</p>
 
         <h3>TALLER RPG Y MEJORAS</h3>
-        <p>Según tu puesto ganas <b>puntos de taller</b> (25-18-15-12-10-8-6-4-2-1). Se gastan por barco,
+        <p>Según tu puesto ganas <b>puntos de taller</b> (25-18-15-12-10-8-6-4-2-1) para el barco
+        con el que has navegado. Se gastan en ese mismo barco,
         en niveles 0 a 3, con coste <b>10 / 20 / 35</b> puntos, y se guardan en este navegador:</p>
         <ul>
           <li><b>Vela:</b> más velocidad en largos y popa. Se ve más grande.</li>
@@ -1502,7 +1661,9 @@
           <li><b>Timón:</b> gira antes y sale mejor del aproado.</li>
           <li><b>Casco:</b> las rocas penalizan menos. Se ve la franja dorada.</li>
         </ul>
-        <p>En 2 jugadores cada uno tiene su bolsa y mejora su propio barco. El taller se abre desde
+        <p>El saldo y las mejoras pertenecen al barco y se conservan igual en 1 jugador, 2 jugadores
+        y campeonato: cambiar de modo o de barco no los pierde. En 2 jugadores podéis elegir el
+        mismo barco; ambos navegáis con sus mejoras y ambos sumáis puntos a ese barco. El taller se abre desde
         el menú de modos, al final de cada regata y en el podio.</p>
 
         <h3>PUNTUACIONES Y RÉCORDS</h3>
@@ -1726,10 +1887,11 @@
   var boat, racers = [], wind, timeLeft, score, buoyIdx, elapsed, countdown, particles, wake, flash, ironsTimer;
   var best = null; // récord de puntos de juego en un campeonato completo
   /* ---------- modos, taller RPG y récords (localStorage) ----------
-     Perfil guardado en el navegador: puntos de taller por jugador,
-     mejoras por barco (vela/quilla/timón/casco, niveles 0-3) y récords.
-     La física base no cambia: las mejoras son multiplicadores pequeños
-     sobre la misma polar, el mismo timón y la misma caída de proa. */
+     Perfil guardado en el navegador: puntos de taller y mejoras
+     (vela/quilla/timón/casco, niveles 0-3) asociados a cada barco,
+     no al patrón ni al modo, más los récords. La física base no
+     cambia: las mejoras son multiplicadores pequeños sobre la misma
+     polar, el mismo timón y la misma caída de proa. */
   var gameMode = "champ"; // single | duo | champ
   var selected2Idx = 3, pickFor = 1, boat2 = null, score2 = 0;
   var mapSeed = 0, rngState = 1;
@@ -1749,15 +1911,55 @@
   ];
   var UP_COST = [10, 20, 35];
   function emptyUpgrades() { return FLEET.map(function () { return { vela:0, quilla:0, timon:0, casco:0 }; }); }
-  var profile = { wallet: [0, 0], upgrades: emptyUpgrades(),
-                  records: { bestTime: null, wins: 0, maxLevel: 0, bestScore: 0 } };
+  function cleanCount(v) { v = Math.floor(Number(v)); return isFinite(v) && v > 0 ? v : 0; }
+  function cleanLevel(v) { return Math.min(3, cleanCount(v)); }
+  function normalizeProfile(raw) {
+    var out = { version: 2, boatWallet: FLEET.map(function () { return 0; }),
+                upgrades: emptyUpgrades(),
+                records: { bestTime: null, wins: 0, maxLevel: 0, bestScore: 0 } };
+    if (!raw || typeof raw !== "object") return out;
+    if (Array.isArray(raw.upgrades)) {
+      FLEET.forEach(function (f, i) {
+        var u = raw.upgrades[i] || {};
+        out.upgrades[i] = { vela: cleanLevel(u.vela), quilla: cleanLevel(u.quilla),
+                            timon: cleanLevel(u.timon), casco: cleanLevel(u.casco) };
+      });
+    }
+    if (Array.isArray(raw.boatWallet)) {
+      FLEET.forEach(function (f, i) { out.boatWallet[i] = cleanCount(raw.boatWallet[i]); });
+    } else if (Array.isArray(raw.wallet)) {
+      // Migración v1: la bolsa era por jugador. Se conserva el total
+      // asignando J1 al barco más mejorado y J2 al segundo; si aún no
+      // hay mejoras, a los barcos por defecto de J1 y J2.
+      var ranked = FLEET.map(function (f, i) {
+        var u = out.upgrades[i];
+        return { idx: i, level: u.vela + u.quilla + u.timon + u.casco };
+      }).sort(function (a, b) { return b.level - a.level || a.idx - b.idx; });
+      var first = ranked[0].level > 0 ? ranked[0].idx : 0;
+      var second = ranked[0].level > 0 ? ranked[1].idx : 3;
+      out.boatWallet[first] += cleanCount(raw.wallet[0]);
+      out.boatWallet[second] += cleanCount(raw.wallet[1]);
+    }
+    if (raw.records && typeof raw.records === "object") {
+      out.records.bestTime = raw.records.bestTime === null || raw.records.bestTime === undefined
+        ? null : cleanCount(raw.records.bestTime);
+      out.records.wins = cleanCount(raw.records.wins);
+      out.records.maxLevel = cleanCount(raw.records.maxLevel);
+      out.records.bestScore = cleanCount(raw.records.bestScore);
+    }
+    return out;
+  }
+  var profile = normalizeProfile(null);
   try {
-    var savedProfile = JSON.parse(localStorage.getItem("sailmaniac-profile-v1") || "null");
-    if (savedProfile && savedProfile.upgrades && savedProfile.upgrades.length === FLEET.length) profile = savedProfile;
+    var savedV2 = JSON.parse(localStorage.getItem("sailmaniac-profile-v2") || "null");
+    var savedV1 = savedV2 ? null : JSON.parse(localStorage.getItem("sailmaniac-profile-v1") || "null");
+    if (savedV2 || savedV1) profile = normalizeProfile(savedV2 || savedV1);
   } catch (e) { /* sin guardado, sin drama */ }
   function saveProfile() {
-    try { localStorage.setItem("sailmaniac-profile-v1", JSON.stringify(profile)); } catch (e) {}
+    try { localStorage.setItem("sailmaniac-profile-v2", JSON.stringify(profile)); } catch (e) {}
   }
+  saveProfile(); // deja la migración v1 -> v2 persistida sin tocar la v1
+  function boatWallet(idx) { return profile.boatWallet[idx] || 0; }
   function boatLevel(idx) {
     var u = profile.upgrades[idx];
     return u.vela + u.quilla + u.timon + u.casco;
@@ -2145,17 +2347,26 @@
       var sj = Math.floor(Math.random() * (si + 1));
       var tmp = rivalSlots[si]; rivalSlots[si] = rivalSlots[sj]; rivalSlots[sj] = tmp;
     }
-    var nextSlot = 0;
     var humanSlots = gameMode === "duo" ? [slots[0], rivalSlots[0]] : [slots[0]];
     if (gameMode === "duo") rivalSlots = rivalSlots.slice(1);
-    racers = FLEET.map(function (f, i) {
-      var isPlayer = i === selectedIdx;
-      var isPlayer2 = gameMode === "duo" && i === selected2Idx;
-      var pos = isPlayer ? humanSlots[0] : isPlayer2 ? humanSlots[1] : rivalSlots[nextSlot++];
+    // Entradas, no barcos únicos: en 2P ambos pueden llevar el mismo
+    // barco, cada uno con las mejoras de ese barco, contra 8 rivales.
+    var humanIdx = gameMode === "duo" ? [selectedIdx, selected2Idx] : [selectedIdx];
+    var rivalIdx = FLEET.map(function (f, i) { return i; }).filter(function (i) {
+      return humanIdx.indexOf(i) < 0;
+    });
+    if (gameMode === "duo") rivalIdx = rivalIdx.slice(0, 8);
+    var entries = humanIdx.map(function (idx, pl) {
+      return { idx: idx, isPlayer: pl === 0, isPlayer2: pl === 1, pos: humanSlots[pl] };
+    }).concat(rivalIdx.map(function (idx, n) {
+      return { idx: idx, isPlayer: false, isPlayer2: false, pos: rivalSlots[n] };
+    }));
+    racers = entries.map(function (e) {
+      var human = e.isPlayer || e.isPlayer2;
       return {
-        idx: i, fleet: f, isPlayer: isPlayer, isPlayer2: isPlayer2,
-        up: (isPlayer || isPlayer2) ? profile.upgrades[i] : { vela:0, quilla:0, timon:0, casco:0 },
-        x: pos[0], y: pos[1], heading: 0, speed: 0, rudder: 0, heel: 0,
+        idx: e.idx, fleet: FLEET[e.idx], isPlayer: e.isPlayer, isPlayer2: e.isPlayer2,
+        up: human ? profile.upgrades[e.idx] : { vela:0, quilla:0, timon:0, casco:0 },
+        x: e.pos[0], y: e.pos[1], heading: 0, speed: 0, rudder: 0, heel: 0,
         buoyIdx: 0, finished: false, finishTime: 0, rockCooldown: 0,
         tackSide: Math.random() < 0.5 ? -1 : 1, tacking: false,
         tackTimer: 0, stallTimer: 0, recoverTimer: 0,
@@ -2163,8 +2374,8 @@
         mistakeTimer: 4 + Math.random() * 14, mistake: 0
       };
     });
-    boat = racers[selectedIdx];
-    boat2 = gameMode === "duo" ? racers[selected2Idx] : null;
+    boat = racers[0];
+    boat2 = gameMode === "duo" ? racers[1] : null;
     score2 = 0;
     // Viento como el real, en tres capas:
     //  - media sostenida (meanFrom/meanKnots): deriva despacio, con tendencia;
@@ -2305,7 +2516,11 @@
     var order = rankingOrder();
     var myPos = order.indexOf(boat) + 1;
     // Reparto de puntos de esta regata, sumados a los del campeonato.
+    var countedIdx = {};
     order.forEach(function (r, i) {
+      // Mismo barco en 2P: cuenta una vez, por su mejor puesto.
+      if (countedIdx[r.idx]) return;
+      countedIdx[r.idx] = true;
       lastRacePoints[r.idx] = RACE_POINTS[i];
       champPoints[r.idx] += RACE_POINTS[i];
       champLastPos[r.idx] = i + 1;
@@ -2314,14 +2529,15 @@
     });
     var raceScore = score;
     champScore += raceScore;
-    // Puntos de taller según puesto, para cada jugador humano.
+    // Puntos de taller según puesto, al barco usado en cualquier modo.
+    // Si en 2P ambos llevan el mismo, ambos suman a ese barco.
     var taller1 = RACE_POINTS[myPos - 1];
-    profile.wallet[0] += taller1;
+    profile.boatWallet[selectedIdx] += taller1;
     var taller2 = 0, myPos2 = 0;
     if (boat2) {
       myPos2 = order.indexOf(boat2) + 1;
       taller2 = RACE_POINTS[myPos2 - 1];
-      profile.wallet[1] += taller2;
+      profile.boatWallet[selected2Idx] += taller2;
     }
     // Récords guardados
     var rec = profile.records;
@@ -2332,6 +2548,7 @@
     rec.maxLevel = Math.max(rec.maxLevel, boatLevel(selectedIdx), boat2 ? boatLevel(selected2Idx) : 0);
     rec.bestScore = Math.max(rec.bestScore, champScore);
     saveProfile();
+    if (typeof refreshBoatCards === "function") refreshBoatCards();
     score = 0; // ya está sumado en el total del campeonato
     updateRanking(true);
     updateHud();
@@ -2355,8 +2572,9 @@
         champPoints[selectedIdx] + " PTS</b><br>" +
       "Puntos de juego: <b>+" + fmtNum(raceScore) + "</b> (total " + fmtNum(champScore) + ")" +
       (won && bonus ? " · Bonus tiempo: <b>+" + fmtNum(bonus) + "</b>" : "") + "<br>" +
-      "🔧 Taller: <b>+" + taller1 + " pts</b> (tienes " + profile.wallet[0] + ")" +
-      (boat2 ? " · J2 " + boat2.fleet.name + ": <b>" + myPos2 + "º</b>, 🔧 +" + taller2 + " pts (tiene " + profile.wallet[1] + ")" : "") + "<br>" +
+      "🔧 Taller de " + boat.fleet.name + ": <b>+" + taller1 + " pts</b> (el barco tiene " + boatWallet(selectedIdx) + ")" +
+      (boat2 ? " · J2 " + boat2.fleet.name + ": <b>" + myPos2 + "º</b>, 🔧 +" + taller2 + " pts" +
+        (selected2Idx === selectedIdx ? " al mismo barco" : " (el barco tiene " + boatWallet(selected2Idx) + ")") : "") + "<br>" +
       "Semilla del mapa: <b>" + mapSeed + "</b><br>" +
       (gameMode === "champ"
         ? "Siguiente: <b>REGATA " + (raceNumber + 1) + "/" + TOTAL_RACES + " · " + nextVenue.name + "</b>, mapa nuevo al azar"
@@ -2403,7 +2621,8 @@
       boat.fleet.name + ": <b>" + myChampPos + "º del campeonato</b> · <b>" +
       champPoints[selectedIdx] + " PTS</b><br>" +
       "Puntos de juego totales: <b>" + fmtNum(champScore) + "</b> · Récord: <b>" + fmtNum(best) + "</b><br>" +
-      "🔧 Taller: tienes <b>" + profile.wallet[0] + " pts</b> · Semilla del último mapa: <b>" + mapSeed + "</b>";
+      "🔧 Taller de " + boat.fleet.name + ": el barco tiene <b>" + boatWallet(selectedIdx) +
+      " pts</b> · Semilla del último mapa: <b>" + mapSeed + "</b>";
     var confetti = "";
     for (var ci = 0; ci < 42; ci++) {
       confetti += '<span style="left:' + (Math.random() * 100).toFixed(1) + "%" +
@@ -3236,14 +3455,20 @@
   // Parrilla de la flota en el menú: cualquier vela latina como barco
   // propio; las otras nueve salen de rivales.
   var fleetBoatsEl = document.getElementById("fleetBoats");
+  function boatStatsHtml(i) {
+    var f = FLEET[i], up = profile.upgrades[i];
+    function bar(v) { var n = Math.max(1, Math.min(5, Math.round(v))); return '<span class="bar">' + "▮".repeat(n) + "</span>" + "▯".repeat(5 - n); }
+    function plus(n) { return n ? " +" + n : ""; }
+    // Stats ya mejoradas, con el nivel y los puntos del propio barco.
+    return "VEL " + bar(2 + f.skill * 3 + up.vela) + plus(up.vela) +
+           "<br>CEN " + bar(1.5 + f.skill * 3 + up.quilla) + plus(up.quilla) +
+           "<br>MAN " + bar(5 - f.skill * 2.5 + up.timon) + plus(up.timon) +
+           "<br>NIVEL " + boatLevel(i) + "/12 · 🔧 " + boatWallet(i) + " PTS";
+  }
   fleetBoatsEl.innerHTML = FLEET.map(function (f, i) {
     var dots = Math.round((f.skill - 0.7) / 0.3 * 5);
     var skillDots = "●".repeat(dots) + "○".repeat(5 - dots);
-    function bar(v) { var n = Math.max(1, Math.min(5, Math.round(v))); return '<span class="bar">' + "▮".repeat(n) + "</span>" + "▯".repeat(5 - n); }
-    var up = profile.upgrades[i];
-    var stats = "VEL " + bar(2 + f.skill * 3 + up.vela) + "<br>CEN " + bar(1.5 + f.skill * 3 + up.quilla) +
-                "<br>MAN " + bar(5 - f.skill * 2.5 + up.timon) +
-                (boatLevel(i) ? "<br>NIVEL " + boatLevel(i) : "");
+    var stats = boatStatsHtml(i);
     return '<button class="boat-opt" data-boat="' + i + '" role="radio" aria-checked="false" ' +
       'aria-label="' + f.name + (f.year ? " (" + f.year + ")" : "") + '">' +
       '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' +
@@ -3259,10 +3484,18 @@
       '</button>';
   }).join("");
   var boatOpts = Array.prototype.slice.call(fleetBoatsEl.querySelectorAll(".boat-opt"));
+  function refreshBoatCards() {
+    boatOpts.forEach(function (el, i) {
+      var statsEl = el.querySelector(".boat-stats");
+      if (statsEl) statsEl.innerHTML = boatStatsHtml(i);
+      el.setAttribute("aria-label", FLEET[i].name + ", nivel " + boatLevel(i) +
+        " de 12, " + boatWallet(i) + " puntos de taller del barco");
+    });
+  }
   function refreshBoatSelection() {
     boatOpts.forEach(function (el, j) {
       el.classList.toggle("selected", j === selectedIdx);
-      el.classList.toggle("selected2", gameMode === "duo" && j === selected2Idx && j !== selectedIdx);
+      el.classList.toggle("selected2", gameMode === "duo" && j === selected2Idx);
       el.setAttribute("aria-checked", j === selectedIdx ? "true" : "false");
     });
     document.getElementById("pickLabel").innerHTML = gameMode === "duo"
@@ -3274,30 +3507,15 @@
       : gameMode === "champ" ? "▶ ZARPAR · REGATA 1/10" : "▶ ZARPAR";
   }
   function selectBoat(i) {
-    var prevIdx = selectedIdx;
     i = (i + FLEET.length) % FLEET.length;
-    if (gameMode === "duo" && pickFor === 2) {
-      if (i === selectedIdx) i = (i + 1) % FLEET.length;
-      selected2Idx = i;
-      refreshBoatSelection();
-      beep(440 + selected2Idx * 55, 0.07);
-      return;
-    }
-    selectedIdx = i;
-    if (gameMode === "duo" && selected2Idx === selectedIdx) selected2Idx = (selectedIdx + 1) % FLEET.length;
+    // En 2P se puede repetir barco: cada jugador navega su entrada
+    // con las mismas mejoras del barco elegido.
+    if (gameMode === "duo" && pickFor === 2) selected2Idx = i;
+    else selectedIdx = i;
+    refreshBoatCards();
     refreshBoatSelection();
-    // En el menú, tu barco pasa al centro de la parrilla tras el overlay
-    // y la clasificación lo resalta; el viento no se toca al elegir.
-    if (racers.length && state === "menu" && prevIdx !== selectedIdx) {
-      var prev = racers[prevIdx], next = racers[selectedIdx];
-      var px0 = prev.x, py0 = prev.y;
-      prev.x = next.x; prev.y = next.y;
-      next.x = px0; next.y = py0;
-      prev.isPlayer = false; next.isPlayer = true;
-      boat = next;
-    }
-    updateRanking(true);
-    beep(520 + selectedIdx * 55, 0.07);
+    if (state === "menu") { resetRace(); updateRanking(true); }
+    beep(520 + i * 55, 0.07);
   }
   boatOpts.forEach(function (el) {
     el.addEventListener("click", function () { selectBoat(parseInt(el.dataset.boat, 10)); });
@@ -3313,7 +3531,9 @@
     document.getElementById("recordsLine").innerHTML =
       "RÉCORDS · Mejor tiempo: <b>" + (rec.bestTime === null ? "—" : fmtTime(rec.bestTime)) + "</b>" +
       " · Victorias: <b>" + rec.wins + "</b> · Nivel máx. de flota: <b>" + rec.maxLevel + "</b>" +
-      "<br>🔧 Taller J1: <b>" + profile.wallet[0] + " pts</b> · J2: <b>" + profile.wallet[1] + " pts</b>";
+      "<br>🔧 Puntos de taller de la flota: <b>" +
+      profile.boatWallet.reduce(function (a, b) { return a + b; }, 0) +
+      " pts</b> · cada barco guarda los suyos en todos los modos";
   }
   function showModeMenu() {
     ["menu", "end", "podium", "pause", "taller", "splash", "instructions"].forEach(function (id) {
@@ -3336,7 +3556,6 @@
 
   function chooseMode(mode) {
     gameMode = mode; pickFor = 1;
-    if (selected2Idx === selectedIdx) selected2Idx = (selectedIdx + 1) % FLEET.length;
     document.getElementById("modeMenu").hidden = true;
     document.getElementById("menu").hidden = false;
     state = "menu";
@@ -3379,46 +3598,71 @@
   document.getElementById("menuModeBtn").addEventListener("click", function (e) {
     e.currentTarget.blur(); showModeMenu();
   });
-  /* Taller: compra de mejoras por jugador, con vuelta a la pantalla
-     desde la que se abrió (modo, fin de regata o podio). */
+  /* Taller: compra de mejoras del barco, con vuelta a la pantalla
+     desde la que se abrió (modo, fin de regata o podio). Desde modos
+     se elige cualquier barco de la flota; tras una regata en 2P se
+     muestran los barcos usados (uno solo si ambos llevaron el mismo). */
   var tallerReturn = "mode";
+  var tallerBoatIdx = 0;
+  function tallerBoatIndices() {
+    if (tallerReturn === "end" && gameMode === "duo") {
+      return selected2Idx === selectedIdx ? [selectedIdx] : [selectedIdx, selected2Idx];
+    }
+    return [tallerBoatIdx];
+  }
   function renderTaller() {
-    var players = gameMode === "duo" ? [0, 1] : [0];
-    document.getElementById("tallerCols").innerHTML = players.map(function (pl) {
-      var idx = pl === 0 ? selectedIdx : selected2Idx;
+    var indices = tallerBoatIndices();
+    var picker = "";
+    if (indices.length === 1 && tallerReturn !== "end") {
+      picker = '<div class="taller-boat-picker" role="group" aria-label="Barco a mejorar">' +
+        FLEET.map(function (f, i) {
+          return '<button class="taller-boat-chip' + (i === tallerBoatIdx ? " active" : "") +
+            '" data-taller-boat="' + i + '">' + f.label + '<br>NIVEL ' + boatLevel(i) +
+            ' · 🔧 ' + boatWallet(i) + '</button>';
+        }).join("") + '</div>';
+    }
+    document.getElementById("tallerCols").innerHTML = picker + indices.map(function (idx) {
       var f = FLEET[idx], up = profile.upgrades[idx];
       var rows = UPGRADES.map(function (u) {
         var lvl = up[u.key], maxed = lvl >= 3, cost = maxed ? null : UP_COST[lvl];
-        var afford = !maxed && profile.wallet[pl] >= cost;
+        var afford = !maxed && boatWallet(idx) >= cost;
         return '<div class="up-row"><div class="up-info"><b>' + u.name + '</b>' +
           '<span class="up-pips" aria-label="Nivel ' + lvl + ' de 3">' +
           "●".repeat(lvl) + "○".repeat(3 - lvl) + '</span>' +
           '<span class="up-desc">' + u.desc + '</span></div>' +
-          '<button class="up-buy" data-player="' + pl + '" data-up="' + u.key + '"' +
+          '<button class="up-buy" data-boat="' + idx + '" data-up="' + u.key + '"' +
           (afford ? "" : " disabled") + '>' +
           (maxed ? 'MÁXIMO<span class="up-cost">●●●</span>'
                  : (afford ? "MEJORAR" : "SIN PUNTOS") +
                    '<span class="up-cost">🔧 ' + cost + ' PTS</span>') +
           '</button></div>';
       }).join("");
-      return '<div class="taller-col"><h3>' + (gameMode === "duo" ? "JUGADOR " + (pl + 1) + " · " : "") +
-        f.name + ' · NIVEL ' + boatLevel(idx) + '</h3>' +
-        '<div class="taller-wallet">🔧 ' + profile.wallet[pl] + ' puntos de taller</div>' + rows + '</div>';
+      var who = tallerReturn === "end" && gameMode === "duo"
+        ? (selected2Idx === selectedIdx ? "J1+J2 · " : (idx === selectedIdx ? "J1 · " : "J2 · ")) : "";
+      return '<div class="taller-col"><h3>' + who + f.name + ' · NIVEL ' + boatLevel(idx) + '/12</h3>' +
+        '<div class="taller-wallet">🔧 ' + boatWallet(idx) + ' puntos de taller de ' + f.name + '</div>' + rows + '</div>';
     }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-taller-boat]"), function (btn) {
+      btn.addEventListener("click", function () {
+        tallerBoatIdx = parseInt(btn.dataset.tallerBoat, 10);
+        beep(520 + tallerBoatIdx * 55, 0.07);
+        renderTaller();
+      });
+    });
     Array.prototype.forEach.call(document.querySelectorAll(".up-buy"), function (btn) {
       btn.addEventListener("click", function () {
-        var pl = parseInt(btn.dataset.player, 10);
-        var idx = pl === 0 ? selectedIdx : selected2Idx;
+        var idx = parseInt(btn.dataset.boat, 10);
         var up = profile.upgrades[idx], key = btn.dataset.up;
         if (up[key] >= 3) return;
         var cost = UP_COST[up[key]];
-        if (profile.wallet[pl] < cost) { beep(196, 0.15); return; }
-        profile.wallet[pl] -= cost;
+        if (boatWallet(idx) < cost) { beep(196, 0.15); return; }
+        profile.boatWallet[idx] -= cost;
         up[key]++;
         profile.records.maxLevel = Math.max(profile.records.maxLevel, boatLevel(idx));
         saveProfile();
-        // aplicar ya al barco en pantalla
-        racers.forEach(function (r) { if (r.idx === idx) r.up = up; });
+        // aplicar ya a las entradas humanas de ese barco en pantalla
+        racers.forEach(function (r) { if (r.idx === idx && isHuman(r)) r.up = up; });
+        refreshBoatCards();
         jingle([784, 1047, 1319], 0.08);
         renderTaller();
       });
@@ -3426,6 +3670,7 @@
   }
   function openTaller(from) {
     tallerReturn = from;
+    tallerBoatIdx = selectedIdx;
     ["modeMenu", "menu", "end", "podium", "pause"].forEach(function (id) {
       document.getElementById(id).hidden = true;
     });
@@ -3742,7 +3987,11 @@
     get seed() { return mapSeed; }, get buoys() { return BUOYS; },
     get rocks() { return ROCKS; }, get access() { return accessMode; },
     updateAccessMode: updateAccessMode, chooseMode: chooseMode,
-    openTaller: openTaller, pressStart: pressStart,
+    openTaller: openTaller, pressStart: pressStart, selectBoat: selectBoat,
+    endRace: endRace, resetRace: resetRace, renderTaller: renderTaller,
+    get selectedIdx() { return selectedIdx; },
+    get selected2Idx() { return selected2Idx; },
+    get pickFor() { return pickFor; },
     openInstructions: openInstructions, closeInstructions: closeInstructions
   };
 })();
