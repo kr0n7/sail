@@ -1608,6 +1608,58 @@
     background:none; border:0; box-shadow:none;
   }
   html.is-mobile .controls{background:none; box-shadow:none}
+
+  /* ---------- móvil 17 dic (7): acciones abajo, sin flotar ----------
+     La regla general de .btn-row dejaba taller, fin y podio con
+     position:sticky; bottom:64px. Al hacer scroll, la barra quedaba
+     suspendida sobre el contenido (VOLVER en mitad del taller).
+     En móvil esas pantallas usan el mismo patrón que selección e
+     instrucciones: contenido con scroll interno y barra opaca como
+     último bloque, pegada al borde inferior. */
+  html.is-mobile #taller{
+    justify-content:flex-start; overflow:hidden;
+    padding:calc(12px + env(safe-area-inset-top,0px)) 10px 0;
+  }
+  html.is-mobile #taller > h2,
+  html.is-mobile #taller > .howto{flex:0 0 auto}
+  html.is-mobile #taller .taller-cols{
+    flex:1 1 auto; min-height:0; overflow-y:auto;
+    overscroll-behavior:contain; align-content:flex-start;
+    width:100%; padding:2px 0 16px; scrollbar-width:thin;
+  }
+  html.is-mobile #taller .btn-row{
+    position:static; flex:0 0 auto; z-index:9;
+    width:calc(100% + 20px); margin:0 -10px !important;
+    padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:#040c26; border-top:3px solid #1d3f8f;
+    box-shadow:0 -10px 22px rgba(0,0,0,.55);
+  }
+  html.is-mobile #tallerBackBtn{
+    min-height:44px; padding:10px 22px; font-size:12px;
+  }
+
+  /* Fin y podio compartían el sticky a 64px: misma corrección.
+     La barra queda pegada abajo y el aviso de compartir pasa antes
+     de ella en el orden visual, para que nada quede bajo la barra. */
+  html.is-mobile #end,
+  html.is-mobile #podium{
+    justify-content:flex-start; overflow-y:auto;
+    padding-bottom:0; scroll-padding-bottom:12px;
+  }
+  html.is-mobile #end .btn-row,
+  html.is-mobile #podium .btn-row{
+    position:sticky; bottom:0; flex:0 0 auto; z-index:9; order:99;
+    width:calc(100% + 20px); margin:auto -10px 0 !important;
+    padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:#040c26; border-top:3px solid #1d3f8f;
+    box-shadow:0 -10px 22px rgba(0,0,0,.55);
+  }
+  html.is-mobile #endShareFeedback,
+  html.is-mobile #podiumShareFeedback{order:98; margin-bottom:12px}
+  /* Con fin o podio abiertos, las utilidades inferiores sobran y
+     se solaparían con la barra de acciones. */
+  html.is-mobile .cabinet:has(#end:not([hidden])) .controls,
+  html.is-mobile .cabinet:has(#podium:not([hidden])) .controls{display:none}
 </style>
 </head>
 <body>
