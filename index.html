@@ -918,6 +918,10 @@
   .manual ul { margin:0 0 10px; padding-left:22px; }
   .manual li { margin-bottom:6px; }
   .manual b { color:#ffd23f; }
+  .manual .pad-diag { display:block; margin-top:8px; color:#a9ccff;
+    font-size:clamp(12px,2.2vw,14px); overflow-wrap:anywhere; }
+  .manual .pad-calibrate { display:inline-block; margin-top:8px;
+    min-height:44px; padding:8px 16px; font-size:11px; }
   .manual .manual-back { display:flex; justify-content:center; margin:18px 0 6px; }
   .manual .manual-back.top { position:sticky; top:0; z-index:2; margin:0 0 10px;
     padding:8px 0; background:rgba(4,12,38,.92); }
@@ -3063,7 +3067,11 @@
           <li><b>Teclado:</b> J1 con flechas ◀ ▶; J2 con A / D. P pausa, R reinicia, ESC vuelve.</li>
           <li><b>Móvil 1P:</b> mantén pulsado ◀ o ▶, o cada mitad del campo.</li>
           <li><b>Móvil 2P:</b> J2, timones verdes a la izquierda; J1, amarillos a la derecha.</li>
-          <li><b>Mando:</b> cruceta o stick izquierdo, timón y menús; <b>A</b> confirmar/zarpar, <b>B</b> volver, <b>Start</b> pausa. En 2P, el segundo mando es J2.</li>
+          <li><b>Mando:</b> cruceta o stick izquierdo, timón y menús; <b>A / ✕</b> confirmar/zarpar, <b>B / ○</b> volver, <b>Start / Options</b> pausa. L1/R1 también viran. En 2P, el segundo mando es J2.</li>
+          <li><b>¿El mando hace cosas raras?</b> Algunos navegadores de TV lo entregan sin mapear y los botones salen desplazados. Pulsa un botón del mando y mira aquí abajo qué detecta el juego; si no cuadra, calibra una vez y queda guardado en este navegador.
+            <span class="pad-diag" id="padDiag">Mando: pulsa un botón para detectarlo.</span>
+            <button class="btn secondary pad-calibrate" id="padCalibrateBtn" type="button">🎮 CALIBRAR MANDO</button>
+          </li>
         </ul>
 
         <p class="manual-version">SAILMANIAC · v1.0</p>
@@ -7108,6 +7116,7 @@
     clearInput(); startMusic();
   }
   function closeInstructions() {
+    if (typeof gpCalibrating !== "undefined" && gpCalibrating) gpCalStart();
     document.getElementById("instructions").hidden = true;
     if (instructionsReturn === "menu") { document.getElementById("menu").hidden = false; state = "menu"; }
     else if (instructionsReturn === "pause") { document.getElementById("pause").hidden = false; state = "paused"; }
@@ -7118,6 +7127,7 @@
   document.getElementById("menuInstructionsBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openInstructions("menu"); });
   document.getElementById("pauseInstructionsBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openInstructions("pause"); });
   document.getElementById("instructionsBackBtn").addEventListener("click", function (e) { e.currentTarget.blur(); closeInstructions(); });
+  document.getElementById("padCalibrateBtn").addEventListener("click", function (e) { e.currentTarget.blur(); gpCalStart(); });
 
   // blur() tras cada click: si el botón conserva el foco, ESPACIO/ENTER
   // durante la regata lo reactivaría (pausa o reinicio fantasma).
@@ -7325,6 +7335,10 @@
       if (k === "Escape") target.blur();
       return;
     }
+    // Mandos/mandos de TV que el navegador traduce a teclas:
+    // play/pause multimedia = pausa, back del navegador = ESC.
+    if (k === "MediaPlayPause" || k === "MediaPause" || k === "MediaPlay") k = "p";
+    else if (k === "BrowserBack" || k === "GoBack") k = "Escape";
     var onSummary = e.target && e.target.closest && e.target.closest("summary");
     if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].indexOf(k) >= 0 &&
         !(onSummary && k === " ")) e.preventDefault();
@@ -7348,6 +7362,7 @@
       return;
     }
     if (state === "instructions") {
+      if (k === "Escape" && gpCalibrating) { gpCalStart(); return; }
       if (k === "Escape" || k === "Enter") closeInstructions();
       return;
     }
@@ -7400,23 +7415,183 @@
      para timón y menús, A (0) confirmar/zarpar, B (1) volver,
      Start (9) pausa. Primer mando = J1, segundo = J2 en 2P.
      Se sondea cada fotograma; botones y direcciones de menú van
-     por flanco con repetición, el timón va mantenido. */
+     por flanco con repetición, el timón va mantenido.
+     OJO: pad.mapping solo vale "standard" si el navegador conoce
+     el mando. En TV/navegadores viejos llega "" y los índices son
+     los crudos del HID: p. ej. un Sony sin mapear pone ✕ en el 1
+     (nuestra B), ○ en el 2, □ en el 0, la cruceta en 14-17 (abajo
+     cae en nuestro ▶: por eso un botón «vira a la derecha») y
+     R2/Options desplazados (pausa donde no toca). Para eso:
+     1) layout alternativo Sony/HID si mapping no es standard,
+     2) calibración guiada en Instrucciones, guardada por mando,
+        que manda sobre cualquier layout. */
   var gpPrev = [{}, {}];
   function gpButton(pad, i) {
     var b = pad && pad.buttons && pad.buttons[i];
     return !!(b && (b.pressed || b.value > 0.5));
   }
+  function gpAxis(pad, i) {
+    var v = pad && pad.axes ? pad.axes[i] : 0;
+    return typeof v === "number" && isFinite(v) ? v : 0;
+  }
+  // Índices por acción según lo que entregue el navegador.
+  function gpLayout(pad) {
+    var standard = { left: [14], right: [15], up: [12], down: [13],
+                     a: [0], b: [1], start: [9, 8] };
+    if (!pad || pad.mapping === "standard") return standard;
+    var id = String(pad.id || "").toLowerCase();
+    var sony = /054c|dualsense|dualshock|wireless controller|playstation/.test(id);
+    // Sony crudo y, en general, HID Bluetooth con 18+ botones:
+    // □0 ✕1 ○2 △3, L1 4 R1 5 L2 6 R2 7, Share 8 Options 9,
+    // L3 10 R3 11, PS 12, touchpad 13, cruceta 14-17 (↑↓←→).
+    if (sony || (pad.buttons && pad.buttons.length >= 18)) {
+      return { left: [16], right: [17], up: [14], down: [15],
+               a: [1], b: [2], start: [9, 8] };
+    }
+    // Genérico sin mapear y pocos botones: no hay tabla fiable
+    // (aceptar dos índices por acción haría que un botón
+    // confirmara y volviera a la vez); estándar y a calibrar.
+    return standard;
+  }
+  /* Calibración guardada: { idDelMando: { left:{t:"b",i:14} o
+     {t:"a",i:0,s:-1}, right:..., a:..., b:..., start:... } } */
+  var GP_CAL_KEY = "sailmaniac-pad-v1";
+  var gpCal = {};
+  try { gpCal = JSON.parse(localStorage.getItem(GP_CAL_KEY) || "{}") || {}; }
+  catch (e) { gpCal = {}; }
+  function gpCalFor(pad) {
+    var c = pad && gpCal[String(pad.id || "")];
+    return c && typeof c === "object" ? c : null;
+  }
+  function gpCalRead(pad, entry) {
+    if (!entry) return false;
+    if (entry.t === "b") return gpButton(pad, entry.i);
+    if (entry.t === "a") return gpAxis(pad, entry.i) * entry.s > 0.5;
+    return false;
+  }
   function gpRead(pad) {
-    var ax = pad && pad.axes ? pad.axes[0] || 0 : 0;
-    var ay = pad && pad.axes ? pad.axes[1] || 0 : 0;
     var dz = 0.35;
-    return {
-      left: gpButton(pad, 14) || ax < -dz,
-      right: gpButton(pad, 15) || ax > dz,
-      up: gpButton(pad, 12) || ay < -dz,
-      down: gpButton(pad, 13) || ay > dz,
-      a: gpButton(pad, 0), b: gpButton(pad, 1), start: gpButton(pad, 9)
+    var ax = gpAxis(pad, 0), ay = gpAxis(pad, 1);
+    // Stick derecho como timón extra solo en standard (ejes 2/3);
+    // en crudo Sony el eje 2 es stick derecho X pero 3/4 son
+    // gatillos en -1, así que ahí no se toca.
+    var rx = pad && pad.mapping === "standard" ? gpAxis(pad, 2) : 0;
+    var lay = gpLayout(pad);
+    function any(list) {
+      return list.some(function (i) { return gpButton(pad, i); });
+    }
+    var out = {
+      // L1/R1 (4/5 en todos los layouts de arriba) también viran:
+      // es lo que la mano busca en un mando y salva crucetas raras.
+      left: any(lay.left) || gpButton(pad, 4) || ax < -dz || rx < -dz,
+      right: any(lay.right) || gpButton(pad, 5) || ax > dz || rx > dz,
+      up: any(lay.up) || ay < -dz,
+      down: any(lay.down) || ay > dz,
+      a: any(lay.a), b: any(lay.b), start: any(lay.start)
     };
+    var cal = gpCalFor(pad);
+    if (cal) {
+      ["left", "right", "up", "down", "a", "b", "start"].forEach(function (k) {
+        if (cal[k]) out[k] = gpCalRead(pad, cal[k]);
+      });
+      // Con calibración, L1/R1 y sticks ya no se suman a ciegas:
+      // lo calibrado es exactamente lo que el jugador pulsó.
+    }
+    return out;
+  }
+  /* Diagnóstico en vivo (Instrucciones): qué mando ve el navegador,
+     con qué mapping y qué índices se mueven al pulsar. Si aquí no
+     aparece nada pero el mando «hace cosas», es que el navegador
+     lo está traduciendo a teclas/cursor y no a Gamepad API. */
+  var gpDiagText = "";
+  function gpDiagnose(pads) {
+    if (state !== "instructions") return;
+    var el = document.getElementById("padDiag");
+    if (!el) return;
+    var txt;
+    if (gpCalibrating) {
+      txt = "Calibrando: " + gpCalSteps[gpCalStep].label +
+        "  (" + (gpCalStep + 1) + "/" + gpCalSteps.length +
+        ") · ESC o el botón otra vez para cancelar.";
+    } else if (!pads.length) {
+      txt = "Mando: ninguno detectado por el navegador. Pulsa un botón del mando; si sigue sin aparecer, este navegador lo trata como teclado/cursor.";
+    } else {
+      var p = pads[0];
+      var pressed = [];
+      (p.buttons || []).forEach(function (b, i) {
+        if (b && (b.pressed || b.value > 0.5)) pressed.push(i);
+      });
+      var axes = (p.axes || []).map(function (v, i) {
+        return i + ":" + (Math.round(v * 100) / 100);
+      }).join(" ");
+      txt = "Mando: " + (p.id || "?") + " · mapping: " +
+        (p.mapping || "(sin mapear)") + " · botones: " +
+        (p.buttons ? p.buttons.length : 0) + " · ejes: " +
+        (p.axes ? p.axes.length : 0) +
+        (gpCalFor(p) ? " · calibrado ✓" : "") +
+        " · pulsados: [" + pressed.join(",") + "] · ejes " + axes;
+    }
+    if (txt !== gpDiagText) { gpDiagText = txt; el.textContent = txt; }
+  }
+  /* Calibración guiada: se pide cada acción y se captura el primer
+     botón que sube o eje que se desvía. Se guarda por id de mando. */
+  var gpCalSteps = [
+    { key: "left", label: "pulsa ◀ en la cruceta (o stick a la izquierda)" },
+    { key: "right", label: "pulsa ▶ en la cruceta (o stick a la derecha)" },
+    { key: "up", label: "pulsa ▲ en la cruceta (o stick arriba)" },
+    { key: "down", label: "pulsa ▼ en la cruceta (o stick abajo)" },
+    { key: "a", label: "pulsa CONFIRMAR (A / ✕)" },
+    { key: "b", label: "pulsa VOLVER (B / ○)" },
+    { key: "start", label: "pulsa PAUSA (Start / Options)" }
+  ];
+  var gpCalibrating = false, gpCalStep = 0, gpCalDraft = {}, gpCalPrevRaw = null;
+  var gpCalArmed = [];
+  function gpCalStart() {
+    gpCalibrating = !gpCalibrating;
+    gpCalStep = 0; gpCalDraft = {}; gpCalPrevRaw = null;
+    gpCalArmed = []; gpDiagText = "";
+    beep(gpCalibrating ? 660 : 330, 0.08);
+  }
+  function gpCalCapture(pad) {
+    // Estado crudo actual; captura solo flancos de subida para que
+    // el botón de la acción anterior, aún pulsado, no se repita.
+    var btns = (pad.buttons || []).map(function (b) {
+      return !!(b && (b.pressed || b.value > 0.5));
+    });
+    var axes = (pad.axes || []).slice();
+    if (!gpCalPrevRaw) {
+      gpCalPrevRaw = { btns: btns, axes: axes };
+      axes.forEach(function (v, i) { if (Math.abs(v) <= 0.6) gpCalArmed[i] = true; });
+      return;
+    }
+    var found = null;
+    btns.forEach(function (down, i) {
+      if (!found && down && !gpCalPrevRaw.btns[i]) found = { t: "b", i: i };
+    });
+    if (!found) {
+      axes.forEach(function (v, i) {
+        var prev = gpCalPrevRaw.axes[i] || 0;
+        // Un eje se «arma» al pasar por la zona muerta; después,
+        // desviarse a fondo captura. Así un stick ya inclinado al
+        // empezar el paso no se captura solo, y un gatillo crudo
+        // (reposo -1, a fondo +1) captura al apretarlo, porque
+        // cruza la zona muerta o salta de -1 a +1.
+        if (Math.abs(v) <= 0.6) gpCalArmed[i] = true;
+        else if (!found && (gpCalArmed[i] || (prev < -0.6 && v > 0.6)))
+          found = { t: "a", i: i, s: v > 0 ? 1 : -1 };
+      });
+    }
+    gpCalPrevRaw = { btns: btns, axes: axes };
+    if (!found) return;
+    gpCalDraft[gpCalSteps[gpCalStep].key] = found;
+    gpCalStep++; gpDiagText = ""; gpCalArmed = [];
+    beep(520 + gpCalStep * 60, 0.07);
+    if (gpCalStep >= gpCalSteps.length) {
+      gpCal[String(pad.id || "")] = gpCalDraft;
+      try { localStorage.setItem(GP_CAL_KEY, JSON.stringify(gpCal)); } catch (e) {}
+      gpCalibrating = false; gpCalDraft = {}; gpCalPrevRaw = null;
+      gpPrev = [{}, {}];
+    }
   }
   function gpOverlayButtons() {
     var id = { taller: "taller", ended: "end", podium: "podium",
@@ -7530,6 +7705,14 @@
         .filter(function (p) { return p && p.connected; })
         .sort(function (a, b) { return a.index - b.index; });
     } catch (e) { return; }
+    gpDiagnose(pads);
+    if (gpCalibrating) {
+      // Calibrando: el primer mando solo captura, no navega menús
+      // ni cierra las instrucciones con el botón que se le pide.
+      if (pads[0]) gpCalCapture(pads[0]);
+      gp.left = gp.right = gp2.left = gp2.right = false;
+      return;
+    }
     var racing = state === "playing" || state === "countdown";
     var changed = false;
     for (var slot = 0; slot < 2; slot++) {
@@ -7617,7 +7800,9 @@
     get gull() { return gull; }, get champSinks() { return champSinks; },
     get wind() { return wind; }, updateGull: updateGull,
     isDiver: isDiver, bellSound: bellSound, pollGamepads: pollGamepads,
-    gpAction: gpAction, get gp() { return gp; }, get gp2() { return gp2; },
+    gpAction: gpAction, gpRead: gpRead, gpLayout: gpLayout,
+    gpCalStart: gpCalStart, get gpCalibrating() { return gpCalibrating; },
+    get gp() { return gp; }, get gp2() { return gp2; },
   };
 })();
 </script>
