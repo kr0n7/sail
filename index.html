@@ -89,7 +89,10 @@
   }
   canvas {
     width: 100%; height: auto; display: block;
-    image-rendering: pixelated; image-rendering: crisp-edges;
+    /* El respaldo del canvas ya va a resolución real (ver fitField):
+       auto evita que el navegador reescale con suavizado. Solo si el
+       tope de rendimiento obliga a ampliar, JS pone pixelated. */
+    image-rendering: auto;
     touch-action: none;
   }
   /* Rosa de los vientos: esquina superior izquierda, lejos de los
@@ -2226,6 +2229,13 @@
   var canvas = document.getElementById("game");
   var ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
+  /* Escala de render: el juego se piensa y se dibuja en coordenadas
+     lógicas (W x H, lado corto 300), pero el respaldo del canvas se
+     crea a la resolución real del escenario por devicePixelRatio.
+     Antes el respaldo era el tamaño lógico y CSS lo estiraba a toda
+     la pantalla: en un monitor grande cada píxel lógico se ampliaba
+     3-4 veces y barcos y nombres se veían borrosos/pixelados. */
+  var renderScaleX = 1, renderScaleY = 1;
 
   // Flota de vela latina de 21 palmos del CN Santa Lucía. Cada barco con
   // su color de casco y vela distintivos. base son sus stats de serie,
@@ -2354,25 +2364,47 @@
     hintY = !mobile ? 66 : (fieldPortrait ? Math.round(newH * 0.24) : 56);
     countdownTitleY = !mobile ? 92 : (fieldPortrait ? Math.round(newH * 0.24) : 72);
     START_SLOTS = computeStartSlots(newW, newH, mobile);
-    if (newW === W && newH === H && canvas.width === W && canvas.height === H) return;
-    var sx = newW / W, sy = newH / H;
-    if (typeof racers !== "undefined" && racers) {
-      racers.forEach(function (r) { r.x *= sx; r.y *= sy; });
+    /* Respaldo a resolución real: tamaño CSS del escenario por
+       devicePixelRatio (tope 3, la densidad del iPhone; en pantallas
+       grandes manda el tope total de píxeles). La física y el dibujo
+       siguen en coordenadas lógicas; draw() aplica la escala con
+       setTransform. */
+    var cssW = stage.clientWidth || newW, cssH = stage.clientHeight || newH;
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    var rs = Math.max(cssW / newW, cssH / newH) * dpr;
+    var MAX_PIXELS = 6000000;
+    if (newW * rs * newH * rs > MAX_PIXELS) {
+      rs = Math.sqrt(MAX_PIXELS / (newW * newH));
     }
-    BUOYS = BUOYS.map(function (b) { return [b[0] * sx, b[1] * sy]; });
-    ROCKS = ROCKS.map(function (r) { return [r[0] * sx, r[1] * sy, r[2]]; });
-    if (typeof particles !== "undefined" && particles) {
-      particles.forEach(function (p) { p.x *= sx; p.y *= sy; });
+    rs = Math.max(1, rs);
+    var backW = Math.round(newW * rs), backH = Math.round(newH * rs);
+    if (newW === W && newH === H && canvas.width === backW && canvas.height === backH) return;
+    if (newW !== W || newH !== H) {
+      var sx = newW / W, sy = newH / H;
+      if (typeof racers !== "undefined" && racers) {
+        racers.forEach(function (r) { r.x *= sx; r.y *= sy; });
+      }
+      BUOYS = BUOYS.map(function (b) { return [b[0] * sx, b[1] * sy]; });
+      ROCKS = ROCKS.map(function (r) { return [r[0] * sx, r[1] * sy, r[2]]; });
+      if (typeof particles !== "undefined" && particles) {
+        particles.forEach(function (p) { p.x *= sx; p.y *= sy; });
+      }
+      if (typeof wake !== "undefined" && wake) {
+        wake.forEach(function (p) { p.x *= sx; p.y *= sy; });
+      }
+      if (typeof windStreaks !== "undefined" && windStreaks) {
+        windStreaks.forEach(function (s) { s.x *= sx; s.y *= sy; });
+      }
+      W = newW; H = newH;
     }
-    if (typeof wake !== "undefined" && wake) {
-      wake.forEach(function (p) { p.x *= sx; p.y *= sy; });
-    }
-    if (typeof windStreaks !== "undefined" && windStreaks) {
-      windStreaks.forEach(function (s) { s.x *= sx; s.y *= sy; });
-    }
-    W = newW; H = newH;
-    canvas.width = W; canvas.height = H;
+    canvas.width = backW; canvas.height = backH;
+    renderScaleX = backW / W; renderScaleY = backH / H;
     ctx.imageSmoothingEnabled = false; // cambiar el tamaño lo reinicia
+    /* Si el respaldo cubre los píxeles reales, auto (sin reescalado
+       del navegador). Si el tope obligó a quedarse corto y CSS debe
+       ampliar, pixelated mantiene el pixel art sin emborronar. */
+    canvas.style.imageRendering =
+      (backW >= cssW * dpr - 1 && backH >= cssH * dpr - 1) ? "auto" : "pixelated";
   }
   /* Campeonato: 10 pantallas (regatas), mapa aleatorio en cada una y
      puntos por puesto que se suman de regata en regata. Al acabar la
@@ -4017,6 +4049,10 @@
     ctx.beginPath(); ctx.moveTo(0, -15); ctx.lineTo(8, 11); ctx.lineTo(-8, 11); ctx.closePath(); ctx.fill();
     ctx.fillStyle = c.dark;
     ctx.beginPath(); ctx.moveTo(0, -15); ctx.lineTo(8, 11); ctx.lineTo(0, 11); ctx.closePath(); ctx.fill();
+    // contorno fino: a resolución real el casco se lee limpio sin
+    // cambiar su tamaño ni sus proporciones de juego
+    ctx.strokeStyle = "rgba(4,10,32,0.85)"; ctx.lineWidth = 0.8; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(0, -15); ctx.lineTo(8, 11); ctx.lineTo(-8, 11); ctx.closePath(); ctx.stroke();
     px(-8, 9, 16, 3, "#f4e3c1"); // cubierta popa
     if (r.up.casco > 0) px(-8, 6, 16, 2, "#ffd23f"); // franja dorada del casco reforzado
     if (r.up.quilla > 0) px(-1, 11, 2, 3 + r.up.quilla, "#c9d6e8"); // quilla visible
@@ -4052,6 +4088,11 @@
     ctx.moveTo(heelShift * 0.6, -13); ctx.lineTo(boom * 0.55, 9); ctx.lineTo(0, 9);
     ctx.closePath(); ctx.fill();
     ctx.restore();
+    // borde de la vela latina y su entena, trazo limpio en grande
+    ctx.strokeStyle = "rgba(4,10,32,0.55)"; ctx.lineWidth = 0.7; ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(heelShift * 0.6, -13); ctx.lineTo(boom, 9); ctx.lineTo(0, 9);
+    ctx.closePath(); ctx.stroke();
     // foque con el color de acento
     ctx.fillStyle = c.accent;
     ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(-side * 5, -2); ctx.lineTo(0, -2); ctx.closePath(); ctx.fill();
@@ -4081,17 +4122,20 @@
     ctx.setLineDash([]);
     drawRacer(boat);
     particles.forEach(function (p) { px(p.x - 2, p.y - 2, 4, 4, p.color); });
-    // nombre visible sobre cada barco; el tuyo en amarillo
-    ctx.font = "700 7px 'Courier New', monospace";
+    /* Nombre visible sobre cada barco; el tuyo en amarillo. 8px
+       lógicos con contorno fino: a resolución real se lee nítido en
+       pantalla grande y en el móvil equivale a unos 10px CSS, sin
+       tapar la flota. El ancho se mide de verdad para no salirse. */
+    ctx.font = "800 8px 'Courier New', monospace";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     racers.forEach(function (r) {
       var label = (r.isPlayer ? "J1 " : r.isPlayer2 ? "J2 " : "") + r.fleet.label;
-      var half = label.length * 2.2;
+      var half = ctx.measureText(label).width / 2;
       var lx = Math.max(half + 2, Math.min(W - half - 2, r.x));
-      var ly = r.y + ((r.isPlayer || r.idx % 2 === 0) ? -23 : 26);
-      if (ly > H - 6) ly = r.y - 23;
-      if (ly < 8) ly = r.y + 26;
-      ctx.lineWidth = 3; ctx.strokeStyle = "#040a20";
+      var ly = r.y + ((r.isPlayer || r.idx % 2 === 0) ? -24 : 27);
+      if (ly > H - 6) ly = r.y - 24;
+      if (ly < 8) ly = r.y + 27;
+      ctx.lineWidth = 2.5; ctx.strokeStyle = "#040a20"; ctx.lineJoin = "round";
       ctx.strokeText(label, lx, ly);
       ctx.fillStyle = r.isPlayer ? "#ffd23f" : r.isPlayer2 ? "#2ec45e" : "#ffffff";
       ctx.fillText(label, lx, ly);
@@ -4146,6 +4190,10 @@
   }
 
   function draw() {
+    /* Todo el dibujo va en coordenadas lógicas; la transform las
+       lleva a la resolución real del respaldo. Se fija en cada
+       fotograma porque save/restore y el redimensionado la pierden. */
+    ctx.setTransform(renderScaleX, 0, 0, renderScaleY, 0, 0);
     drawSea(); drawRocks(); drawBuoys(); drawBoats(); drawIronsHint(); drawCountdown();
   }
 
