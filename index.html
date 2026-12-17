@@ -1999,6 +1999,42 @@
     html.is-mobile.is-duo .cabinet.no-fs #pauseBtn{left:calc(50% - 36px)}
     html.is-mobile.is-duo .cabinet.no-fs #soundBtn{left:calc(50% + 4px)}
   }
+
+  /* ---------- móvil: instrumentación siempre legible ----------
+     Con campeonato, casco y viento de nombre largo, la franja única
+     en Courier de 13px sumaba más ancho del disponible y el
+     ellipsis recortaba valores. Fuente estrecha del sistema, algo
+     mayor en altura pero mucho menos ancha por carácter, fondo más
+     opaco y sin recorte: caben los cinco instrumentos enteros. */
+  html.is-mobile .hud{
+    width:calc(100vw - 12px); max-width:calc(100vw - 12px);
+    justify-content:space-between; padding:4px 2px;
+    background:rgba(5,14,38,.86); border-color:rgba(64,110,190,.9);
+  }
+  html.is-mobile .hud .cell{padding:0 4px; overflow:visible}
+  html.is-mobile .hud .value,
+  html.is-mobile .hud .cell:nth-child(4) .value,
+  html.is-mobile #sailPoint{
+    font-family:"Arial Narrow","Helvetica Neue Condensed",Arial,sans-serif;
+    font-weight:700; font-size:14px; line-height:1.15; letter-spacing:.2px;
+    overflow:visible; text-overflow:clip; text-shadow:0 1px 2px #040a20;
+  }
+  html.is-mobile #hudRaceLabel{
+    font-family:"Arial Narrow","Helvetica Neue Condensed",Arial,sans-serif;
+    font-size:11px; line-height:1.1; letter-spacing:.4px; color:#ffd23f;
+    text-shadow:0 1px 2px #040a20;
+  }
+  html.is-mobile .wind-forecast{
+    font-family:"Arial Narrow","Helvetica Neue Condensed",Arial,sans-serif;
+    font-size:11px; color:#cfe4ff;
+  }
+  @media (max-width:360px){
+    html.is-mobile .hud .value,
+    html.is-mobile .hud .cell:nth-child(4) .value,
+    html.is-mobile #sailPoint{font-size:12.5px}
+    html.is-mobile #hudRaceLabel{font-size:10px}
+    html.is-mobile .hud .cell{padding:0 3px}
+  }
 </style>
 </head>
 <body>
@@ -2631,7 +2667,7 @@
   function modeLabelText(short) {
     if (gameMode === "duo") return "2 JUGADORES";
     if (gameMode === "champ") return short
-      ? "CAMP. R" + raceNumber + "/" + TOTAL_RACES
+      ? "CAMP R" + raceNumber + "/" + TOTAL_RACES
       : "CAMPEONATO · REGATA " + raceNumber + "/" + TOTAL_RACES;
     return "1 JUGADOR";
   }
@@ -4312,8 +4348,9 @@
   function drawSunkRacer(r) {
     var c = r.fleet, a = r.sinkAnim || 0;
     ctx.save();
-    ctx.translate(Math.round(r.x), Math.round(r.y + a * 5));
+    ctx.translate(Math.round(r.x), Math.round(r.y + a * 4));
     ctx.rotate(r.heading * Math.PI / 180 + r.sinkSide * a * 0.62);
+    ctx.scale(0.86, 0.86); // pecio un poco menor que el barco a flote
     // sombra y agua sobre el casco semihundido
     px(-13, -3, 26, 15, "rgba(3,20,48,0.38)");
     // casco escorado, solo asoma una banda y la popa
@@ -4335,10 +4372,12 @@
     ctx.strokeStyle = "#8a5a2b"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(-3, -14); ctx.lineTo(r.sinkSide * 19, 7); ctx.stroke();
     px(-4, -16, 2, 18, "#8a5a2b"); // mástil tumbado
-    // línea de flotación y espuma: está en el agua, no navegando
-    px(-15, 8, 30, 3, "rgba(191,224,255,0.82)");
-    px(-11, 12, 8, 2, "rgba(255,255,255,0.75)");
-    px(5, 13, 9, 2, "rgba(255,255,255,0.65)");
+    /* Medio barco fuera: el agua tapa la mitad baja del pecio y la
+       espuma marca la flotación a media altura, sin esconderlo. */
+    px(-16, 3, 32, 12, "rgba(13,64,148,0.58)");
+    px(-15, 2, 30, 3, "rgba(191,224,255,0.85)");
+    px(-11, 6, 8, 2, "rgba(255,255,255,0.7)");
+    px(5, 7, 9, 2, "rgba(255,255,255,0.6)");
     ctx.restore();
   }
 
@@ -4548,7 +4587,7 @@
   var sailPoint = document.getElementById("sailPoint");
   var windForecast = document.getElementById("windForecast");
   var lastForecast = "";
-  var WINDS_SHORT = ["TRAM.", "GREG.", "LEV.", "JAL.", "MED.", "LEB.", "PON.", "MIST."];
+  var WINDS_SHORT = ["TRAM", "GREG", "LEV", "JAL", "MED", "LEB", "PON", "MIST"];
   function updateHud() {
     var inMenu = state === "menu" || state === "splash";
     var mob = document.documentElement.classList.contains("is-mobile");
@@ -4587,7 +4626,7 @@
     var rel = angDiff(boat.heading, wind.from);
     var heeling = state === "playing" && boat.heel > 0.85;
     var spName = sailPointName(rel);
-    if (mob) spName = {"PROA AL VIENTO":"PROA","CEÑIDA":"CEÑ.","TRAVÉS":"TRAV.","LARGO":"LARGO","POPA":"POPA"}[spName] || spName;
+    if (mob) spName = {"PROA AL VIENTO":"PROA","CEÑIDA":"CEÑ","TRAVÉS":"TRAV","LARGO":"LARGO","POPA":"POPA"}[spName] || spName;
     sailPoint.textContent = inMenu ? "—"
       : spName + " " + Math.round(boat.speed / 4.4) + "kn" + (heeling ? (mob ? "!" : " ESCORA!") : "");
     sailPoint.className = "value" + (rel < 40 && state === "playing" ? " danger" : heeling ? " warn" : "");
