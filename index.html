@@ -2999,8 +2999,10 @@
         <h3>CHOQUES Y HUNDIMIENTO</h3>
         <p>Chocar daña el <b>casco</b>: una roca quita hasta <b>26</b> y abordar a otro barco,
         hasta <b>8</b> a cada uno. Rozarse daña poco; estrellarse, mucho. A <b>0</b>, el barco
-        se hunde, queda a la deriva y sigue estorbando. Si te hundes tú, la regata termina
-        en el puesto que lleves. En 2 jugadores, el otro sigue navegando.</p>
+        se hunde, queda a la deriva y sigue estorbando. Si te hundes tú, la flota termina
+        la regata sin ti: tu puesto es el que quede al final, no el que llevabas. En
+        2 jugadores, si solo se hunde uno, el otro sigue navegando; si os hundís los dos,
+        la flota la termina igual.</p>
 
         <h3>BARCOS Y DESBLOQUEO</h3>
         <p>Cada barco tiene <b>VEL</b> (velocidad), <b>CEN</b> (ceñida), <b>MAN</b> (maniobra)
@@ -3355,6 +3357,7 @@
   var boat, racers = [], wind, timeLeft, score, buoyIdx, elapsed, countdown, particles, wake, flash, ironsTimer;
   var bumpNotices = []; // avisos flotantes de daño al casco y hundimientos
   var sinkEndTimer = null; // pausa breve para ver hundirse al jugador antes del fin
+  var simulatingRaceEnd = false; // fin simulado de la flota tras hundirse el jugador
   var best = null; // récord de puntos de juego en un campeonato completo
   /* ---------- modos, taller RPG y récords (localStorage) ----------
      Perfil guardado en el navegador: puntos de taller y mejoras
@@ -4087,7 +4090,7 @@
     return audio;
   }
   function beep(freq, dur, delay, type) {
-    if (!soundOn || !audioUnlocked) return;
+    if (simulatingRaceEnd || !soundOn || !audioUnlocked) return;
     try {
       ensureAudio();
       var t = audio.currentTime + (delay || 0);
@@ -4106,7 +4109,7 @@
      como una salpicadura de consola antigua, con burbujas senoidales
      descendentes encima. Todo generado, sin ficheros. */
   function splashSound() {
-    if (!soundOn || !audioUnlocked) return;
+    if (simulatingRaceEnd || !soundOn || !audioUnlocked) return;
     try {
       ensureAudio();
       var t = audio.currentTime, dur = 1.15;
@@ -4656,7 +4659,7 @@
         up: up,
         x: e.pos[0], y: e.pos[1], heading: 0, speed: 0, rudder: 0, heel: 0,
         buoyIdx: 0, finished: false, finishTime: 0, rockCooldown: 0,
-        hull: maxHull, maxHull: maxHull, sunk: false, sinkTime: 0, sinkAnim: 0,
+        hull: maxHull, maxHull: maxHull, sunk: false, sinkTime: 0, sinkAnim: 0, sinkDist: null,
         driftVx: 0, driftVy: 0, sinkSide: e.idx % 2 ? 1 : -1,
         tackSide: Math.random() < 0.5 ? -1 : 1, tacking: false,
         tackTimer: 0, stallTimer: 0, recoverTimer: 0, recoverSide: 1,
@@ -4824,6 +4827,10 @@
   }
   function endRace(won, reason) {
     if (state !== "playing") return; // los puntos se reparten una sola vez
+    /* Hundido el jugador (o los dos en 2P), la regata no se congela
+       en el puesto que llevaba: la flota la termina simulada, sin
+       verse, y puestos y puntos salen de ese resultado real. */
+    if (reason === "sunk") simulateRemainingRace();
     var isFinal = gameMode === "champ" && raceNumber >= TOTAL_RACES;
     state = isFinal ? "podium" : "ended";
     startMusic(); // fin y podio son menú: cruza al tema tranquilo
@@ -5067,6 +5074,7 @@
   }
 
   function burst(x, y, color, n) {
+    if (simulatingRaceEnd) return; // lo simulado no se ve: sin partículas
     for (var i = 0; i < n; i++) {
       var a = Math.random() * Math.PI * 2, sp = 18 + Math.random() * 45;
       particles.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 14, life: 0.7, color: color });
@@ -5079,9 +5087,55 @@
     var b = BUOYS[r.buoyIdx];
     return Math.hypot(r.x - b[0], r.y - b[1]);
   }
+  /* Fin simulado tras hundirse el jugador: el resto de la flota
+     sigue navegando con la misma física, viento, rocas y abordajes
+     (los pecios humanos a la deriva como obstáculo) hasta que todos
+     terminan o se hunden, con un tope amplio por si alguien se queda
+     clavado. Sin sonido ni partículas: no se ve, pero clasifica.
+     Así, hundirse tercero en la boya 6 no congela el tercer puesto
+     ni manda al último por defecto: quien termine o pase esa boya
+     queda delante, y quien se hunda antes, detrás. */
+  function simulateRemainingRace() {
+    if (simulatingRaceEnd) return;
+    var pending = racers.some(function (r) { return !r.finished && !r.sunk; });
+    if (!pending) return;
+    simulatingRaceEnd = true;
+    try {
+      var dt = 0.05, simTime = 0, SIM_LIMIT = 240;
+      var progressMark = -1, lastProgressAt = 0;
+      while (simTime < SIM_LIMIT &&
+             racers.some(function (r) { return !r.finished && !r.sunk; })) {
+        elapsed += dt;
+        timeLeft = Math.max(0, timeLeft - dt);
+        simTime += dt;
+        updateWind(dt);
+        racers.forEach(function (r) {
+          if (isHuman(r) && r.sunk) driftWreck(r, dt);
+        });
+        updateRivals(dt);
+        resolveBoatCollisions(dt);
+        // Si nadie pasa boya ni termina en 75 s simulados, alguien
+        // está clavado: se clasifica por el progreso alcanzado.
+        var progress = racers.reduce(function (sum, r) {
+          return sum + r.buoyIdx + (r.finished ? 1 : 0);
+        }, 0);
+        if (progress !== progressMark) { progressMark = progress; lastProgressAt = simTime; }
+        else if (simTime - lastProgressAt > 75) break;
+      }
+    } finally {
+      simulatingRaceEnd = false;
+      bumpNotices = [];
+      flash = 0;
+    }
+  }
   /* Clasificación: terminados por tiempo; después, progreso de boyas
      y distancia a la siguiente. A igual progreso, quien sigue a flote
-     va delante del hundido. Los puntos salen de este orden. */
+     va delante del hundido, y entre hundidos manda lo cerca que
+     llegaron de su siguiente boya antes de hundirse (la deriva del
+     pecio no reordena a nadie). Los puntos salen de este orden. */
+  function rankingDist(r) {
+    return r.sunk && typeof r.sinkDist === "number" ? r.sinkDist : racerDistToBuoy(r);
+  }
   function rankingOrder() {
     return racers.slice().sort(function (a, b) {
       if (a.finished && b.finished) return a.finishTime - b.finishTime;
@@ -5089,7 +5143,7 @@
       if (b.finished) return 1;
       if (a.buoyIdx !== b.buoyIdx) return b.buoyIdx - a.buoyIdx;
       if (!!a.sunk !== !!b.sunk) return a.sunk ? 1 : -1;
-      return racerDistToBuoy(a) - racerDistToBuoy(b);
+      return rankingDist(a) - rankingDist(b);
     });
   }
   var lastRankingSig = "";
@@ -5525,6 +5579,7 @@
   function sinkBoat(r) {
     if (r.sunk) return;
     r.sunk = true; r.hull = 0; r.sinkTime = elapsed; r.sinkAnim = 0;
+    r.sinkDist = racerDistToBuoy(r); // progreso logrado, antes de derivar
     // Tres hundimientos en una misma Carabela y el hall lo recuerda
     // para siempre junto a su nombre. Sin anuncio en regata.
     if (gameMode === "champ") {
@@ -5540,18 +5595,18 @@
     r.speed = 0; r.rudder = 0;
     burst(r.x, r.y, "#bfe0ff", 26);
     burst(r.x, r.y, "#ffffff", 14);
-    bumpNotices.push({ x: r.x, y: r.y - 36, life: 1.8,
+    if (!simulatingRaceEnd) bumpNotices.push({ x: r.x, y: r.y - 36, life: 1.8,
       text: (r.isPlayer ? "J1 " : r.isPlayer2 ? "J2 " : r.fleet.label + " ") + "¡HUNDIDO!" });
     splashSound();
-    if (isHuman(r)) flash = Math.max(flash, 0.30);
+    if (isHuman(r) && !simulatingRaceEnd) flash = Math.max(flash, 0.30);
   }
   function damageHull(r, amount, source) {
     if (!r || r.sunk || r.finished || state !== "playing") return 0;
     var dealt = hullDamageFor(r, amount);
     r.hull = Math.max(0, r.hull - dealt);
-    bumpNotices.push({ x: r.x, y: r.y - 32, life: 1.15,
+    if (!simulatingRaceEnd) bumpNotices.push({ x: r.x, y: r.y - 32, life: 1.15,
       text: (r.isPlayer2 ? "J2 " : r.isPlayer ? "J1 " : "") + "-" + dealt + " CASCO" });
-    if (isHuman(r)) flash = Math.max(flash, source === "rock" ? 0.28 : 0.18);
+    if (isHuman(r) && !simulatingRaceEnd) flash = Math.max(flash, source === "rock" ? 0.28 : 0.18);
     if (r.hull <= 0) sinkBoat(r);
     return dealt;
   }
@@ -5846,9 +5901,11 @@
       }
       jingle([784, 1047], 0.09);
     }
-    /* Hundirse termina la regata del jugador, pero se ve un momento.
-       En 2P, si solo se hunde uno, el otro sigue navegando; si se
-       hunden los dos, también hay pausa breve y fin para la flota. */
+    /* Hundirse termina la regata del jugador, pero se ve un momento;
+       después endRace simula el resto de la flota hasta que termina
+       para clasificar por el resultado real. En 2P, si solo se hunde
+       uno, el otro sigue navegando; si se hunden los dos, pausa breve
+       y la flota termina simulada igual. */
     var playerSunkOut = boat2 ? (boat.sunk && boat2.sunk) : boat.sunk;
     if (playerSunkOut) {
       if (sinkEndTimer === null) sinkEndTimer = 2.2;
@@ -7327,6 +7384,7 @@
     openInstructions: openInstructions, closeInstructions: closeInstructions,
     openHall: openHall, closeHall: closeHall, renderHall: renderHall,
     damageHull: damageHull, rankingOrder: rankingOrder, update: update,
+    simulateRemainingRace: simulateRemainingRace,
     resolveBoatCollisions: resolveBoatCollisions, driftWreck: driftWreck,
     get timeLeft() { return timeLeft; }, get elapsed() { return elapsed; },
     get sinkEndTimer() { return sinkEndTimer; },

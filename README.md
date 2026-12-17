@@ -28,7 +28,7 @@ Pasa las **8 boyas en orden** antes que el resto de la flota. La boya que toca p
 
 Con viento por detrás vuelas; contra el viento, avanza en zigzag. De proa al viento te paras: si quedas aproado, deja caer la proa a un lado hasta coger viento. El viento cambia despacio, entra a rachas y el panel avisa de la rolada que viene. En la rosa, la flecha amarilla marca hacia dónde sopla y el círculo, de dónde viene.
 
-Chocar daña el **casco**: una roca quita hasta **26** y abordar a otro barco, hasta **8** a cada uno. A **0**, el barco se hunde, queda a la deriva y sigue estorbando. Si te hundes tú, la regata termina en el puesto que lleves.
+Chocar daña el **casco**: una roca quita hasta **26** y abordar a otro barco, hasta **8** a cada uno. A **0**, el barco se hunde, queda a la deriva y sigue estorbando. Si te hundes tú, la flota termina la regata sin ti y tu puesto es el que quede al final, no el que llevabas.
 
 ## Modos
 
