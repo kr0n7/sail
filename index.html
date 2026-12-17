@@ -311,6 +311,11 @@
   .podium-col.me .podium-name { color: #ffd23f; }
   .podium-pts { font-size: clamp(9px, 2.2vw, 13px); color: #ffd23f; line-height: 1.7; }
   .podium-wins { font-size: 8px; color: #7fb2ff; line-height: 1.6; margin-bottom: 6px; }
+  /* Medalla permanente de 2º/3º: línea propia bajo las victorias,
+     con hueco equivalente en el campeón para no desalinear. */
+  .podium-medal { display: block; white-space: nowrap; }
+  .place2 .podium-medal { color: #dfe9ff; }
+  .place3 .podium-medal { color: #e0a266; }
   .podium-block {
     width: 100%; display: grid; place-items: center; color: #07122e;
     font-size: clamp(20px, 5vw, 32px); border: 4px solid #040a20; border-bottom: 0;
@@ -2593,6 +2598,7 @@
   .hall-times .hall-seed{color:#a9ccff; white-space:nowrap}
   .hall-boat-name{min-width:0; color:#fff; overflow-wrap:anywhere}
   .hall-boat-name .hall-stars{color:#ffd23f}
+  .hall-boat-name .hall-medals{white-space:nowrap}
   .hall-legend{display:block;color:#e8eef7}
   .hall-diver{color:#7fd4ff; white-space:nowrap}
   .hall-legend-progress{display:block;color:#a9ccff}
@@ -3109,8 +3115,8 @@
         abate más y corre algo menos; a cambio, el reloj da unos segundos más.
         La parrilla tampoco es fija: salen de <b>4 a 10 barcos</b> y tú siempre
         estás. Quien falta aparece en la clasificación final con su motivo
-        (borrachera, palo roto, resaca…) y suma como si hubiera quedado tras el
-        último: poco, pero no cero. Quien se hundió en la regata anterior tiene
+        (borrachera, palo roto, resaca…) y se lleva <b>0 puntos</b>, de campeonato
+        y de taller. Quien se hundió en la regata anterior tiene
         muchas más papeletas de faltar a la siguiente. Y si se presentan menos
         de 4 barcos, la regata <b>se cancela</b>: aviso, sin puntos y a reintentar.</p>
 
@@ -3142,9 +3148,11 @@
 
         <h3>CARABELA Y HALL DE LA FAMA</h3>
         <p>En la Carabela sumas puntos por puesto en cada regata. El campeón se lleva
-        <b>vela dorada</b>, una <b>estrella ★</b> y <b>+1 nivel de taller gratis</b> para su barco.</p>
+        <b>vela dorada</b>, una <b>estrella ★</b> y <b>+1 nivel de taller gratis</b> para su barco.
+        El <b>2º</b> gana una <b>medalla de plata 🥈</b> permanente y el <b>3º</b> una
+        <b>de bronce 🥉</b>, acumulables por barco en el hall, sin ventaja mecánica.</p>
         <p>En el <b>hall de la fama</b> están tus mejores tiempos, victorias, podios, puntos,
-        barcos desbloqueados y estrellas.</p>
+        barcos desbloqueados, estrellas y medallas de cada barco.</p>
 
         <h3>COMPARTIR Y REVANCHA</h3>
         <p>Cada regata lleva su código <b>MAPA</b>. Escríbelo en <b>MAPA:</b>, en la
@@ -3604,6 +3612,11 @@
                 // elegir cuando el campeón fue el jugador.
                 trophies: FLEET.map(function () { return 0; }),
                 pendingTrophyUpgrades: FLEET.map(function () { return 0; }),
+                // Medallas permanentes por barco: 2º (plata) y 3º
+                // (bronce) de cada Carabela cerrada, también rivales.
+                // Solo honor en el hall: sin ventaja ni puntos.
+                silverMedals: FLEET.map(function () { return 0; }),
+                bronzeMedals: FLEET.map(function () { return 0; }),
                 // Leyenda: puntos reunidos con el barco ya completo y
                 // marca permanente al llegar a LEGEND_POINTS.
                 legendPoints: FLEET.map(function () { return 0; }),
@@ -3654,6 +3667,13 @@
       FLEET.forEach(function (f, i) {
         out.pendingTrophyUpgrades[i] = cleanCount(raw.pendingTrophyUpgrades[i]);
       });
+    }
+    // Guardados anteriores a las medallas: sin campos, quedan a 0.
+    if (Array.isArray(raw.silverMedals)) {
+      FLEET.forEach(function (f, i) { out.silverMedals[i] = cleanCount(raw.silverMedals[i]); });
+    }
+    if (Array.isArray(raw.bronzeMedals)) {
+      FLEET.forEach(function (f, i) { out.bronzeMedals[i] = cleanCount(raw.bronzeMedals[i]); });
     }
     if (Array.isArray(raw.legendPoints)) {
       FLEET.forEach(function (f, i) { out.legendPoints[i] = cleanCount(raw.legendPoints[i]); });
@@ -3766,6 +3786,19 @@
   function trophyMark(idx) {
     var n = trophyCount(idx);
     return n ? "🏆" + (n > 1 ? "×" + n : "") : "";
+  }
+  function silverMedalCount(idx) {
+    return (profile.silverMedals && profile.silverMedals[idx]) || 0;
+  }
+  function bronzeMedalCount(idx) {
+    return (profile.bronzeMedals && profile.bronzeMedals[idx]) || 0;
+  }
+  // Compacto para el hall: «🥈×2 🥉×1», solo lo que haya.
+  function medalMarks(idx) {
+    var parts = [];
+    if (silverMedalCount(idx)) parts.push("🥈×" + silverMedalCount(idx));
+    if (bronzeMedalCount(idx)) parts.push("🥉×" + bronzeMedalCount(idx));
+    return parts.join(" ");
   }
   // Una estrella por campeonato ganado, acumulable y permanente.
   function championshipStars(idx) {
@@ -3930,12 +3963,32 @@
      ganador suma un trofeo y luce vela dorada permanente. Además se
      lleva +1 nivel de taller gratis: lo elige el jugador en el podio
      (o luego en el taller, queda pendiente en el perfil) y, si el
-     campeón es un rival, se aplica solo a su punto más flojo. */
+     campeón es un rival, se aplica solo a su punto más flojo.
+     El 2º suma una medalla de plata permanente y el 3º una de bronce,
+     acumulables por barco (también rivales), sin ventaja mecánica ni
+     puntos de taller. Todo se concede aquí, en la única llamada al
+     cerrar la décima regata: re-renderizar el podio, volver del
+     taller, elegir mejora o recargar no vuelve a conceder nada. */
   var lastChampionshipPrize = null;
-  function awardChampionshipPrize(winnerIdx) {
+  function awardChampionshipPrize(winnerIdx, standings) {
     profile.trophies[winnerIdx] = trophyCount(winnerIdx) + 1;
+    var silverIdx = standings && standings[1] !== winnerIdx ? standings[1] : null;
+    var bronzeIdx = standings && standings[2] !== winnerIdx &&
+      standings[2] !== silverIdx ? standings[2] : null;
+    if (silverIdx !== null && silverIdx !== undefined &&
+        silverIdx >= 0 && silverIdx < FLEET.length) {
+      profile.silverMedals[silverIdx] = silverMedalCount(silverIdx) + 1;
+    } else silverIdx = null;
+    if (bronzeIdx !== null && bronzeIdx !== undefined &&
+        bronzeIdx >= 0 && bronzeIdx < FLEET.length) {
+      profile.bronzeMedals[bronzeIdx] = bronzeMedalCount(bronzeIdx) + 1;
+    } else bronzeIdx = null;
     var prize = {
       winnerIdx: winnerIdx,
+      silverIdx: silverIdx,
+      bronzeIdx: bronzeIdx,
+      silverMedals: silverIdx === null ? 0 : profile.silverMedals[silverIdx],
+      bronzeMedals: bronzeIdx === null ? 0 : profile.bronzeMedals[bronzeIdx],
       playerWon: winnerIdx === selectedIdx,
       trophies: profile.trophies[winnerIdx],
       upgradeKey: null,
@@ -5062,8 +5115,8 @@
     // Solo quien navega el campeonato: el secreto sin elegir y el
     // rival sustituido por él no aparecen con 0 puntos.
     return FLEET.map(function (f, i) { return i; }).filter(function (i) {
-      return champPoints[i] > 0 || i === selectedIdx ||
-        (gameMode === "duo" && i === selected2Idx);
+      return champPoints[i] > 0 || champLastPos[i] < 99 || absentEntry(i) ||
+        i === selectedIdx || (gameMode === "duo" && i === selected2Idx);
     }).sort(function (a, b) {
       if (champPoints[b] !== champPoints[a]) return champPoints[b] - champPoints[a];
       if (champWins[b] !== champWins[a]) return champWins[b] - champWins[a];
@@ -5101,15 +5154,13 @@
       if (i === 0) champWins[r.idx]++;
       if (i < 3) champPodiums[r.idx]++;
     });
-    /* Ausentes: suman como si hubieran quedado tras el último
-       presentado (un escalón menos que él), poco pero no cero, para
-       que faltar duela sin decidir la Carabela por sí solo. Y los
-       hundidos de hoy quedan apuntados: mañana faltan más. */
-    var dncPoints = RACE_POINTS[Math.min(order.length, RACE_POINTS.length - 1)];
+    /* Ausentes: 0 puntos de campeonato y 0 de taller (el taller
+       solo se reparte a los barcos presentados del jugador, más
+       abajo). Faltar no suma nada. Y los hundidos de hoy quedan
+       apuntados: mañana faltan más. */
     absentList.forEach(function (a) {
-      lastRacePoints[a.idx] = dncPoints;
-      champPoints[a.idx] += dncPoints;
-      champLastPos[a.idx] = order.length + 1;
+      lastRacePoints[a.idx] = 0;
+      champLastPos[a.idx] = 99;
     });
     lastSunkIdx = {};
     racers.forEach(function (r) { if (r.sunk) lastSunkIdx[r.idx] = true; });
@@ -5150,8 +5201,10 @@
       rec.bestChampPoints = Math.max(rec.bestChampPoints, champPoints[selectedIdx]);
     }
     // Trofeo Carabela de Plata: se entrega una sola vez, al cerrar la
-    // décima regata, al barco primero de la clasificación final.
-    var championshipPrize = isFinal ? awardChampionshipPrize(champStandings()[0]) : null;
+    // décima regata: trofeo al primero y medallas a 2º y 3º.
+    var finalStandings = isFinal ? champStandings() : null;
+    var championshipPrize = isFinal
+      ? awardChampionshipPrize(finalStandings[0], finalStandings) : null;
     // Logros de desbloqueo: podio/victoria de regata (vale cualquiera
     // de los dos jugadores) y, al cerrar campeonato, podio y título
     // del jugador con el barco que llevaba.
@@ -5278,7 +5331,15 @@
         (isLegend(idx) ? ' <span class="legend-mark">◆' + legendNotchMarks(idx) + '</span>' : '') + '</div>' +
         '<div class="podium-pts">' + champPoints[idx] + ' PTS</div>' +
         '<div class="podium-wins">' + (wins ? wins + (wins === 1 ? " VICTORIA" : " VICTORIAS") : "SIN VICTORIAS") +
-        (trophyCount(idx) ? " · " + trophyMark(idx) : "") + '</div>' +
+        (trophyCount(idx) ? " · " + trophyMark(idx) : "") +
+        // Premio de esta Carabela, solo si se concedió al cerrarla:
+        // el re-render (taller, mejora) lo repite, no lo reconcede.
+        (lastChampionshipPrize && lastChampionshipPrize.silverIdx === idx
+          ? '<span class="podium-medal">🥈 MEDALLA PLATA</span>'
+          : lastChampionshipPrize && lastChampionshipPrize.bronzeIdx === idx
+          ? '<span class="podium-medal">🥉 MEDALLA BRONCE</span>'
+          : '<span class="podium-medal" aria-hidden="true">&nbsp;</span>') +
+        '</div>' +
         '<div class="podium-block" aria-hidden="true">' + place + '</div>' +
         '</div>';
     }).join("");
@@ -5310,7 +5371,16 @@
       var prizeHtml = '<span class="prize-title">🏆 TROFEO CARABELA DE PLATA · ' +
         winner.name + " " + championshipStars(prize.winnerIdx) + "</span>" +
         "<b>" + winner.name + "</b> se lleva la <b>vela dorada permanente</b> " +
-        "y una estrella por esta Carabela (" + prize.trophies + " en total). ";
+        "y una estrella por esta Carabela (" + prize.trophies + " en total). " +
+        (prize.silverIdx !== null && prize.silverIdx !== undefined
+          ? "🥈 <b>" + FLEET[prize.silverIdx].name + "</b> suma medalla de plata (" +
+            prize.silverMedals + " en total) " : "") +
+        (prize.bronzeIdx !== null && prize.bronzeIdx !== undefined
+          ? "y 🥉 <b>" + FLEET[prize.bronzeIdx].name + "</b> de bronce (" +
+            prize.bronzeMedals + " en total), " : "") +
+        ((prize.silverIdx !== null && prize.silverIdx !== undefined) ||
+         (prize.bronzeIdx !== null && prize.bronzeIdx !== undefined)
+          ? "permanentes en el hall, sin ventaja mecánica. " : "");
       if (prize.boatComplete && !prize.upgradeKey) {
         prizeHtml += "Su barco ya está completo en el taller, así que no queda mejora que subir.";
       } else if (prize.pendingChoice) {
@@ -7129,8 +7199,8 @@
       ? "Trofeo Carabela de Plata: <b>10 regatas</b>, cada pantalla con un <b>mapa nuevo al azar</b> " +
         "(boyas y rocas). Pasa las <b>8 boyas en orden</b>; cada boya suma <b>+6 segundos</b>. " +
         "Choques al casco: roca <b>-26</b>, barco <b>-8</b>, a 0 te hundes. Según tu puesto sumas <b>25-18-15-12-10-8-6-4-2-1</b> puntos " +
-        "y se acumulan: al final, <b>podio para los tres primeros</b> y, para el campeón, " +
-        "vela dorada, ★ y mejora gratis."
+        "y se acumulan: al final, <b>podio para los tres primeros</b>: campeón con " +
+        "vela dorada, ★ y mejora gratis; 2º y 3º, medalla permanente en el hall."
       : gameMode === "duo"
       ? "<b>2 jugadores</b>, misma pantalla y mismo viento: cada uno elige barco y pasa las " +
         "<b>8 boyas en orden</b> contra ocho rivales. Cada boya suma <b>+6 segundos</b>; " +
@@ -7242,6 +7312,7 @@
           (secretLocked ? "?" : FLEET[idx].label) +
           (stars ? ' <span class="hall-stars">' + stars + '</span>' : '') +
           (trophyCount(idx) ? ' 🏆×' + trophyCount(idx) : '') +
+          (medalMarks(idx) ? ' <span class="hall-medals">' + medalMarks(idx) + '</span>' : '') +
           (isDiver(idx) && !secretLocked ? ' <span class="hall-diver">buzo oficial</span>' : '') +
           (isLegend(idx) ? '<span class="hall-legend">◆ LEYENDA' +
             legendNotchMarks(idx) + ' · ' + legendPoints(idx) + ' pts · próxima muesca en ' +
@@ -8570,6 +8641,7 @@
     showModeMenu: showModeMenu, modeLabelText: modeLabelText,
     isUnlocked: isUnlocked, checkUnlocks: checkUnlocks,
     isLegend: isLegend, legendPoints: legendPoints, legendNotches: legendNotches, boatMaxed: boatMaxed,
+    silverMedalCount: silverMedalCount, bronzeMedalCount: bronzeMedalCount, medalMarks: medalMarks,
     get fleet() { return FLEET; },
     get modeSelIdx() { return modeSelIdx; },
     get gull() { return gull; }, get champSinks() { return champSinks; },
