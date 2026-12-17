@@ -1923,6 +1923,80 @@
   html.is-mobile.is-landscape #modeMenu .pick{margin-bottom:4px}
   html.is-mobile.is-landscape #modeMenu .btn-row .btn{height:40px; min-height:40px}
   html.is-mobile.is-landscape #modeMenu .records-line{display:none}
+
+  /* ---------- móvil 2P: timones visibles para J1 y J2 ----------
+     Antes solo se veían ◀ ▶ (de J1, en las esquinas) y J2 dependía
+     de cuartos invisibles del lienzo: en la práctica no tenía
+     controles. En 2P móvil hay dos parejas simétricas en la misma
+     fila inferior: J2 en verde a la izquierda y J1 en amarillo a la
+     derecha, cada una en su mitad, con pausa/sonido en el centro y
+     la clasificación debajo, sin solaparse. En 1P y escritorio no
+     cambia nada: la pareja de J2 y las etiquetas quedan ocultas. */
+  .ctl-player{display:none}
+  #p2LeftBtn, #p2RightBtn{display:none}
+  html.is-mobile.is-duo .ctl.turn{
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:1px; width:52px; height:52px; min-height:52px; padding:2px 0;
+    opacity:.78;
+  }
+  html.is-mobile.is-duo .ctl-player{
+    display:block; font-family:"Courier New",monospace; font-weight:700;
+    font-size:10px; line-height:1; letter-spacing:1px;
+  }
+  html.is-mobile.is-duo .ctl-arrow{font-size:22px; line-height:1}
+  html.is-mobile.is-duo #p2LeftBtn{
+    left:max(8px,env(safe-area-inset-left,0px)); right:auto;
+    color:#2ec45e; border-color:rgba(46,196,94,.8);
+  }
+  html.is-mobile.is-duo #p2RightBtn{
+    left:calc(max(8px,env(safe-area-inset-left,0px)) + 56px); right:auto;
+    color:#2ec45e; border-color:rgba(46,196,94,.8);
+  }
+  html.is-mobile.is-duo #leftBtn{
+    left:auto; right:calc(max(8px,env(safe-area-inset-right,0px)) + 56px);
+    color:#ffd23f; border-color:rgba(255,210,63,.8);
+  }
+  html.is-mobile.is-duo #rightBtn{
+    left:auto; right:max(8px,env(safe-area-inset-right,0px));
+    color:#ffd23f; border-color:rgba(255,210,63,.8);
+  }
+  html.is-mobile.is-duo .ctl.turn:active,
+  html.is-mobile.is-duo .ctl.turn.held{opacity:.95}
+  /* Con menú/pausa/fin abiertos, ninguna pareja flota sobre el overlay
+     (el display:flex de arriba ganaría a la regla general de ocultado). */
+  html.is-mobile.is-duo .cabinet:has(.overlay:not([hidden])) .ctl.turn{display:none !important}
+  /* Apaisado: parejas algo mayores, pegadas a cada borde; el centro
+     queda libre para pausa/sonido. */
+  html.is-mobile.is-duo.is-landscape .ctl.turn{
+    width:56px; height:56px; min-height:56px;
+  }
+  html.is-mobile.is-duo.is-landscape #p2LeftBtn{left:max(10px,env(safe-area-inset-left,0px))}
+  html.is-mobile.is-duo.is-landscape #p2RightBtn{
+    left:calc(max(10px,env(safe-area-inset-left,0px)) + 60px);
+  }
+  html.is-mobile.is-duo.is-landscape #leftBtn{
+    right:calc(max(10px,env(safe-area-inset-right,0px)) + 60px);
+  }
+  html.is-mobile.is-duo.is-landscape #rightBtn{right:max(10px,env(safe-area-inset-right,0px))}
+  /* Pantallas estrechas: parejas y utilidades encogen a la vez para
+     que las tres zonas sigan sin tocarse. */
+  @media (max-width:360px){
+    html.is-mobile.is-duo .ctl.turn{width:46px; height:46px; min-height:46px}
+    html.is-mobile.is-duo #p2LeftBtn{left:max(6px,env(safe-area-inset-left,0px))}
+    html.is-mobile.is-duo #p2RightBtn{
+      left:calc(max(6px,env(safe-area-inset-left,0px)) + 50px);
+    }
+    html.is-mobile.is-duo #leftBtn{
+      right:calc(max(6px,env(safe-area-inset-right,0px)) + 50px);
+    }
+    html.is-mobile.is-duo #rightBtn{right:max(6px,env(safe-area-inset-right,0px))}
+    html.is-mobile.is-duo .ctl.small{width:32px; height:32px; min-height:32px}
+    html.is-mobile.is-duo #pauseBtn{left:calc(50% - 52px)}
+    html.is-mobile.is-duo #soundBtn{left:calc(50% - 16px)}
+    html.is-mobile.is-duo #fsBtn{left:calc(50% + 20px)}
+    html.is-mobile.is-duo .cabinet.no-fs #pauseBtn{left:calc(50% - 36px)}
+    html.is-mobile.is-duo .cabinet.no-fs #soundBtn{left:calc(50% + 4px)}
+  }
 </style>
 </head>
 <body>
@@ -2199,7 +2273,7 @@
           <li><b>Menús:</b> ↑ ↓ y ENTER en modos; flechas y ENTER al elegir barco; ESC vuelve.</li>
           <li><b>Regata:</b> P o ESC pausa; R reinicia. ENTER sigue al acabar.</li>
           <li><b>Móvil 1P:</b> mantén pulsado ◀ o ▶, o cada mitad del campo, para virar.</li>
-          <li><b>Móvil 2P:</b> cuartos de pantalla, cada jugador su lado.</li>
+          <li><b>Móvil 2P:</b> J2 usa los timones verdes ◀ ▶ de la izquierda y J1 los amarillos de la derecha; también valen los cuartos de pantalla, cada jugador su mitad.</li>
           <li><b>Utilidades:</b> pausa, sonido y pantalla completa, integradas abajo en el centro.</li>
         </ul>
 
@@ -2214,8 +2288,10 @@
   </section>
 
   <section class="controls" aria-label="Controles">
-    <button class="ctl turn" id="leftBtn" aria-label="Girar a babor (izquierda)">◀</button>
-    <button class="ctl turn" id="rightBtn" aria-label="Girar a estribor (derecha)">▶</button>
+    <button class="ctl turn" id="p2LeftBtn" aria-label="Jugador 2: girar a babor (izquierda)"><span class="ctl-player">J2</span><span class="ctl-arrow">◀</span></button>
+    <button class="ctl turn" id="p2RightBtn" aria-label="Jugador 2: girar a estribor (derecha)"><span class="ctl-player">J2</span><span class="ctl-arrow">▶</span></button>
+    <button class="ctl turn" id="leftBtn" aria-label="Jugador 1: girar a babor (izquierda)"><span class="ctl-player">J1</span><span class="ctl-arrow">◀</span></button>
+    <button class="ctl turn" id="rightBtn" aria-label="Jugador 1: girar a estribor (derecha)"><span class="ctl-player">J1</span><span class="ctl-arrow">▶</span></button>
     <button class="ctl small" id="pauseBtn" aria-label="Pausa"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg></button>
     <button class="ctl small" id="soundBtn" aria-label="Silenciar sonido y música" aria-pressed="false" title="Silenciar sonido y música"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/><path d="M15 9.2a4 4 0 0 1 0 5.6M17.4 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <button class="ctl small" id="fsBtn" aria-label="Pantalla completa">⛶</button>
@@ -2524,6 +2600,12 @@
     return u.vela + u.quilla + u.timon + u.casco;
   }
   function totalRaces() { return gameMode === "champ" ? TOTAL_RACES : 1; }
+  // Marca el modo 2P en <html>: el CSS móvil muestra entonces las dos
+  // parejas de timones (J2 izquierda, J1 derecha) con su etiqueta.
+  function syncDuoControls() {
+    document.documentElement.classList.toggle("is-duo", gameMode === "duo");
+  }
+  syncDuoControls();
   // Nombre del modo en curso, para el indicador de barco/regata/pausa.
   function modeLabelText(short) {
     if (gameMode === "duo") return "2 JUGADORES";
@@ -2611,7 +2693,7 @@
   function continueChampionship() {
     var saved = loadSavedChamp();
     if (!saved) return false;
-    gameMode = "champ"; pickFor = 1;
+    gameMode = "champ"; pickFor = 1; syncDuoControls();
     selectedIdx = saved.selectedIdx;
     raceNumber = saved.raceNumber;
     champPoints = saved.champPoints; champWins = saved.champWins;
@@ -2704,6 +2786,8 @@
     keys.left = l; keys.right = r; keys2.left = l2; keys2.right = r2;
     document.getElementById("leftBtn").classList.toggle("held", l);
     document.getElementById("rightBtn").classList.toggle("held", r);
+    document.getElementById("p2LeftBtn").classList.toggle("held", l2);
+    document.getElementById("p2RightBtn").classList.toggle("held", r2);
   }
   function clearInput() {
     kb.left = kb.right = false; kb2.left = kb2.right = false;
@@ -4488,7 +4572,7 @@
   document.getElementById("splash").addEventListener("click", dismissSplash);
 
   function chooseMode(mode) {
-    gameMode = mode; pickFor = 1;
+    gameMode = mode; pickFor = 1; syncDuoControls();
     document.getElementById("modeMenu").hidden = true;
     document.getElementById("menu").hidden = false;
     state = "menu";
@@ -4804,6 +4888,8 @@
   }
   holdButton("leftBtn", "left");
   holdButton("rightBtn", "right");
+  holdButton("p2LeftBtn", "p2left");
+  holdButton("p2RightBtn", "p2right");
 
   /* ---------- timón en el propio campo de regatas ----------
      Mantener pulsada la mitad izquierda o derecha del lienzo vira a esa
