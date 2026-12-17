@@ -5176,15 +5176,20 @@
     return racers.some(function (r) { return r.idx === idx && r.sunk; });
   }
   function renderEndRanking() {
+    var isChamp = gameMode === "champ";
     document.getElementById("endRankingTitle").textContent =
-      gameMode === "champ" ? "GENERAL" : "CLASIFICACIÓN";
-    document.getElementById("endRanking").innerHTML = champStandings().map(function (idx, i) {
+      isChamp ? "GENERAL (+ ESTA REGATA)" : "CLASIFICACIÓN";
+    var order = isChamp ? champStandings() : racers.map(function (r) { return r.idx; })
+      .filter(function (idx, i, all) { return all.indexOf(idx) === i; })
+      .sort(function (a, b) { return lastRacePoints[b] - lastRacePoints[a]; });
+    document.getElementById("endRanking").innerHTML = order.map(function (idx, i) {
       var cls = (i < 3 ? "top" + (i + 1) : "") + (idx === selectedIdx ? " me" : "") +
         (isSunkIdx(idx) ? " sunk" : "");
       return "<li" + (cls ? ' class="' + cls.trim() + '"' : "") + ">" +
         '<span class="rank-boat">' + (i + 1) + "º " + FLEET[idx].label + "</span>" +
-        '<span class="rank-pts">' + champPoints[idx] +
-        " PTS (+" + lastRacePoints[idx] + ")</span></li>";
+        '<span class="rank-pts">' + (isChamp
+          ? champPoints[idx] + " PTS (+" + lastRacePoints[idx] + ")"
+          : "+" + lastRacePoints[idx] + " PTS") + "</span></li>";
     }).join("");
   }
 
