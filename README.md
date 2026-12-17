@@ -18,7 +18,7 @@ La 1.0 incluye:
 - **La flota de Santa Lucía**: los diez barcos de vela latina de 21 palmos, cada uno con su casco, su vela, sus estadísticas de serie y su carácter; los rivales navegan con la misma física y distinta pericia. Para el jugador se desbloquean ganando cosas, desde los tres más humildes, con un onceavo barco secreto de estadísticas perfectas.
 - **Modos completos**: 1 jugador, 2 jugadores en pantalla compartida con timones propios en móvil, y campeonato de 10 regatas con podio que se guarda solo para continuar donde lo dejaste.
 - **Taller RPG por barco**: puntos y mejoras pertenecen al barco, no al patrón, y se conservan entre modos. Vela, quilla, timón y casco en niveles 0 a 3, con estadísticas base bajas (VEL, CEN, MAN y CAS) que solo crecen en el taller.
-- **Mapas con semilla**: boyas y entre 3 y 5 rocas al azar en cada regata; misma semilla, mismo mapa, para la revancha. El resultado se puede compartir con puesto, tiempo y semilla.
+- **Mapas con semilla**: boyas y entre 3 y 5 rocas al azar en cada regata; misma semilla, mismo mapa y misma parrilla, para la revancha. La semilla se puede escribir a mano o abrir desde un enlace `?semilla=NNNNNN`, y el resultado se comparte con puesto, tiempo, clasificación completa y enlace directo.
 - **Integridad de casco y hundimientos**: cada barco tiene su estadística CAS de serie (75, 100 o 125 de integridad) y los choques dañan el casco en vez de restar tiempo, según la velocidad del golpe. A 0, el barco se hunde con su vela caída, sonido de agua 8-bit y pecio a la deriva del viento que sigue siendo un obstáculo, para toda la flota.
 - **Presentación 8-bit**: pixel art dibujado por código a resolución real de la pantalla, chiptune marinera generada con WebAudio, versión móvil a pantalla completa con instrumentos compactos e icono para instalarlo como aplicación web.
 
@@ -115,7 +115,11 @@ Los rivales navegan con la misma física, las mejoras de su barco y distinta per
 
 ## Mapas con semilla
 
-Cada regata genera un **mapa al azar**: boyas y entre **3 y 5 rocas** con distancia mínima entre ellas y de la salida, para que ningún mapa sea imposible ni regalado. La **semilla** del mapa se ve en la cuenta atrás y al final de la regata: misma semilla, mismo mapa, con el mismo número de rocas en el mismo sitio. Útil para la revancha. Al terminar una regata o el campeonato, el botón **Compartir** manda tu puesto, tiempo y semilla (o los copia al portapapeles si el navegador no ofrece compartir).
+Cada regata genera un **mapa al azar**: boyas y entre **3 y 5 rocas** con distancia mínima entre ellas y de la salida, para que ningún mapa sea imposible ni regalado. La **semilla** del mapa se ve en la cuenta atrás y al final de la regata: misma semilla, mismo mapa y misma parrilla, con el mismo número de rocas en el mismo sitio.
+
+Para la revancha, escribe los **seis dígitos** en el campo **SEMILLA** de la selección de modo y pulsa **▶ 1P**; quedará aplicada a tu próxima regata de 1 jugador y se consumirá al zarpar. Si dejas el campo vacío, el mapa sale al azar. También puedes abrir directamente un enlace con semilla, por ejemplo `https://kr0n7.github.io/sail/?semilla=832681`: al entrar, la semilla aparece lista en selección de modo para la próxima regata 1P.
+
+Al terminar una regata o el campeonato, el botón **Compartir** manda tu puesto, tiempo, **clasificación completa**, semilla y enlace directo de revancha (o lo copia al portapapeles si el navegador no ofrece compartir). No hay historial compartido en un servidor ni cuentas: la clasificación viaja en el texto compartido y el enlace reproduce el mapa en el navegador de quien lo abre.
 
 ## Controles
 

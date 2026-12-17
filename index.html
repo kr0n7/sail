@@ -2321,6 +2321,80 @@
   html.is-mobile #end .result, html.is-mobile #podium .result{
     font-size:clamp(8.5px,2.35vw,11px); line-height:1.75;
   }
+
+  /* ---------- semilla manual y enlace de revancha 17 dic ----------
+     Una sola fila compacta en selección de modo: etiqueta, campo
+     de seis dígitos y botón 1P, con el estado en una línea corta
+     debajo. Todo con minmax(0,1fr) y anchos cerrados para que
+     nada se salga en móvil, ni en vertical ni en apaisado. */
+  .seed-row{
+    display:grid; grid-template-columns:auto minmax(0,1fr) auto;
+    align-items:center; gap:6px 8px;
+    width:min(640px,100%); margin-top:10px;
+    container-type:inline-size;
+  }
+  .seed-row label{
+    font-size:11px; line-height:1.3; color:#ffd23f; white-space:nowrap;
+    text-shadow:2px 2px 0 #040a20;
+  }
+  .seed-row input{
+    width:100%; min-width:0; height:46px; box-sizing:border-box;
+    border:3px solid #1d3f8f; border-radius:0; outline:none;
+    background:#07122e; color:#fff; text-align:center;
+    font-family:"Courier New",monospace; font-weight:700;
+    font-size:19px; line-height:1; letter-spacing:4px;
+    box-shadow:inset 0 0 0 2px #040a20;
+  }
+  .seed-row input::placeholder{
+    color:#6f97d9; font-size:13px; letter-spacing:1px;
+  }
+  .seed-row input:focus{border-color:#ffd23f}
+  .seed-row input[aria-invalid="true"]{border-color:#e63946}
+  .seed-row .seed-btn{
+    min-width:76px; height:46px; min-height:46px;
+    padding:6px 12px; font-size:12px; letter-spacing:0;
+    white-space:nowrap;
+  }
+  .seed-status{
+    grid-column:1 / -1; margin:0; min-height:15px;
+    font-family:"Courier New",monospace; font-weight:700;
+    font-size:12px; line-height:1.25; color:#a9ccff;
+    white-space:nowrap; overflow:hidden; text-overflow:clip;
+  }
+  .seed-status.ready{color:#7ee2a0}
+  .seed-status.invalid{color:#ff8a94}
+  html.is-mobile #modeMenu .seed-row{
+    width:100%; margin-top:8px; gap:4px 7px;
+  }
+  html.is-mobile #modeMenu .seed-row label{font-size:10px}
+  html.is-mobile #modeMenu .seed-row input{
+    height:44px; font-size:18px; letter-spacing:3px; padding:4px 6px;
+  }
+  html.is-mobile #modeMenu .seed-row .seed-btn{
+    min-width:68px; height:44px; min-height:44px;
+    padding:5px 9px; font-size:11px;
+  }
+  html.is-mobile #modeMenu .seed-status{font-size:11px; min-height:14px}
+  html.is-mobile.is-landscape #modeMenu .seed-row{margin-top:5px}
+  html.is-mobile.is-landscape #modeMenu .seed-row input,
+  html.is-mobile.is-landscape #modeMenu .seed-row .seed-btn{
+    height:38px; min-height:38px;
+  }
+  html.is-mobile.is-landscape #modeMenu .seed-status{
+    font-size:10.5px; min-height:13px;
+  }
+  html.is-mobile.is-landscape #modeMenu .seed-row{width:min(760px,100%)}
+  /* Con el teclado abierto el viewport se encoge: la selección de
+     modo puede hacer scroll en vez de recortar la fila de semilla. */
+  html.is-mobile #modeMenu:focus-within{
+    justify-content:flex-start; overflow-y:auto;
+  }
+  @media (max-width:340px){
+    .seed-row{gap:4px 6px}
+    .seed-row label{font-size:9px}
+    .seed-row .seed-btn{min-width:60px; padding-inline:7px}
+    .seed-status{font-size:10.5px}
+  }
 </style>
 </head>
 <body>
@@ -2419,7 +2493,7 @@
       <div class="mode-btns" role="menu" aria-label="Modos de juego">
         <button class="mode-btn" id="modeSingleBtn">
           <span class="mode-title">1 JUGADOR</span>
-          <span class="mode-desc">Una regata contra la flota</span>
+          <span class="mode-desc" id="modeSingleDesc">Una regata contra la flota</span>
         </button>
         <button class="mode-btn" id="modeDuoBtn">
           <span class="mode-title">2 JUGADORES</span>
@@ -2438,6 +2512,14 @@
           <span class="mode-desc">Puntos y mejoras por barco</span>
         </button>
       </div>
+      <form class="seed-row" id="seedForm" autocomplete="off" novalidate>
+        <label for="seedInput">SEMILLA</label>
+        <input id="seedInput" name="semilla" type="text" inputmode="numeric"
+          pattern="[0-9]{6}" maxlength="6" placeholder="6 DÍGITOS"
+          aria-describedby="seedStatus" aria-invalid="false">
+        <button class="btn go seed-btn" id="seedBtn" type="submit">▶ 1P</button>
+        <p class="seed-status" id="seedStatus" aria-live="polite">Revancha en 1P · vacío = azar</p>
+      </form>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn secondary back" id="modeHomeBtn">◀ VOLVER</button>
         <button class="btn secondary" id="instructionsBtn">INSTRUCCIONES</button>
@@ -2559,7 +2641,11 @@
         entre ellas y de la salida. La <b>parrilla</b> se sortea en cada regata: los diez en una
         sola línea, tú incluido, sin sitio fijo. La <b>semilla</b> del mapa se ve en la cuenta
         atrás y al final: misma semilla, mismo mapa y misma parrilla, con el mismo número de
-        rocas en el mismo sitio, por si quieres revancha. Las rocas empujan y quitan <b>26 de casco</b>; rodearlas con margen sale más
+        rocas en el mismo sitio, por si quieres revancha. Para repetirlo, escribe sus
+        <b>seis dígitos</b> en el campo <b>SEMILLA</b> de la selección de modo y pulsa
+        <b>▶ 1P</b>; también puedes entrar por el enlace compartido
+        (<b>?semilla=832681</b>) y quedará lista para tu próxima regata de 1 jugador.
+        Si dejas el campo vacío, el mapa sale al azar. Las rocas empujan y quitan <b>26 de casco</b>; rodearlas con margen sale más
         barato que apurar. Y los barcos ya no se atraviesan: al tocarse hay <b>empujón suave</b>,
         se pierde algo de arrancada y cada barco implicado pierde <b>8 de casco</b>, así que la
         salida amontonada hay que pelearla con espacio. Si un barco llega a <b>0</b>, se hunde con
@@ -2591,7 +2677,9 @@
         unos ciñen finos, otros viran tarde o llevan el rumbo imperfecto y se despistan
         de vez en cuando, pero si quedan aproados dejan caer la proa, recuperan
         arrancada y vuelven a la pelea; y pelean la posición de cerca, con montoneras. Al terminar una regata o la Carabela puedes <b>compartir tu
-        resultado</b> con puesto, tiempo y semilla del mapa.</p>
+        resultado</b> con puesto, tiempo, <b>clasificación completa</b> y un enlace directo
+        con la semilla para la revancha. No hay historial compartido en un servidor:
+        la clasificación viaja en el texto que compartes y el enlace reproduce el mapa.</p>
 
         <h3>TALLER RPG Y MEJORAS</h3>
         <p>Según tu puesto ganas <b>puntos de taller</b> (12-10-8-7-6-5-4-3-2-1, distintos de los
@@ -2982,6 +3070,62 @@
   var gameMode = "champ"; // single | duo | champ
   var selected2Idx = 3, pickFor = 1, boat2 = null, score2 = 0;
   var mapSeed = 0, rngState = 1;
+  /* Semilla de revancha: la escrita a mano o la que trae el enlace
+     ?semilla=NNNNNN queda pendiente y se aplica a la próxima regata
+     de 1 jugador. No se consume al generar el mapa de la selección
+     de barco, porque pressStart vuelve a preparar la regata; se
+     limpia al zarpar de verdad para que la siguiente salga al azar. */
+  function parseSeedValue(value) {
+    if (value === null || value === undefined) return null;
+    var text = String(value).trim();
+    if (!/^\d{6}$/.test(text)) return null;
+    var seed = parseInt(text, 10);
+    return seed >= 100000 ? seed : null;
+  }
+  var seedUrlInvalid = false;
+  function seedFromUrl() {
+    try {
+      var raw = new URLSearchParams(window.location.search).get("semilla");
+      var seed = parseSeedValue(raw);
+      seedUrlInvalid = raw !== null && !seed;
+      return seed;
+    } catch (e) {
+      var match = /[?&]semilla=(\d{6})(?:&|$)/.exec(window.location.search || "");
+      return match ? parseSeedValue(match[1]) : null;
+    }
+  }
+  var pendingSeed = seedFromUrl();
+  function seedShareUrl(seed) {
+    try {
+      var url = new URL(window.location.href);
+      url.hash = "";
+      url.searchParams.set("semilla", String(seed));
+      return url.toString();
+    } catch (e) {
+      return "?semilla=" + seed;
+    }
+  }
+  function refreshSeedUi(message, invalid) {
+    var input = document.getElementById("seedInput");
+    var status = document.getElementById("seedStatus");
+    var desc = document.getElementById("modeSingleDesc");
+    if (input && document.activeElement !== input) {
+      input.value = pendingSeed ? String(pendingSeed) : "";
+    }
+    if (input) input.setAttribute("aria-invalid",
+      invalid || seedUrlInvalid ? "true" : "false");
+    if (desc) desc.textContent = pendingSeed
+      ? "Semilla " + pendingSeed + " lista"
+      : "Una regata contra la flota";
+    if (status) {
+      status.textContent = message || (pendingSeed
+        ? pendingSeed + " lista para tu próxima regata 1P"
+        : seedUrlInvalid ? "Semilla del enlace no válida"
+        : "Revancha en 1P · vacío = azar");
+      status.classList.toggle("ready", !!pendingSeed && !invalid);
+      status.classList.toggle("invalid", !!invalid || seedUrlInvalid);
+    }
+  }
   function seedRand(seed) { rngState = seed >>> 0 || 1; }
   function rand() { // mulberry32: mismo mapa para la misma semilla
     rngState = (rngState + 0x6D2B79F5) >>> 0;
@@ -3366,7 +3510,10 @@
   }
 
   /* Compartir resultado: Web Share si el navegador lo ofrece; si no,
-     copiar al portapapeles y avisar en la propia pantalla. */
+     copiar al portapapeles y avisar en la propia pantalla. Sin
+     servidor ni cuentas no hay historial compartido: la
+     clasificación completa viaja en el propio texto y el enlace
+     lleva la semilla para reproducir mapa y parrilla en 1P. */
   function buildShareText(o) {
     var lines = ["⛵ Sailmaniac — vela latina de 21 palmos"];
     if (o.final) {
@@ -3377,17 +3524,23 @@
         (o.sunk ? " · Hundido" : o.time ? " · Tiempo " + o.time : " · Boyas " + o.buoys + " de 8"));
       lines.push(o.champ ? "Regata " + o.race + "/" + o.races + " · " + o.venue : o.venue);
     }
+    if (o.ranking && o.ranking.length) {
+      lines.push("Clasificación:");
+      o.ranking.forEach(function (row, i) {
+        lines.push((i + 1) + "º " + row.label + " · " + row.points + " PTS" +
+          (row.delta === null || row.delta === undefined ? "" : " (+" + row.delta + ")"));
+      });
+    }
     lines.push("Semilla del mapa: " + o.seed + " (misma semilla, mismo mapa y parrilla)");
+    lines.push("Revancha en 1P: " + seedShareUrl(o.seed));
     return lines.join("\n");
   }
   function shareResult(feedbackId) {
     var feedback = document.getElementById(feedbackId);
     function say(msg) { if (feedback) feedback.textContent = msg; }
     if (!lastShareText) { say("Todavía no hay resultado que compartir."); return; }
-    var url = "";
-    try { url = window.location.href.split("#")[0]; } catch (e) {}
     if (navigator.share) {
-      navigator.share({ title: "Sailmaniac", text: lastShareText, url: url })
+      navigator.share({ title: "Sailmaniac", text: lastShareText })
         .then(function () { say("Resultado compartido."); })
         .catch(function (err) {
           if (err && err.name === "AbortError") { say(""); return; }
@@ -3400,7 +3553,7 @@
       function fallback() {
         try {
           var ta = document.createElement("textarea");
-          ta.value = lastShareText + (url ? "\n" + url : "");
+          ta.value = lastShareText;
           ta.style.position = "fixed"; ta.style.opacity = "0";
           document.body.appendChild(ta); ta.select();
           var ok = document.execCommand("copy");
@@ -3409,7 +3562,7 @@
         } catch (e) { done("No se pudo copiar el resultado."); }
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(lastShareText + (url ? "\n" + url : ""))
+        navigator.clipboard.writeText(lastShareText)
           .then(function () { done("Resultado copiado al portapapeles."); })
           .catch(fallback);
       } else fallback();
@@ -3870,7 +4023,9 @@
     var ti = Math.floor(Math.random() * THEMES.length);
     if (ti === lastThemeIdx) ti = (ti + 1) % THEMES.length;
     lastThemeIdx = ti; currentTheme = THEMES[ti];
-    mapSeed = Math.floor(Math.random() * 900000) + 100000;
+    mapSeed = gameMode === "single" && pendingSeed
+      ? pendingSeed
+      : Math.floor(Math.random() * 900000) + 100000;
     seedRand(mapSeed);
     var map = generateMap();
     BUOYS = map.buoys; ROCKS = map.rocks; currentMapLength = map.length;
@@ -4053,6 +4208,10 @@
     document.getElementById("modeMenu").hidden = true;
     document.getElementById("taller").hidden = true;
     fitField(); // panel ya visible: techo jugable medido de verdad
+    if (gameMode === "single" && pendingSeed && pendingSeed === mapSeed) {
+      pendingSeed = null;
+      refreshSeedUi();
+    }
     state = "countdown"; countdown = 2.999;
     saveChampionship(raceNumber); // cerrar a mitad retoma esta regata
     updateRanking(true);
@@ -4163,6 +4322,13 @@
       buoys: buoyIdx, champ: gameMode === "champ", race: raceNumber, races: TOTAL_RACES,
       venue: currentVenue.name, seed: mapSeed,
       points: champPoints[selectedIdx],
+      ranking: champStandings().map(function (idx) {
+        return {
+          label: FLEET[idx].label,
+          points: champPoints[idx],
+          delta: isFinal ? null : lastRacePoints[idx]
+        };
+      }),
       trophy: !!(championshipPrize && championshipPrize.playerWon)
     });
     ["endShareFeedback", "podiumShareFeedback"].forEach(function (id) {
@@ -5598,7 +5764,10 @@
           raceNumber + "/" + TOTAL_RACES + "</span>"
         : "▶ ZARPAR";
     var modeIndicator = document.getElementById("menuModeIndicator");
-    if (modeIndicator) modeIndicator.textContent = gameMode === "champ" ? modeLabelText(false) : "MODO · " + modeLabelText(false);
+    if (modeIndicator) modeIndicator.textContent = gameMode === "champ"
+      ? modeLabelText(false)
+      : "MODO · " + modeLabelText(false) +
+        (gameMode === "single" && pendingSeed ? " · SEMILLA " + pendingSeed : "");
     var menuHowto = document.getElementById("menuHowto");
     if (menuHowto) menuHowto.innerHTML = gameMode === "champ"
       ? "Trofeo Carabela de Plata: <b>10 regatas</b>, cada pantalla con un <b>mapa nuevo al azar</b> " +
@@ -5677,6 +5846,7 @@
     refreshContinueChamp();
     if (typeof clearModeSelectionIfTouch === "function") clearModeSelectionIfTouch();
     else if (typeof refreshModeSelection === "function") refreshModeSelection();
+    refreshSeedUi();
     renderRecords();
     clearInput(); updateHud();
   }
@@ -5805,6 +5975,38 @@
   });
   refreshContinueChamp();
   refreshModeSelection();
+  refreshSeedUi();
+  var seedInput = document.getElementById("seedInput");
+  seedInput.addEventListener("input", function () {
+    seedUrlInvalid = false;
+    var clean = seedInput.value.replace(/\D/g, "").slice(0, 6);
+    if (clean !== seedInput.value) seedInput.value = clean;
+    pendingSeed = parseSeedValue(clean);
+    if (!clean) refreshSeedUi();
+    else if (pendingSeed) refreshSeedUi();
+    else refreshSeedUi(clean.length === 6
+      ? "Semilla de 100000 a 999999"
+      : "Escribe los 6 dígitos", true);
+  });
+  document.getElementById("seedForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    seedUrlInvalid = false;
+    var seed = parseSeedValue(seedInput.value);
+    if (!seed) {
+      pendingSeed = null;
+      refreshSeedUi(seedInput.value.length === 6
+        ? "Semilla de 100000 a 999999"
+        : "Escribe los 6 dígitos", true);
+      seedInput.focus();
+      seedInput.select();
+      beep(160, 0.12);
+      return;
+    }
+    pendingSeed = seed;
+    refreshSeedUi();
+    seedInput.blur();
+    chooseMode("single");
+  });
   document.getElementById("menuModeBtn").addEventListener("click", function (e) {
     e.currentTarget.blur(); showModeMenu();
   });
@@ -6163,6 +6365,16 @@
 
   document.addEventListener("keydown", function (e) {
     var k = e.key;
+    var target = e.target;
+    var typing = target && (target.tagName === "INPUT" ||
+      target.tagName === "TEXTAREA" || target.tagName === "SELECT" ||
+      target.isContentEditable);
+    if (typing) {
+      // Escribir la semilla no debe disparar atajos de modo ni de
+      // regata; ENTER lo recoge el formulario y ESC sale del campo.
+      if (k === "Escape") target.blur();
+      return;
+    }
     var onSummary = e.target && e.target.closest && e.target.closest("summary");
     if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].indexOf(k) >= 0 &&
         !(onSummary && k === " ")) e.preventDefault();
@@ -6246,7 +6458,10 @@
     get state() { return state; }, get mode() { return gameMode; },
     get racers() { return racers; }, get boat() { return boat; },
     get boat2() { return boat2; }, get profile() { return profile; },
-    get seed() { return mapSeed; }, get buoys() { return BUOYS; },
+    get seed() { return mapSeed; }, get pendingSeed() { return pendingSeed; },
+    parseSeedValue: parseSeedValue, seedShareUrl: seedShareUrl,
+    buildShareText: buildShareText,
+    get buoys() { return BUOYS; },
     get rocks() { return ROCKS; }, get access() { return accessMode; },
     updateAccessMode: updateAccessMode, chooseMode: chooseMode,
     openTaller: openTaller, pressStart: pressStart, selectBoat: selectBoat,
