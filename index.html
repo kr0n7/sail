@@ -279,6 +279,7 @@
   .end-ranking li.me { color: #ffd23f; text-decoration: underline; text-underline-offset: 3px; }
   /* Hundidos en rojo, también si es el jugador (conserva el subrayado). */
   .end-ranking li.sunk { color: #ff6b6b; }
+  .end-ranking li.absent { color: #8fa3bf; font-style: italic; }
   .end-ranking-title { font-size: 8px; letter-spacing: 1px; color: #7fb2ff; margin: 0 0 4px; }
   /* ---------- entrega de premios: podio final ---------- */
   .overlay.podium { background: rgba(4, 12, 38, .94); overflow: hidden; overflow-y: auto; }
@@ -3086,7 +3087,7 @@
 
         <h3>MODOS</h3>
         <ul>
-          <li><b>1 jugador:</b> una regata contra nueve rivales.</li>
+          <li><b>1 jugador:</b> una regata contra la flota que se presente: de 4 a 10 barcos.</li>
           <li><b>2 jugadores:</b> misma pantalla y mismo viento. J1 en amarillo, J2 en verde.</li>
           <li><b>Trofeo Carabela de Plata:</b> 10 regatas, puntos acumulados y podio. Si cierras a mitad, puedes continuar donde lo dejaste.</li>
           <li><b>Taller:</b> mejora tus barcos. <b>Hall de la fama:</b> tus récords.</li>
@@ -3101,6 +3102,17 @@
         </ul>
         <p>En la rosa, la <b>flecha amarilla</b> marca hacia dónde sopla el viento y el
         <b>círculo</b>, de dónde viene. La marca blanca es tu rumbo.</p>
+
+        <h3>TIEMPO Y PARRILLA</h3>
+        <p>Cada regata trae su tiempo al azar: <b>☀️ sol</b>, <b>☁️ nublado</b> o
+        <b>🌧️ lluvia</b>. Con lluvia se ve peor, el timón agarra menos, el barco
+        abate más y corre algo menos; a cambio, el reloj da unos segundos más.
+        La parrilla tampoco es fija: salen de <b>4 a 10 barcos</b> y tú siempre
+        estás. Quien falta aparece en la clasificación final con su motivo
+        (borrachera, palo roto, resaca…) y suma como si hubiera quedado tras el
+        último: poco, pero no cero. Quien se hundió en la regata anterior tiene
+        muchas más papeletas de faltar a la siguiente. Y si se presentan menos
+        de 4 barcos, la regata <b>se cancela</b>: aviso, sin puntos y a reintentar.</p>
 
         <h3>CHOQUES Y HUNDIMIENTO</h3>
         <p>Chocar daña el <b>casco</b>: una roca quita hasta <b>26</b> y abordar a otro barco,
@@ -4006,6 +4018,9 @@
       champPodiums: cleanChampArray(raw.champPodiums, 0),
       champLastPos: cleanChampArray(raw.champLastPos, 99),
       champSinks: cleanChampArray(raw.champSinks, 0),
+      prevSunk: (Array.isArray(raw.prevSunk) ? raw.prevSunk : [])
+        .map(function (v) { return Math.floor(Number(v)); })
+        .filter(function (v, i, all) { return v >= 0 && v < FLEET.length && all.indexOf(v) === i; }),
       lastRacePoints: cleanChampArray(raw.lastRacePoints, 0),
       champScore: cleanCount(raw.champScore),
       venueOrder: venues.map(function (v) { return v.name; })
@@ -4025,6 +4040,7 @@
         champPoints: champPoints, champWins: champWins,
         champPodiums: champPodiums, champLastPos: champLastPos,
         champSinks: champSinks,
+        prevSunk: Object.keys(lastSunkIdx).map(Number),
         lastRacePoints: lastRacePoints, champScore: champScore,
         venueOrder: venueOrder.map(function (v) { return v.name; })
       }));
@@ -4059,6 +4075,8 @@
     champPoints = saved.champPoints; champWins = saved.champWins;
     champPodiums = saved.champPodiums; champLastPos = saved.champLastPos;
     champSinks = saved.champSinks || FLEET.map(function () { return 0; });
+    lastSunkIdx = {};
+    (saved.prevSunk || []).forEach(function (idx) { lastSunkIdx[idx] = true; });
     lastRacePoints = saved.lastRacePoints; champScore = saved.champScore;
     venueOrder = saved.venueOrder.map(function (name) {
       return VENUES.filter(function (v) { return v.name === name; })[0];
@@ -4134,6 +4152,35 @@
   var raceNumber = 1, venueOrder = VENUES.slice();
   var champPoints = [], champWins = [], champPodiums = [], champLastPos = [];
   var champSinks = []; // hundimientos por barco en esta Carabela
+  /* Tiempo de la regata, al azar en cada salida (estable para el
+     mismo código MAPA): sol normal, nublado algo más lento y con
+     menos agarre, lluvia con peor visibilidad, timón que agarra
+     menos, más abatimiento y algo menos de velocidad, compensado
+     con unos segundos más de reloj. */
+  var WEATHERS = [
+    { key: "sol", name: "SOL", icon: "☀️", speed: 1, grip: 1, leeway: 1, time: 0 },
+    { key: "nublado", name: "NUBLADO", icon: "☁️", speed: 0.98, grip: 0.96, leeway: 1.08, time: 3 },
+    { key: "lluvia", name: "LLUVIA", icon: "🌧️", speed: 0.93, grip: 0.87, leeway: 1.25, time: 8 }
+  ];
+  var weather = WEATHERS[0];
+  /* Parrilla variable: cada rival puede faltar, con motivo gracioso
+     para la clasificación final. Quien se hundió en la regata
+     anterior falta mucho más a menudo, y con motivos de taller. */
+  var ABSENT_REASONS = ["borrachera en el puerto", "resaca de campeonato",
+    "palo roto", "vela rajada", "se durmió la siesta", "timón roto",
+    "la tripulación, de boda", "fiesta en Santa Lucía",
+    "se le escapó el barco", "cumpleaños de la suegra"];
+  var ABSENT_REASONS_SUNK = ["sigue achicando agua", "el casco aún gotea",
+    "rescatando el palo del fondo", "secando la vela en el puerto",
+    "el buzo aún busca el timón", "reparando el hundimiento",
+    "aún escupiendo agua del Mar Menor", "miedo escénico tras hundirse"];
+  var absentList = []; // {idx, reason, sunkPrev} de esta regata
+  var lastSunkIdx = {}; // hundidos de la regata anterior
+  var raceCancelled = false; // menos de 4 barcos presentados
+  function absentEntry(idx) {
+    for (var i = 0; i < absentList.length; i++) if (absentList[i].idx === idx) return absentList[i];
+    return null;
+  }
   var podiumCeremonyPlayed = false; // la ceremonia, una vez por Carabela
   var lastRacePoints = [], champScore = 0;
   var currentVenue = VENUES[0], currentTheme = THEMES[0], lastThemeIdx = 0;
@@ -4722,6 +4769,7 @@
     champPodiums = FLEET.map(function () { return 0; });
     champLastPos = FLEET.map(function () { return 99; });
     champSinks = FLEET.map(function () { return 0; });
+    lastSunkIdx = {}; absentList = []; raceCancelled = false;
     lastRacePoints = FLEET.map(function () { return 0; });
     venueOrder = VENUES.slice();
     for (var i = venueOrder.length - 1; i > 0; i--) {
@@ -4767,6 +4815,33 @@
     else if (selectedIdx === SECRET_IDX) {
       rivalIdx = rivalIdx.filter(function (i) { return i !== 7; });
     }
+    /* Tiempo y presentados salen del mismo generador del código MAPA,
+       así el menú puede llamar a resetRace sin resorteos y el mismo
+       MAPA reproduce tiempo y parrilla. El jugador (o los dos)
+       siempre se presenta; cada rival falta según el humor de la
+       flota ese día, y mucho más si se hundió en la regata anterior.
+       La parrilla queda
+       entre 4 y 10 barcos; con menos de 4, la regata se cancela. */
+    var wxRoll = gridRand();
+    weather = wxRoll < 0.5 ? WEATHERS[0] : wxRoll < 0.8 ? WEATHERS[1] : WEATHERS[2];
+    /* Humor de flota de esta regata: casi siempre se presenta casi
+       toda, a veces hay desbandada. Sin esto, con una probabilidad
+       fija la parrilla era casi siempre de 8-9 y la de 4 o la de 10
+       apenas se veían. Media de ausencias parecida, más varianza. */
+    var moodRoll = gridRand();
+    var pAbsentBase = moodRoll < 0.55 ? 0.07 : moodRoll < 0.85 ? 0.22 : 0.40;
+    absentList = [];
+    rivalIdx = rivalIdx.filter(function (idx) {
+      var sunkPrev = !!lastSunkIdx[idx];
+      if (gridRand() < (sunkPrev ? Math.min(0.8, pAbsentBase + 0.35) : pAbsentBase)) {
+        var pool = sunkPrev ? ABSENT_REASONS_SUNK : ABSENT_REASONS;
+        absentList.push({ idx: idx, sunkPrev: sunkPrev,
+          reason: pool[Math.floor(gridRand() * pool.length)] });
+        return false;
+      }
+      return true;
+    });
+    raceCancelled = humanIdx.length + rivalIdx.length < 4;
     var entries = humanIdx.map(function (idx, pl) {
       return { idx: idx, isPlayer: pl === 0, isPlayer2: pl === 1, pos: humanSlots[pl] };
     }).concat(rivalIdx.map(function (idx, n) {
@@ -4890,7 +4965,8 @@
     // Tiempo según la dificultad real del recorrido con ese viento
     // (longitud efectiva: los tramos de ceñida cuentan más), con una
     // presión parecida a la del mapa clásico y sus 75 s.
-    timeLeft = Math.max(70, Math.min(102, Math.round(16 + courseDifficulty * 0.034)));
+    timeLeft = Math.max(70, Math.min(110,
+      Math.round(16 + courseDifficulty * 0.034) + weather.time));
     score = 0; buoyIdx = 0; elapsed = 0;
     particles = []; wake = []; flash = 0; ironsTimer = 0; bumpNotices = []; sinkEndTimer = null;
     gull = null; gullCooldown = 5; gullGustArmed = true; gullRefFrom = null;
@@ -4948,6 +5024,7 @@
       pendingSeed = null;
       refreshSeedUi();
     }
+    if (raceCancelled) { showCancelledRace(); return; }
     state = "countdown"; countdown = 2.999;
     saveChampionship(raceNumber); // cerrar a mitad retoma esta regata
     updateRanking(true);
@@ -4964,7 +5041,11 @@
   // Al acabar una regata: la siguiente pantalla trae mapa nuevo al azar;
   // tras la décima, el botón del podio arranca otro campeonato.
   function advanceChampionship() {
-    if (gameMode !== "champ") {
+    if (raceCancelled) {
+      // Cancelada no cuenta: misma regata, mapa y parrilla nuevos.
+      raceCancelled = false;
+      setupRaceMap(); resetRace(); beginRace();
+    } else if (gameMode !== "champ") {
       setupRaceMap(); resetRace(); beginRace();
     } else if (raceNumber < totalRaces()) {
       raceNumber++;
@@ -5020,6 +5101,18 @@
       if (i === 0) champWins[r.idx]++;
       if (i < 3) champPodiums[r.idx]++;
     });
+    /* Ausentes: suman como si hubieran quedado tras el último
+       presentado (un escalón menos que él), poco pero no cero, para
+       que faltar duela sin decidir la Carabela por sí solo. Y los
+       hundidos de hoy quedan apuntados: mañana faltan más. */
+    var dncPoints = RACE_POINTS[Math.min(order.length, RACE_POINTS.length - 1)];
+    absentList.forEach(function (a) {
+      lastRacePoints[a.idx] = dncPoints;
+      champPoints[a.idx] += dncPoints;
+      champLastPos[a.idx] = order.length + 1;
+    });
+    lastSunkIdx = {};
+    racers.forEach(function (r) { if (r.sunk) lastSunkIdx[r.idx] = true; });
     var raceScore = score;
     champScore += raceScore;
     // Puntos de taller según puesto, al barco usado en cualquier modo.
@@ -5133,12 +5226,17 @@
       "🔧 Taller de " + boat.fleet.name + ": <b>+" + taller1 + " pts</b> (el barco tiene " + boatWallet(selectedIdx) + ")" +
       (boat2 ? " · J2 " + boat2.fleet.name + ": <b>" + myPos2 + "º</b>, 🔧 +" + taller2 + " pts" +
         (selected2Idx === selectedIdx ? " al mismo barco" : " (el barco tiene " + boatWallet(selected2Idx) + ")") : "") + "<br>" +
+      weather.icon + " " + weather.name + " · Parrilla: <b>" + racers.length +
+      " barcos</b>" + (absentList.length
+        ? " · <b>" + absentList.length + (absentList.length === 1 ? " ausente" : " ausentes") + "</b>"
+        : "") + "<br>" +
       "MAPA: <b>" + mapSeed + "</b><br>" +
       (gameMode === "champ"
         ? "Siguiente: <b>REGATA " + (raceNumber + 1) + "/" + TOTAL_RACES + " · " + nextVenue.name + "</b>, mapa nuevo al azar"
         : "Mapa nuevo al azar en la siguiente regata") +
       unlockBannerHtml() + legendBannerHtml();
     renderEndRanking();
+    document.getElementById("endShareBtn").hidden = false;
     document.getElementById("againBtn").textContent = gameMode === "champ"
       ? "▶ REGATA " + (raceNumber + 1) + "/" + TOTAL_RACES
       : "▶ OTRA REGATA";
@@ -5197,6 +5295,9 @@
       "Puntos de juego totales: <b>" + fmtNum(champScore) + "</b> · Récord: <b>" + fmtNum(best) + "</b><br>" +
       "🔧 Taller de " + boat.fleet.name + ": el barco tiene <b>" + boatWallet(selectedIdx) +
       " pts</b> · MAPA: <b>" + mapSeed + "</b>" +
+      (absentList.length ? "<br>Ausentes en la última: " + absentList.map(function (a) {
+        return FLEET[a.idx].label + " (" + a.reason + ")";
+      }).join(", ") : "") +
       unlockBannerHtml() + legendBannerHtml();
     // Anuncio del Trofeo Carabela de Plata y, si ganó el jugador, elección
     // de la mejora gratuita. Si sale del podio sin elegir, el premio
@@ -5357,6 +5458,35 @@
   function isSunkIdx(idx) {
     return racers.some(function (r) { return r.idx === idx && r.sunk; });
   }
+  /* Menos de 4 barcos presentados: aviso claro, sin puntos ni
+     taller, y la lista de ausentes con su motivo. El botón principal
+     reintenta la misma regata (advanceChampionship lo sabe). */
+  function showCancelledRace() {
+    state = "ended";
+    clearInput();
+    document.getElementById("endTitle").textContent = "REGATA CANCELADA";
+    document.getElementById("endText").innerHTML =
+      (gameMode === "champ"
+        ? "REGATA " + raceNumber + "/" + TOTAL_RACES + " · " + currentVenue.name
+        : modeLabelText(false) + " · " + currentVenue.name) + "<br>" +
+      weather.icon + " " + weather.name + " · Solo se han presentado <b>" +
+      racers.length + (racers.length === 1 ? " barco" : " barcos") +
+      "</b> y hacen falta <b>4</b> para zarpar.<br>" +
+      "Sin puntos ni taller: esta regata no cuenta.";
+    document.getElementById("endRankingTitle").textContent = "AUSENTES";
+    document.getElementById("endRanking").innerHTML = absentList.map(function (a) {
+      return '<li class="absent"><span class="rank-boat">— ' + FLEET[a.idx].label +
+        " · AUSENTE: " + a.reason + '</span><span class="rank-pts">—</span></li>';
+    }).join("");
+    document.getElementById("againBtn").textContent = gameMode === "champ"
+      ? "▶ REINTENTAR REGATA " + raceNumber + "/" + TOTAL_RACES
+      : "▶ OTRA REGATA";
+    document.getElementById("endShareBtn").hidden = true;
+    document.getElementById("end").hidden = false;
+    updateRanking(true);
+    updateHud();
+    jingle([392, 330, 262], 0.18);
+  }
   function renderEndRanking() {
     var isChamp = gameMode === "champ";
     document.getElementById("endRankingTitle").textContent =
@@ -5364,15 +5494,27 @@
     var order = isChamp ? champStandings() : racers.map(function (r) { return r.idx; })
       .filter(function (idx, i, all) { return all.indexOf(idx) === i; })
       .sort(function (a, b) { return lastRacePoints[b] - lastRacePoints[a]; });
-    document.getElementById("endRanking").innerHTML = order.map(function (idx, i) {
-      var cls = (i < 3 ? "top" + (i + 1) : "") + (idx === selectedIdx ? " me" : "") +
-        (isSunkIdx(idx) ? " sunk" : "");
+    var rows = order.map(function (idx, i) {
+      var absent = absentEntry(idx);
+      var cls = (!absent && i < 3 ? "top" + (i + 1) : "") + (idx === selectedIdx ? " me" : "") +
+        (isSunkIdx(idx) ? " sunk" : "") + (absent ? " absent" : "");
       return "<li" + (cls ? ' class="' + cls.trim() + '"' : "") + ">" +
-        '<span class="rank-boat">' + (i + 1) + "º " + FLEET[idx].label + "</span>" +
+        '<span class="rank-boat">' + (absent && !isChamp ? "— " : (i + 1) + "º ") +
+        FLEET[idx].label + (absent ? " · AUSENTE: " + absent.reason : "") + "</span>" +
         '<span class="rank-pts">' + (isChamp
           ? champPoints[idx] + " PTS (+" + lastRacePoints[idx] + ")"
           : "+" + lastRacePoints[idx] + " PTS") + "</span></li>";
-    }).join("");
+    });
+    if (!isChamp) {
+      // Fuera de la Carabela no hay general donde meterlos: van tras
+      // los presentados, sin puesto y con su motivo.
+      absentList.forEach(function (a) {
+        rows.push('<li class="absent"><span class="rank-boat">— ' + FLEET[a.idx].label +
+          " · AUSENTE: " + a.reason + '</span><span class="rank-pts">+' +
+          lastRacePoints[a.idx] + " PTS</span></li>");
+      });
+    }
+    document.getElementById("endRanking").innerHTML = rows.join("");
   }
 
   function updateWind(dt) {
@@ -5498,7 +5640,7 @@
     // Sin arrancada el timón no manda.
     var authority = Math.min(1, r.speed / 30);
     authority = authority * authority * (3 - 2 * authority);
-    r.heading = norm360(r.heading + r.rudder * 68 * (1 + (r.fleet.base.man - 2) * 0.06 + 0.12 * r.up.timon) * authority * dt);
+    r.heading = norm360(r.heading + r.rudder * 68 * (1 + (r.fleet.base.man - 2) * 0.06 + 0.12 * r.up.timon) * authority * weather.grip * dt);
 
     var relSigned = signedDiff(r.heading, wind.from);
     var rel = Math.abs(relSigned);
@@ -5530,14 +5672,14 @@
     if (r.heel > 0.7) eff *= 1 - 0.28 * Math.min(1, (r.heel - 0.7) / 0.5);
 
     // Inercia de barco: acelera y frena con constantes de tiempo largas.
-    var targetSpeed = wind.knots * eff * 4.4 * trim * (1 + r.gustBoost);
+    var targetSpeed = wind.knots * eff * 4.4 * trim * (1 + r.gustBoost) * weather.speed;
     var tau = targetSpeed > r.speed ? 1.9 : (rel < 40 ? 1.8 : 3.0);
     r.speed += (targetSpeed - r.speed) * (1 - Math.exp(-dt / tau));
     r.speed *= Math.exp(-0.16 * Math.abs(r.rudder) * authority * dt);
     if (r.speed < 0.05 && targetSpeed === 0) r.speed = 0;
 
     // Abatimiento ciñendo y deriva parado de proa al viento.
-    var leeway = rel < 95 ? (95 - rel) / 95 * (2.5 + 5 * (1 - Math.min(1, r.speed / 38))) * Math.max(0.45, 1 - (r.fleet.base.cen - 2) * 0.08 - 0.15 * r.up.quilla) : 0;
+    var leeway = rel < 95 ? (95 - rel) / 95 * (2.5 + 5 * (1 - Math.min(1, r.speed / 38))) * Math.max(0.45, 1 - (r.fleet.base.cen - 2) * 0.08 - 0.15 * r.up.quilla) * weather.leeway : 0;
     var course = r.heading + (relSigned >= 0 ? 1 : -1) * leeway;
     var courseRad = course * Math.PI / 180;
     r.x += Math.sin(courseRad) * r.speed * dt;
@@ -6704,12 +6846,61 @@
     ctx.fillText(text, W / 2, y + 12);
   }
 
+  /* Tiempo sobre el agua: sol con destellos, nublado con sombras de
+     nube que cruzan y lluvia con velo y chuzos que bajan visibilidad.
+     Todo determinista por fotograma, sin guardar partículas. */
+  function drawWeather() {
+    var i, x, y;
+    if (weather.key === "sol") {
+      for (i = 0; i < 42; i++) {
+        var tw = Math.sin(tGlobal * 2.4 + i * 1.93);
+        if (tw < 0.55) continue;
+        x = ((i * 173) % Math.max(1, W - 24)) + 12;
+        y = ((i * 251) % Math.max(1, H - 24)) + 12;
+        ctx.fillStyle = "rgba(255,244,190," + (0.25 + 0.45 * tw).toFixed(2) + ")";
+        ctx.fillRect(Math.round(x) - 3, Math.round(y), 7, 2);
+        ctx.fillRect(Math.round(x), Math.round(y) - 3, 2, 7);
+      }
+    } else if (weather.key === "nublado") {
+      ctx.fillStyle = "rgba(70,85,110,0.16)";
+      ctx.fillRect(0, 0, W, H);
+      for (i = 0; i < 5; i++) {
+        x = ((i * 211 + tGlobal * (7 + i * 2)) % (W + 260)) - 130;
+        y = ((i * 137) % Math.max(1, H - 60)) + 30;
+        ctx.fillStyle = "rgba(40,55,80,0.20)";
+        ctx.beginPath(); ctx.ellipse(x, y, 95 + i * 14, 26 + i * 4, 0, 0, 6.283); ctx.fill();
+      }
+    } else {
+      ctx.fillStyle = "rgba(55,75,105,0.28)";
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "rgba(190,220,255,0.55)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (i = 0; i < 110; i++) {
+        var fall = (i * 97 + tGlobal * (300 + (i % 5) * 36)) % (H + 50);
+        x = ((i * 167 + fall * 0.32) % (W + 60)) - 30;
+        y = fall - 25;
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - 4, y + 13);
+      }
+      ctx.stroke();
+      // salpicaduras: anillos cortos donde cae la lluvia
+      ctx.strokeStyle = "rgba(200,230,255,0.35)";
+      for (i = 0; i < 26; i++) {
+        x = ((i * 197) % Math.max(1, W - 20)) + 10;
+        y = ((i * 149) % Math.max(1, H - 20)) + 10;
+        var rr = 2 + ((tGlobal * 3 + i * 0.37) % 1) * 5;
+        ctx.beginPath(); ctx.ellipse(x, y, rr, rr * 0.4, 0, 0, 6.283); ctx.stroke();
+      }
+    }
+  }
+
   function draw() {
     /* Todo el dibujo va en coordenadas lógicas; la transform las
        lleva a la resolución real del respaldo. Se fija en cada
        fotograma porque save/restore y el redimensionado la pierden. */
     ctx.setTransform(renderScaleX, 0, 0, renderScaleY, 0, 0);
-    drawSea(); drawRocks(); drawBuoys(); drawBoats(); drawGull(); drawIronsHint(); drawCountdown();
+    drawSea(); drawRocks(); drawBuoys(); drawBoats(); drawWeather(); drawGull(); drawIronsHint(); drawCountdown();
   }
 
   /* ---------- HUD ---------- */
@@ -6744,6 +6935,7 @@
       : "CASCO " + Math.ceil(boat.hull) + "/" + boat.maxHull + " · JUEGO " + fmtNum(champScore + score);
     // nombre y fuerza de la media sostenida (con histéresis), no del instante
     hudWind.textContent = (mob ? WINDS_SHORT[wind.nameIdx] : WINDS[wind.nameIdx]) + " " + wind.displayKnots + "kn" +
+      (!inMenu ? " " + weather.icon : "") +
       (!inMenu && (wind.gustLevel || 0) > 0.45 ? " ⚡" : "");
     windArrow.style.transform = "rotate(" + (norm360(wind.from + 180) - 90) + "deg)";
     // previsión: rolada esperada en los próximos 20 s según la tendencia,
@@ -8388,6 +8580,13 @@
     gpAction: gpAction, gpRead: gpRead, gpLayout: gpLayout,
     gpCalStart: gpCalStart, get gpCalibrating() { return gpCalibrating; },
     get gp() { return gp; }, get gp2() { return gp2; },
+    get weather() { return weather; }, get absentList() { return absentList; },
+    get raceCancelled() { return raceCancelled; },
+    get lastSunkIdx() { return lastSunkIdx; },
+    get champPoints() { return champPoints; },
+    get lastRacePoints() { return lastRacePoints; },
+    setupRaceMap: setupRaceMap, beginRace: beginRace,
+    advanceChampionship: advanceChampionship, stepBoat: stepBoat, draw: draw,
   };
 })();
 </script>
