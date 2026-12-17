@@ -1934,6 +1934,8 @@
      cambia nada: la pareja de J2 y las etiquetas quedan ocultas. */
   .ctl-player{display:none}
   #p2LeftBtn, #p2RightBtn{display:none}
+  html.is-mobile.is-duo #p2LeftBtn,
+  html.is-mobile.is-duo #p2RightBtn{display:flex}
   html.is-mobile.is-duo .ctl.turn{
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     gap:1px; width:52px; height:52px; min-height:52px; padding:2px 0;
@@ -2138,8 +2140,9 @@
       <div class="boats" id="fleetBoats" role="radiogroup" aria-label="Barco de la flota de vela latina de 21 palmos del CN Santa Lucía"></div>
       <p class="howto" id="menuHowto">
         Campeonato de <b>10 regatas</b>: cada pantalla trae un <b>mapa nuevo al azar</b>
-        (boyas y rocas). Pasa las <b>8 boyas en orden</b>; cada boya suma <b>+6 segundos</b>
-        y las rocas, <b>-3</b>. Según tu puesto sumas <b>25-18-15-12-10-8-6-4-2-1</b> puntos
+        (boyas y rocas). Pasa las <b>8 boyas en orden</b>; cada boya suma <b>+6 segundos</b>.
+        Los choques dañan el <b>casco</b>: roca <b>-34</b>, barco <b>-12</b>, y a 0 te hundes.
+        Según tu puesto sumas <b>25-18-15-12-10-8-6-4-2-1</b> puntos
         y se acumulan: al final, <b>podio para los tres primeros</b>.
       </p>
       <div class="btn-row"><button class="btn" id="startBtn">▶ ZARPAR</button><button class="btn secondary" id="menuModeBtn">MODO</button><button class="btn secondary" id="menuInstructionsBtn">INSTRUCCIONES</button></div>
@@ -2196,8 +2199,10 @@
         <h3>EL OBJETIVO</h3>
         <p>Guía tu vela latina de 21 palmos del CN Santa Lucía por las <b>8 boyas en orden</b>
         contra el resto de la flota. La boya que toca parpadea. Cada boya suma <b>+6 segundos</b>
-        al reloj, chocar con una roca resta <b>3 segundos</b> y chocar con otro barco, <b>1 segundo</b>. Gana quien complete el recorrido
-        en mejor puesto; el tiempo y la clasificación en directo van integrados en la pantalla.</p>
+        al reloj. Ya no hay penalización de tiempo por chocar: cada barco tiene
+        <b>integridad de casco</b> (100 de serie). Una roca quita <b>34</b> y abordar a otro
+        barco, <b>12</b> a cada implicado. A <b>0</b>, el barco se hunde. Gana quien complete el recorrido
+        en mejor puesto; el tiempo, el casco y la clasificación en directo van integrados en la pantalla.</p>
 
         <h3>MODOS DE JUEGO</h3>
         <ul>
@@ -2227,10 +2232,15 @@
         <p>Cada regata genera un <b>mapa al azar</b>: boyas y entre <b>3 y 5 rocas</b> con distancia mínima
         entre ellas y de la salida. La <b>semilla</b> del mapa se ve en la cuenta atrás y al final:
         misma semilla, mismo mapa, con el mismo número de rocas en el mismo sitio, por si quieres
-        revancha. Las rocas penalizan con empuje y <b>3 segundos</b>; rodearlas con margen sale más
+        revancha. Las rocas empujan y quitan <b>34 de casco</b>; rodearlas con margen sale más
         barato que apurar. Y los barcos ya no se atraviesan: al tocarse hay <b>empujón suave</b>,
-        se pierde algo de arrancada y cada jugador implicado pierde <b>1 segundo</b>, así que la
-        salida amontonada hay que pelearla con espacio.</p>
+        se pierde algo de arrancada y cada barco implicado pierde <b>12 de casco</b>, así que la
+        salida amontonada hay que pelearla con espacio. Si un barco llega a <b>0</b>, se hunde con
+        su vela caída, queda <b>a la deriva del viento</b> y sigue siendo un obstáculo que se mueve
+        al chocar. Vale para toda la flota. Si te hundes tú, se ve el hundimiento un momento y la
+        regata termina en el puesto que lleves por boyas y progreso; a igual progreso, un barco a
+        flote va delante de uno hundido. En 2 jugadores, si se hunde uno el otro sigue; si se
+        hunden los dos, termina la regata.</p>
 
         <h3>LA FLOTA Y LOS BARCOS</h3>
         <p>Diez barcos de la flota de Santa Lucía: Flecha, Perla Negra, Pinto, Temporal, Gitano, Gavira,
@@ -2254,7 +2264,7 @@
           <li><b>Vela:</b> más velocidad en largos y popa. Se ve más grande.</li>
           <li><b>Quilla:</b> mejor ceñida y menos abatimiento.</li>
           <li><b>Timón:</b> gira antes y sale mejor del aproado.</li>
-          <li><b>Casco:</b> las rocas penalizan menos. Se ve la franja dorada.</li>
+          <li><b>Casco:</b> +25 de integridad máxima y 10 % menos daño por nivel. Se ve la franja dorada.</li>
         </ul>
         <p>El saldo y las mejoras pertenecen al barco y se conservan igual en 1 jugador, 2 jugadores
         y campeonato: cambiar de modo o de barco no los pierde. En 2 jugadores podéis elegir el
@@ -2515,7 +2525,8 @@
   var state = "splash"; // splash | menu | countdown | playing | paused | ended | podium
   var selectedIdx = 0;
   var boat, racers = [], wind, timeLeft, score, buoyIdx, elapsed, countdown, particles, wake, flash, ironsTimer;
-  var bumpNotices = []; // avisos flotantes «-1s» al chocar con otro barco
+  var bumpNotices = []; // avisos flotantes de daño al casco y hundimientos
+  var sinkEndTimer = null; // pausa breve para ver hundirse al jugador antes del fin
   var best = null; // récord de puntos de juego en un campeonato completo
   /* ---------- modos, taller RPG y récords (localStorage) ----------
      Perfil guardado en el navegador: puntos de taller y mejoras
@@ -2538,13 +2549,23 @@
     { key: "vela", stat: "vel", name: "VELA", desc: "más velocidad en largos y popa" },
     { key: "quilla", stat: "cen", name: "QUILLA", desc: "mejor ceñida, menos abatimiento" },
     { key: "timon", stat: "man", name: "TIMÓN", desc: "gira antes y sale del aproado" },
-    { key: "casco", name: "CASCO", desc: "las rocas penalizan menos" }
+    { key: "casco", name: "CASCO", desc: "+25 integridad y menos daño por nivel" }
   ];
   var UP_COST = [10, 20, 30];
   // Puntos de taller por puesto, separados de los del campeonato:
   // ganar da para una mejora inicial y sobran 2; completar un barco
   // cuesta 240 puntos (20 regatas ganando, 40 quedando quinto).
   var TALLER_POINTS = [12, 10, 8, 7, 6, 5, 4, 3, 2, 1];
+  /* Integridad de casco: sustituye a las penalizaciones de tiempo.
+     Base 100; cada nivel de casco suma 25 de máximo y reduce el daño
+     un 10 %. Roca 34 y barco 12 antes de esa reducción: tres rocas
+     hunden un barco de serie, los abordajes desgastan más despacio. */
+  var HULL_BASE = 100, HULL_PER_LEVEL = 25;
+  var ROCK_DAMAGE = 34, BOAT_DAMAGE = 12;
+  function maxHullFor(up) { return HULL_BASE + HULL_PER_LEVEL * ((up && up.casco) || 0); }
+  function hullDamageFor(r, amount) {
+    return Math.max(1, Math.round(amount * (1 - 0.10 * ((r.up && r.up.casco) || 0))));
+  }
   function emptyUpgrades() { return FLEET.map(function () { return { vela:0, quilla:0, timon:0, casco:0 }; }); }
   function cleanCount(v) { v = Math.floor(Number(v)); return isFinite(v) && v > 0 ? v : 0; }
   function cleanLevel(v) { return Math.min(3, cleanCount(v)); }
@@ -2717,7 +2738,7 @@
       lines.push(o.boatName + ": " + o.pos + "º del campeonato · " + o.points + " PTS");
     } else {
       lines.push(o.boatName + ": " + o.pos + "º de " + o.total +
-        (o.time ? " · Tiempo " + o.time : " · Boyas " + o.buoys + " de 8"));
+        (o.sunk ? " · Hundido" : o.time ? " · Tiempo " + o.time : " · Boyas " + o.buoys + " de 8"));
       lines.push("Regata " + o.race + "/" + o.races + " · " + o.venue);
     }
     lines.push("Semilla del mapa: " + o.seed + " (misma semilla, mismo mapa)");
@@ -2836,6 +2857,44 @@
   }
   function jingle(notes, step) {
     notes.forEach(function (n, i) { beep(n, step * 0.95, i * step); });
+  }
+  /* Agua 8-bit al hundirse: ruido blanco filtrado que cae de tono,
+     como una salpicadura de consola antigua, con burbujas senoidales
+     descendentes encima. Todo generado, sin ficheros. */
+  function splashSound() {
+    if (!soundOn || !audioUnlocked) return;
+    try {
+      ensureAudio();
+      var t = audio.currentTime, dur = 1.15;
+      var len = Math.floor(audio.sampleRate * dur);
+      var buffer = audio.createBuffer(1, len, audio.sampleRate);
+      var data = buffer.getChannelData(0), last = 0;
+      for (var i = 0; i < len; i++) {
+        var white = Math.random() * 2 - 1;
+        last = last * 0.72 + white * 0.28; // ruido suavizado, más agua que estática
+        data[i] = last * Math.pow(1 - i / len, 1.35);
+      }
+      var src = audio.createBufferSource(); src.buffer = buffer;
+      var filter = audio.createBiquadFilter(); filter.type = "bandpass"; filter.Q.value = 0.8;
+      filter.frequency.setValueAtTime(1900, t);
+      filter.frequency.exponentialRampToValueAtTime(260, t + dur);
+      var g = audio.createGain();
+      g.gain.setValueAtTime(0.20, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(filter); filter.connect(g); g.connect(audio.destination);
+      src.start(t); src.stop(t + dur);
+      for (var b = 0; b < 7; b++) {
+        var bt = t + 0.10 + b * 0.11 + Math.random() * 0.04;
+        var o = audio.createOscillator(), og = audio.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(620 - b * 55 + Math.random() * 90, bt);
+        o.frequency.exponentialRampToValueAtTime(150, bt + 0.13);
+        og.gain.setValueAtTime(0.045, bt);
+        og.gain.exponentialRampToValueAtTime(0.001, bt + 0.14);
+        o.connect(og); og.connect(audio.destination);
+        o.start(bt); o.stop(bt + 0.15);
+      }
+    } catch (e) { /* sin sonido, sin drama */ }
   }
 
   /* Melodía marinera original en bucle: 8 compases de 6/8 (48 pasos),
@@ -3213,16 +3272,20 @@
     }));
     racers = entries.map(function (e) {
       var human = e.isPlayer || e.isPlayer2;
+      var up = human ? profile.upgrades[e.idx] : { vela:0, quilla:0, timon:0, casco:0 };
+      var maxHull = maxHullFor(up);
       return {
         idx: e.idx, fleet: FLEET[e.idx], isPlayer: e.isPlayer, isPlayer2: e.isPlayer2,
-        up: human ? profile.upgrades[e.idx] : { vela:0, quilla:0, timon:0, casco:0 },
+        up: up,
         x: e.pos[0], y: e.pos[1], heading: 0, speed: 0, rudder: 0, heel: 0,
         buoyIdx: 0, finished: false, finishTime: 0, rockCooldown: 0,
+        hull: maxHull, maxHull: maxHull, sunk: false, sinkTime: 0, sinkAnim: 0,
+        driftVx: 0, driftVy: 0, sinkSide: e.idx % 2 ? 1 : -1,
         tackSide: Math.random() < 0.5 ? -1 : 1, tacking: false,
         tackTimer: 0, stallTimer: 0, recoverTimer: 0,
         errorPhase: Math.random() * 6.283,
         mistakeTimer: 4 + Math.random() * 14, mistake: 0,
-        bumpCooldown: 0, bumpPenaltyCooldown: 0,
+        bumpCooldown: 0, hullDamageCooldown: 0,
         // Carácter del rival en esta regata: pericia de la flota con
         // una variación pequeña, y despistes según su maniobra de serie.
         skillEff: human ? 1 : Math.max(0.68, Math.min(0.98,
@@ -3289,7 +3352,7 @@
     // presión parecida a la del mapa clásico y sus 75 s.
     timeLeft = Math.max(70, Math.min(102, Math.round(16 + courseDifficulty * 0.034)));
     score = 0; buoyIdx = 0; elapsed = 0;
-    particles = []; wake = []; flash = 0; ironsTimer = 0; bumpNotices = [];
+    particles = []; wake = []; flash = 0; ironsTimer = 0; bumpNotices = []; sinkEndTimer = null;
     windStreaks = [];
     for (var wi = 0; wi < 26; wi++) {
       windStreaks.push({ x: Math.random() * W, y: Math.random() * H,
@@ -3364,7 +3427,7 @@
       return a - b;
     });
   }
-  function endRace(won) {
+  function endRace(won, reason) {
     if (state !== "playing") return; // los puntos se reparten una sola vez
     var isFinal = gameMode === "champ" && raceNumber >= TOTAL_RACES;
     state = isFinal ? "podium" : "ended";
@@ -3409,7 +3472,7 @@
     lastShareText = buildShareText({
       final: isFinal, boatName: boat.fleet.name,
       pos: isFinal ? champStandings().indexOf(selectedIdx) + 1 : myPos,
-      total: racers.length, time: won ? fmtTime(elapsed) : "",
+      total: racers.length, time: won ? fmtTime(elapsed) : "", sunk: boat.sunk,
       buoys: buoyIdx, race: raceNumber, races: TOTAL_RACES,
       venue: currentVenue.name, seed: mapSeed,
       points: champPoints[selectedIdx]
@@ -3434,13 +3497,19 @@
       return;
     }
     var nextVenue = venueOrder[raceNumber] || VENUES[0];
-    document.getElementById("endTitle").textContent = won
+    document.getElementById("endTitle").textContent = reason === "sunk"
+      ? (boat2 && boat.sunk && boat2.sunk ? "¡LOS DOS HUNDIDOS!"
+         : boat2 && boat2.sunk && !boat.sunk ? "¡J2 HUNDIDO!" : "¡BARCO HUNDIDO!")
+      : won
       ? (boat2 && myPos2 === 1 ? "¡GANA EL JUGADOR 2!" : myPos === 1 ? "¡REGATA GANADA!" : "REGATA COMPLETADA")
       : "SE ACABÓ EL TIEMPO";
     document.getElementById("endText").innerHTML =
       "REGATA " + raceNumber + "/" + TOTAL_RACES + " · " + currentVenue.name + "<br>" +
       boat.fleet.name + ": <b>" + myPos + "º de " + racers.length + "</b>" +
-      (won ? " · Tiempo: <b>" + fmtTime(elapsed) + "</b>" : " · Boyas: <b>" + buoyIdx + " de 8</b>") + "<br>" +
+      (won ? " · Tiempo: <b>" + fmtTime(elapsed) + "</b>"
+           : " · Boyas: <b>" + buoyIdx + " de 8</b>" +
+             (boat.sunk ? " · Casco: <b>0/" + boat.maxHull + ", hundido</b>"
+                        : " · Casco: <b>" + Math.ceil(boat.hull) + "/" + boat.maxHull + "</b>")) + "<br>" +
       "Puntos de la regata: <b>+" + lastRacePoints[selectedIdx] + "</b> · Campeonato: <b>" +
         champPoints[selectedIdx] + " PTS</b><br>" +
       "Puntos de juego: <b>+" + fmtNum(raceScore) + "</b> (total " + fmtNum(champScore) + ")" +
@@ -3458,7 +3527,7 @@
       : "▶ OTRA REGATA";
     document.getElementById("end").hidden = false;
     if (won) jingle([523, 659, 784, 1047, 784, 1047], 0.14);
-    else jingle([392, 330, 262, 196], 0.2);
+    else if (reason !== "sunk") jingle([392, 330, 262, 196], 0.2);
   }
   // Entrega de premios: podio 2º-1º-3º con medallas, puntos y victorias,
   // confeti con los colores de la flota y el resto de la clasificación.
@@ -3519,12 +3588,16 @@
     var b = BUOYS[r.buoyIdx];
     return Math.hypot(r.x - b[0], r.y - b[1]);
   }
+  /* Clasificación: terminados por tiempo; después, progreso de boyas
+     y distancia a la siguiente. A igual progreso, quien sigue a flote
+     va delante del hundido. Los puntos salen de este orden. */
   function rankingOrder() {
     return racers.slice().sort(function (a, b) {
       if (a.finished && b.finished) return a.finishTime - b.finishTime;
       if (a.finished) return -1;
       if (b.finished) return 1;
       if (a.buoyIdx !== b.buoyIdx) return b.buoyIdx - a.buoyIdx;
+      if (!!a.sunk !== !!b.sunk) return a.sunk ? 1 : -1;
       return racerDistToBuoy(a) - racerDistToBuoy(b);
     });
   }
@@ -3533,13 +3606,15 @@
     if (!racers.length) return;
     var order = rankingOrder();
     var sig = raceNumber + "|" + order.map(function (r) {
-      return r.idx + ":" + r.buoyIdx + (r.finished ? "F" : "") +
+      return r.idx + ":" + r.buoyIdx + (r.finished ? "F" : r.sunk ? "H" : "") +
         (r.isPlayer ? "*" : r.isPlayer2 ? "+" : "") + ":" + champPoints[r.idx];
     }).join("|");
     if (!force && sig === lastRankingSig) return;
     lastRankingSig = sig;
     document.getElementById("rankingList").innerHTML = order.map(function (r, i) {
-      var prog = r.finished ? fmtTime(r.finishTime) : "B" + Math.min(r.buoyIdx + 1, 8);
+      var prog = r.finished ? fmtTime(r.finishTime)
+        : r.sunk ? "HUNDIDO B" + Math.min(r.buoyIdx + 1, 8)
+        : "B" + Math.min(r.buoyIdx + 1, 8);
       return "<li" + (r.isPlayer ? ' class="me"' : r.isPlayer2 ? ' class="me2"' : r.finished ? ' class="finished"' : "") + ">" +
         (i + 1) + " " + r.fleet.label + " · " + prog + " · " + champPoints[r.idx] + "p</li>";
     }).join("");
@@ -3839,7 +3914,7 @@
   // golpear, la proa se desvía hacia la tangente de la roca (hacia la
   // banda del timón si va de frente) y el casco resbala alrededor en vez
   // de quedar encajado apuntando al centro. Devuelve true si es golpe
-  // nuevo (para penalización y partículas); el empuje fuera se aplica
+  // nuevo (para daño al casco y partículas); el empuje fuera se aplica
   // siempre que haya solape.
   function rockContact(r, rock) {
     var dx = r.x - rock[0], dy = r.y - rock[1];
@@ -3864,9 +3939,57 @@
     return true;
   }
 
+  /* Daño al casco y hundimiento, igual para jugador y flota. Al
+     llegar a 0 el barco deja de navegar, suena el agua, se escora y
+     queda a la deriva como obstáculo flotante. */
+  function sinkBoat(r) {
+    if (r.sunk) return;
+    r.sunk = true; r.hull = 0; r.sinkTime = elapsed; r.sinkAnim = 0;
+    var rad = r.heading * Math.PI / 180;
+    r.driftVx = Math.sin(rad) * r.speed * 0.35;
+    r.driftVy = -Math.cos(rad) * r.speed * 0.35;
+    r.speed = 0; r.rudder = 0;
+    burst(r.x, r.y, "#bfe0ff", 26);
+    burst(r.x, r.y, "#ffffff", 14);
+    bumpNotices.push({ x: r.x, y: r.y - 36, life: 1.8,
+      text: (r.isPlayer ? "J1 " : r.isPlayer2 ? "J2 " : r.fleet.label + " ") + "¡HUNDIDO!" });
+    splashSound();
+    if (isHuman(r)) flash = Math.max(flash, 0.30);
+  }
+  function damageHull(r, amount, source) {
+    if (!r || r.sunk || r.finished || state !== "playing") return 0;
+    var dealt = hullDamageFor(r, amount);
+    r.hull = Math.max(0, r.hull - dealt);
+    bumpNotices.push({ x: r.x, y: r.y - 32, life: 1.15,
+      text: (r.isPlayer2 ? "J2 " : r.isPlayer ? "J1 " : "") + "-" + dealt + " CASCO" });
+    if (isHuman(r)) flash = Math.max(flash, source === "rock" ? 0.28 : 0.18);
+    if (r.hull <= 0) sinkBoat(r);
+    return dealt;
+  }
+  function driftWreck(r, dt) {
+    r.sinkAnim = Math.min(1, r.sinkAnim + dt / 1.5);
+    var wv = windVector();
+    var drift = 2.2 + wind.knots * 0.38; // a la deriva, hacia donde sopla
+    var k = 1 - Math.exp(-dt / 1.6);
+    r.driftVx += (wv.x * drift - r.driftVx) * k;
+    r.driftVy += (wv.y * drift - r.driftVy) * k;
+    r.x += r.driftVx * dt;
+    r.y += r.driftVy * dt;
+    if (r.x < 14) { r.x = 14; r.driftVx = Math.abs(r.driftVx) * 0.45; }
+    if (r.x > W - 14) { r.x = W - 14; r.driftVx = -Math.abs(r.driftVx) * 0.45; }
+    if (r.y < 14) { r.y = 14; r.driftVy = Math.abs(r.driftVy) * 0.45; }
+    if (r.y > H - 14) { r.y = H - 14; r.driftVy = -Math.abs(r.driftVy) * 0.45; }
+    r.heading = norm360(r.heading + r.sinkSide * 5 * dt);
+    r.heel = Math.min(1.25, r.heel + dt * 0.45);
+    if (Math.random() < 0.10) burst(r.x, r.y + 6, "#bfe0ff", 1); // burbujas
+    // El pecio también se apoya en las rocas, sin seguir dañándose.
+    for (var i = 0; i < ROCKS.length; i++) rockContact(r, ROCKS[i]);
+  }
+
   function updateRivals(dt) {
     racers.forEach(function (r) {
       if (isHuman(r)) return;
+      if (r.sunk) { driftWreck(r, dt); return; }
       var skillEff = typeof r.skillEff === "number" ? r.skillEff : r.fleet.skill;
       // trimado según pericia y stats de serie: VEL/CEN altos ayudan un
       // poco, con techo para que ningún rival sea inalcanzable
@@ -3876,8 +3999,13 @@
       stepBoat(r, rivalRudder(r, dt), dt, trim);
       if (r.rockCooldown > 0) r.rockCooldown -= dt;
       for (var i = 0; i < ROCKS.length; i++) {
-        if (rockContact(r, ROCKS[i])) burst(r.x, r.y, "#c9d6e8", 8);
+        if (rockContact(r, ROCKS[i])) {
+          burst(r.x, r.y, "#c9d6e8", 10);
+          damageHull(r, ROCK_DAMAGE, "rock");
+          if (r.sunk) break;
+        }
       }
+      if (r.sunk) return;
       if (!r.finished) {
         var b = BUOYS[r.buoyIdx];
         if (Math.hypot(r.x - b[0], r.y - b[1]) < 26) {
@@ -3892,19 +4020,16 @@
     });
   }
 
-  // Choques entre barcos: empujón suave que separa los cascos, quita
-  // algo de arrancada a ambos y penaliza 1 segundo a cada jugador
-  // implicado (las rocas restan 3). La física de viento no cambia;
-  // solo dejan de atravesarse. Dos enfriamientos: el corto evita
-  // drenar velocidad en cada fotograma mientras siguen pegados y el
-  // de penalización (2 s por jugador) evita castigar en cadena en la
-  // salida amontonada. En 2P penaliza a cada jugador que choque,
-  // también si chocan entre ellos: 1 s por jugador implicado.
+  /* Choques entre barcos: empujón que separa los cascos, pérdida de
+     arrancada y daño de casco a ambos (12, frente a 34 de la roca).
+     Un enfriamiento de daño por barco evita hundir a nadie en cadena
+     en la salida amontonada. Un pecio hundido sigue siendo obstáculo:
+     se mueve al chocar y daña al barco a flote que lo aborda. */
   function resolveBoatCollisions(dt) {
     var MIN_DIST = 18;
     racers.forEach(function (r) {
       if (r.bumpCooldown > 0) r.bumpCooldown -= dt;
-      if (r.bumpPenaltyCooldown > 0) r.bumpPenaltyCooldown -= dt;
+      if (r.hullDamageCooldown > 0) r.hullDamageCooldown -= dt;
     });
     for (var i = 0; i < racers.length; i++) {
       for (var j = i + 1; j < racers.length; j++) {
@@ -3912,9 +4037,7 @@
         var dx = b.x - a.x, dy = b.y - a.y;
         var dist = Math.hypot(dx, dy);
         if (dist >= MIN_DIST) continue;
-        if (dist < 0.001) { // mismo punto: separar en horizontal
-          dx = i % 2 ? 1 : -1; dy = 0; dist = 1;
-        }
+        if (dist < 0.001) { dx = i % 2 ? 1 : -1; dy = 0; dist = 1; }
         var push = (MIN_DIST - dist) / 2;
         var ux = dx / dist, uy = dy / dist;
         a.x -= ux * push; a.y -= uy * push;
@@ -3923,26 +4046,22 @@
         a.y = Math.max(14, Math.min(H - 14, a.y));
         b.x = Math.max(14, Math.min(W - 14, b.x));
         b.y = Math.max(14, Math.min(H - 14, b.y));
-        if (a.bumpCooldown <= 0 && b.bumpCooldown <= 0) {
-          a.speed *= 0.92; b.speed *= 0.92; // pérdida leve de arrancada
-          a.bumpCooldown = 0.6; b.bumpCooldown = 0.6;
-          var penalized = false;
-          [a, b].forEach(function (r) {
-            if (!isHuman(r) || r.bumpPenaltyCooldown > 0) return;
-            r.bumpPenaltyCooldown = 2;
-            timeLeft = Math.max(0, timeLeft - 1);
-            if (r.isPlayer) score = Math.max(0, score - 25);
-            if (r.isPlayer2) score2 = Math.max(0, score2 - 25);
-            bumpNotices.push({ x: r.x, y: r.y - 30, life: 1.1,
-                               text: (r.isPlayer2 ? "J2 " : "") + "-1s" });
-            penalized = true;
-          });
-          if (isHuman(a) || isHuman(b)) {
-            burst((a.x + b.x) / 2, (a.y + b.y) / 2, penalized ? "#ffb3ba" : "#dff2ff", 8);
-            if (penalized) flash = Math.max(flash, 0.18);
-            beep(penalized ? 196 : 140, 0.14, 0, "triangle");
-            if (penalized) beep(147, 0.16, 0.09, "triangle");
-          }
+        if (a.sunk) { a.driftVx -= ux * 13; a.driftVy -= uy * 13; }
+        if (b.sunk) { b.driftVx += ux * 13; b.driftVy += uy * 13; }
+        if (a.bumpCooldown > 0 || b.bumpCooldown > 0) continue;
+        if (!a.sunk) a.speed *= 0.92;
+        if (!b.sunk) b.speed *= 0.92;
+        a.bumpCooldown = 0.6; b.bumpCooldown = 0.6;
+        var damaged = false;
+        [a, b].forEach(function (r) {
+          if (r.sunk || r.hullDamageCooldown > 0) return;
+          r.hullDamageCooldown = 1.6;
+          if (damageHull(r, BOAT_DAMAGE, "boat") > 0) damaged = true;
+        });
+        if (isHuman(a) || isHuman(b) || a.sunk || b.sunk) {
+          burst((a.x + b.x) / 2, (a.y + b.y) / 2, damaged ? "#ffb3ba" : "#dff2ff", 9);
+          beep(damaged ? 196 : 140, 0.14, 0, "triangle");
+          if (damaged) beep(147, 0.16, 0.09, "triangle");
         }
       }
     }
@@ -3974,14 +4093,22 @@
 
     elapsed += dt;
     timeLeft -= dt;
-    if (timeLeft <= 0) { timeLeft = 0; endRace(false); return; }
+    if (timeLeft <= 0 && sinkEndTimer === null) { timeLeft = 0; endRace(false); return; }
     if (timeLeft < 10.05 && Math.floor(timeLeft) !== Math.floor(timeLeft + dt)) beep(1175, 0.07);
 
     updateWind(dt);
 
     var rudderTarget = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
-    var step = stepBoat(boat, rudderTarget, dt, 1);
-    if (boat2 && !boat2.finished) {
+    var step;
+    if (boat.sunk) {
+      driftWreck(boat, dt);
+      step = { rel: 90, overpowered: false };
+    } else {
+      step = stepBoat(boat, rudderTarget, dt, 1);
+    }
+    if (boat2 && boat2.sunk) {
+      driftWreck(boat2, dt);
+    } else if (boat2 && !boat2.finished) {
       stepBoat(boat2, (keys2.right ? 1 : 0) - (keys2.left ? 1 : 0), dt, 1);
       var rad2 = boat2.heading * Math.PI / 180;
       if (boat2.speed > 12 && Math.random() < 0.6) {
@@ -3990,14 +4117,14 @@
       if (boat2.rockCooldown > 0) boat2.rockCooldown -= dt;
       for (var ri = 0; ri < ROCKS.length; ri++) {
         if (rockContact(boat2, ROCKS[ri])) {
-          timeLeft = Math.max(0, timeLeft - Math.max(0.9, 3 - 0.7 * boat2.up.casco));
-          score2 = Math.max(0, score2 - 50);
           burst(boat2.x, boat2.y, "#c9d6e8", 12);
           beep(98, 0.25, 0, "sawtooth");
+          damageHull(boat2, ROCK_DAMAGE, "rock");
+          if (boat2.sunk) break;
         }
       }
       var b2 = BUOYS[boat2.buoyIdx];
-      if (b2 && Math.hypot(boat2.x - b2[0], boat2.y - b2[1]) < 26) {
+      if (!boat2.sunk && b2 && Math.hypot(boat2.x - b2[0], boat2.y - b2[1]) < 26) {
         burst(b2[0], b2[1], "#2ec45e", 22);
         score2 += 250; timeLeft += 6; boat2.buoyIdx++;
         if (boat2.buoyIdx >= BUOYS.length) {
@@ -4023,21 +4150,22 @@
     updateRivals(dt);
     resolveBoatCollisions(dt);
 
-    // rocas: rebote con deslizamiento (ver rockContact) y penalización
-    if (boat.rockCooldown > 0) boat.rockCooldown -= dt;
-    for (var i = 0; i < ROCKS.length; i++) {
-      if (rockContact(boat, ROCKS[i])) {
-        flash = 0.35;
-        timeLeft = Math.max(0, timeLeft - Math.max(0.9, 3 - 0.7 * boat.up.casco));
-        score = Math.max(0, score - 50);
-        burst(boat.x, boat.y, "#c9d6e8", 12);
-        beep(110, 0.25, 0, "sawtooth");
+    // Rocas: rebote con deslizamiento y daño al casco, sin tocar el reloj.
+    if (!boat.sunk) {
+      if (boat.rockCooldown > 0) boat.rockCooldown -= dt;
+      for (var i = 0; i < ROCKS.length; i++) {
+        if (rockContact(boat, ROCKS[i])) {
+          burst(boat.x, boat.y, "#c9d6e8", 12);
+          beep(110, 0.25, 0, "sawtooth");
+          damageHull(boat, ROCK_DAMAGE, "rock");
+          if (boat.sunk) break;
+        }
       }
     }
 
-    // boya objetivo
+    // Boya objetivo, solo a flote.
     var b = BUOYS[buoyIdx];
-    if (Math.hypot(boat.x - b[0], boat.y - b[1]) < 26) {
+    if (!boat.sunk && b && Math.hypot(boat.x - b[0], boat.y - b[1]) < 26) {
       burst(b[0], b[1], "#ffd23f", 22);
       score += 250; timeLeft += 6; buoyIdx++;
       boat.buoyIdx = buoyIdx;
@@ -4046,6 +4174,18 @@
         endRace(true); return;
       }
       jingle([784, 1047], 0.09);
+    }
+    /* Hundirse termina la regata del jugador, pero se ve un momento.
+       En 2P, si solo se hunde uno, el otro sigue navegando; si se
+       hunden los dos, también hay pausa breve y fin para la flota. */
+    var playerSunkOut = boat2 ? (boat.sunk && boat2.sunk) : boat.sunk;
+    if (playerSunkOut) {
+      if (sinkEndTimer === null) sinkEndTimer = 2.2;
+      sinkEndTimer -= dt;
+      updateHud();
+      updateRanking();
+      if (sinkEndTimer <= 0) { sinkEndTimer = null; endRace(false, "sunk"); }
+      return;
     }
     updateHud();
     updateRanking();
@@ -4147,7 +4287,7 @@
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(String(i + 1), x, y + 3);
     });
-    if (boat2 && !boat2.finished && (state === "playing" || state === "countdown")) {
+    if (boat2 && !boat2.finished && !boat2.sunk && (state === "playing" || state === "countdown")) {
       var bb = BUOYS[boat2.buoyIdx];
       ctx.strokeStyle = "#2ec45e"; ctx.lineWidth = 2;
       ctx.strokeRect(bb[0] - 15, bb[1] - 15, 30, 30);
@@ -4158,7 +4298,7 @@
       ctx.closePath(); ctx.fill(); ctx.restore();
     }
     // flecha guía hacia la siguiente boya
-    if (state === "playing" || state === "countdown") {
+    if (!boat.sunk && (state === "playing" || state === "countdown")) {
       var b = BUOYS[buoyIdx];
       var ang = Math.atan2(b[1] - boat.y, b[0] - boat.x);
       var gx = boat.x + Math.cos(ang) * 30, gy = boat.y + Math.sin(ang) * 30;
@@ -4169,7 +4309,41 @@
     }
   }
 
+  function drawSunkRacer(r) {
+    var c = r.fleet, a = r.sinkAnim || 0;
+    ctx.save();
+    ctx.translate(Math.round(r.x), Math.round(r.y + a * 5));
+    ctx.rotate(r.heading * Math.PI / 180 + r.sinkSide * a * 0.62);
+    // sombra y agua sobre el casco semihundido
+    px(-13, -3, 26, 15, "rgba(3,20,48,0.38)");
+    // casco escorado, solo asoma una banda y la popa
+    ctx.fillStyle = c.hull;
+    ctx.beginPath(); ctx.moveTo(-3, -13); ctx.lineTo(10, 10); ctx.lineTo(-10, 10); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = c.dark;
+    ctx.beginPath(); ctx.moveTo(-3, -13); ctx.lineTo(10, 10); ctx.lineTo(0, 10); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(4,10,32,0.85)"; ctx.lineWidth = 0.8; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(-3, -13); ctx.lineTo(10, 10); ctx.lineTo(-10, 10); ctx.closePath(); ctx.stroke();
+    // vela latina caída sobre el agua, entena cruzada
+    ctx.fillStyle = c.sail;
+    ctx.beginPath();
+    ctx.moveTo(-2, -10); ctx.lineTo(r.sinkSide * 19, 7); ctx.lineTo(r.sinkSide * 5, 11); ctx.lineTo(-6, 8);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = c.accent;
+    ctx.beginPath();
+    ctx.moveTo(-1, -5); ctx.lineTo(r.sinkSide * 14, 7); ctx.lineTo(r.sinkSide * 5, 10); ctx.lineTo(-4, 7);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#8a5a2b"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-3, -14); ctx.lineTo(r.sinkSide * 19, 7); ctx.stroke();
+    px(-4, -16, 2, 18, "#8a5a2b"); // mástil tumbado
+    // línea de flotación y espuma: está en el agua, no navegando
+    px(-15, 8, 30, 3, "rgba(191,224,255,0.82)");
+    px(-11, 12, 8, 2, "rgba(255,255,255,0.75)");
+    px(5, 13, 9, 2, "rgba(255,255,255,0.65)");
+    ctx.restore();
+  }
+
   function drawRacer(r) {
+    if (r.sunk) { drawSunkRacer(r); return; }
     var c = r.fleet;
     var relSigned = signedDiff(r.heading, wind.from);
     var side = relSigned >= 0 ? 1 : -1; // banda de sotavento
@@ -4282,7 +4456,30 @@
       ctx.fillStyle = r.isPlayer ? "#ffd23f" : r.isPlayer2 ? "#2ec45e" : "#ffffff";
       ctx.fillText(label, lx, ly);
     });
-    // aviso flotante de la penalización por choque entre barcos
+    /* Integridad: jugadores siempre, con número; rivales solo si
+       están dañados o hundidos, con barra simple. */
+    racers.forEach(function (r) {
+      if (!isHuman(r) && !r.sunk && r.hull >= r.maxHull) return;
+      var bw = isHuman(r) ? 36 : 24, bh = isHuman(r) ? 5 : 3;
+      var bx = Math.max(2, Math.min(W - bw - 2, r.x - bw / 2));
+      var by = r.y - (isHuman(r) ? 39 : 34);
+      if (by < 8) by = r.y + 34;
+      px(bx - 1, by - 1, bw + 2, bh + 2, "rgba(4,10,32,0.88)");
+      px(bx, by, bw, bh, "#263b6b");
+      var frac = Math.max(0, Math.min(1, r.hull / r.maxHull));
+      px(bx, by, Math.round(bw * frac), bh,
+         r.sunk ? "#5b6675" : frac > 0.5 ? "#2ec45e" : frac > 0.25 ? "#ffd23f" : "#ff5964");
+      if (isHuman(r)) {
+        ctx.font = "800 8px 'Courier New', monospace";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.lineWidth = 2.5; ctx.strokeStyle = "#040a20"; ctx.lineJoin = "round";
+        var hullText = (r.isPlayer2 ? "J2 " : "J1 ") + Math.ceil(r.hull) + "/" + r.maxHull;
+        ctx.strokeText(hullText, bx + bw / 2, by - 7);
+        ctx.fillStyle = r.sunk ? "#ff5964" : "#ffffff";
+        ctx.fillText(hullText, bx + bw / 2, by - 7);
+      }
+    });
+    // aviso flotante de daño al casco / hundimiento
     ctx.font = "700 11px 'Courier New', monospace";
     bumpNotices.forEach(function (n) {
       ctx.globalAlpha = Math.max(0, Math.min(1, n.life));
@@ -4315,7 +4512,7 @@
   // qué banda arribar (la flecha es el botón que deja caer la proa a
   // sotavento; de proa exacta valen las dos).
   function drawIronsHint() {
-    if (state !== "playing" || ironsTimer <= 0.7) return;
+    if (state !== "playing" || boat.sunk || ironsTimer <= 0.7) return;
     var relSigned = signedDiff(boat.heading, wind.from);
     var arrow = relSigned > 3 ? " ▶" : relSigned < -3 ? " ◀" : " ◀▶";
     var text = "APROADO: DEJA CAER LA PROA" + arrow;
@@ -4362,8 +4559,13 @@
     if (hudScoreLabel) hudScoreLabel.textContent = gameMode === "champ" ? "CAMPEONATO" : (gameMode === "duo" ? "PUNTOS J1" : "PUNTOS");
     hudBuoy.textContent = (mob ? "B" : "BOYA ") + Math.min(buoyIdx + 1, 8) + "/8";
     hudVenue.textContent = currentVenue.short;
-    hudScore.textContent = champPoints[selectedIdx] + (mob ? "p" : " PTS");
-    hudScoreSub.textContent = boat2 ? "J2 " + champPoints[selected2Idx] + " PTS · B" + Math.min(boat2.buoyIdx + 1, 8) : "JUEGO " + fmtNum(champScore + score);
+    hudScore.textContent = champPoints[selectedIdx] + (mob ? "p" : " PTS") +
+      (mob ? " ♥" + Math.ceil(boat.hull) : "");
+    hudScoreSub.textContent = boat2
+      ? "J1 CASCO " + Math.ceil(boat.hull) + "/" + boat.maxHull +
+        " · J2 " + Math.ceil(boat2.hull) + "/" + boat2.maxHull +
+        " · B" + Math.min(boat2.buoyIdx + 1, 8)
+      : "CASCO " + Math.ceil(boat.hull) + "/" + boat.maxHull + " · JUEGO " + fmtNum(champScore + score);
     // nombre y fuerza de la media sostenida (con histéresis), no del instante
     hudWind.textContent = (mob ? WINDS_SHORT[wind.nameIdx] : WINDS[wind.nameIdx]) + " " + wind.displayKnots + "kn";
     windArrow.style.transform = "rotate(" + (norm360(wind.from + 180) - 90) + "deg)";
@@ -4492,16 +4694,16 @@
     var menuHowto = document.getElementById("menuHowto");
     if (menuHowto) menuHowto.innerHTML = gameMode === "champ"
       ? "Campeonato de <b>10 regatas</b>: cada pantalla trae un <b>mapa nuevo al azar</b> " +
-        "(boyas y rocas). Pasa las <b>8 boyas en orden</b>; cada boya suma <b>+6 segundos</b> " +
-        "y las rocas, <b>-3</b>. Según tu puesto sumas <b>25-18-15-12-10-8-6-4-2-1</b> puntos " +
+        "(boyas y rocas). Pasa las <b>8 boyas en orden</b>; cada boya suma <b>+6 segundos</b>. " +
+        "Choques al casco: roca <b>-34</b>, barco <b>-12</b>, a 0 te hundes. Según tu puesto sumas <b>25-18-15-12-10-8-6-4-2-1</b> puntos " +
         "y se acumulan: al final, <b>podio para los tres primeros</b>."
       : gameMode === "duo"
       ? "<b>2 jugadores</b>, misma pantalla y mismo viento: cada uno elige barco y pasa las " +
-        "<b>8 boyas en orden</b> contra ocho rivales. Cada boya suma <b>+6 segundos</b>, " +
-        "las rocas restan <b>3</b> y chocar con otro barco, <b>1</b>."
+        "<b>8 boyas en orden</b> contra ocho rivales. Cada boya suma <b>+6 segundos</b>; " +
+        "los choques dañan el casco (roca <b>-34</b>, barco <b>-12</b>) y a 0 os hundís."
       : "<b>1 jugador</b>: una regata contra los otros nueve barcos. Pasa las " +
-        "<b>8 boyas en orden</b>; cada boya suma <b>+6 segundos</b>, las rocas restan <b>3</b> " +
-        "y chocar con otro barco, <b>1</b>.";
+        "<b>8 boyas en orden</b>; cada boya suma <b>+6 segundos</b>. Los choques dañan el " +
+        "casco (roca <b>-34</b>, barco <b>-12</b>) y a 0 te hundes.";
   }
   function selectBoat(i) {
     i = (i + FLEET.length) % FLEET.length;
@@ -5088,6 +5290,10 @@
     get selected2Idx() { return selected2Idx; },
     get pickFor() { return pickFor; },
     openInstructions: openInstructions, closeInstructions: closeInstructions,
+    damageHull: damageHull, rankingOrder: rankingOrder, update: update,
+    resolveBoatCollisions: resolveBoatCollisions, driftWreck: driftWreck,
+    get timeLeft() { return timeLeft; }, get elapsed() { return elapsed; },
+    get sinkEndTimer() { return sinkEndTimer; },
     showModeMenu: showModeMenu, modeLabelText: modeLabelText,
     get modeSelIdx() { return modeSelIdx; }
   };
