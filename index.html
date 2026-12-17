@@ -1699,6 +1699,43 @@
   html.is-mobile #taller .taller-cols:has(.taller-col:nth-child(2)) .up-buy{
     width:auto; min-width:104px; min-height:54px; flex-shrink:0;
   }
+
+  /* ---------- móvil 17 dic (9): ELIGE MODO compacto + INICIO ----------
+     Con CONTINUAR CAMPEONATO visible son cinco botones: a la altura
+     anterior INSTRUCCIONES quedaba fuera de límite en 390x844.
+     Botones más bajos, títulos y descripciones en una línea, y
+     fila inferior con INICIO (vuelta al splash) e INSTRUCCIONES. */
+  html.is-mobile #modeMenu{
+    justify-content:center; overflow:hidden;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 10px
+      calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  html.is-mobile #modeMenu h1{font-size:22px; margin-bottom:2px}
+  html.is-mobile #modeMenu .tagline{font-size:11px; margin-bottom:6px}
+  html.is-mobile #modeMenu .pick{font-size:13px; margin-bottom:8px}
+  html.is-mobile #modeMenu .mode-btns{gap:6px; width:100%}
+  html.is-mobile #modeMenu .mode-btn{
+    min-height:56px; padding:7px 10px 7px 40px; gap:2px; border-width:3px;
+  }
+  html.is-mobile #modeMenu .mode-btn::before{left:12px; font-size:16px}
+  html.is-mobile #modeMenu .mode-btn .mode-title{
+    font-size:14px; line-height:1.25; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis;
+  }
+  html.is-mobile #modeMenu .mode-btn .mode-desc{
+    font-size:12px; line-height:1.3; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis;
+  }
+  html.is-mobile #modeMenu .btn-row{
+    margin-top:8px !important; gap:8px; flex-wrap:nowrap;
+  }
+  html.is-mobile #modeMenu .btn-row .btn{
+    min-height:44px; padding:10px 16px; font-size:11px;
+  }
+  html.is-mobile #modeMenu .records-line{font-size:11px; line-height:1.45; margin-top:8px}
+  html.is-mobile.is-landscape #modeMenu .mode-btn{min-height:50px}
+  html.is-mobile.is-landscape #modeMenu h1{font-size:19px}
+  html.is-mobile.is-landscape #modeMenu .tagline{display:none}
 </style>
 </head>
 <body>
@@ -1796,11 +1833,11 @@
       <div class="mode-btns" role="menu" aria-label="Modos de juego">
         <button class="mode-btn" id="modeSingleBtn">
           <span class="mode-title">1 JUGADOR</span>
-          <span class="mode-desc">Una regata contra la flota de Santa Lucía</span>
+          <span class="mode-desc">Una regata contra la flota</span>
         </button>
         <button class="mode-btn" id="modeDuoBtn">
           <span class="mode-title">2 JUGADORES</span>
-          <span class="mode-desc">Misma pantalla, mismo viento, ocho rivales</span>
+          <span class="mode-desc">Misma pantalla, mismo viento</span>
         </button>
         <button class="mode-btn" id="continueChampBtn" hidden>
           <span class="mode-title">CONTINUAR CAMPEONATO</span>
@@ -1808,14 +1845,15 @@
         </button>
         <button class="mode-btn" id="modeChampBtn">
           <span class="mode-title">CAMPEONATO · 10 REGATAS</span>
-          <span class="mode-desc">Mapas al azar, puntos acumulados y podio final</span>
+          <span class="mode-desc">Mapas al azar, puntos y podio</span>
         </button>
         <button class="mode-btn" id="modeTallerBtn">
           <span class="mode-title">🔧 TALLER</span>
-          <span class="mode-desc">Cada barco guarda sus puntos y mejoras en todos los modos</span>
+          <span class="mode-desc">Puntos y mejoras por barco</span>
         </button>
       </div>
       <div class="btn-row" style="margin-top:14px">
+        <button class="btn secondary" id="modeHomeBtn">◀ INICIO</button>
         <button class="btn secondary" id="instructionsBtn">INSTRUCCIONES</button>
       </div>
       <p class="records-line" id="recordsLine"></p>
@@ -4065,6 +4103,17 @@
     renderRecords();
     clearInput(); updateHud();
   }
+  function showSplash() {
+    ["menu", "end", "podium", "pause", "taller", "modeMenu", "instructions"].forEach(function (id) {
+      document.getElementById(id).hidden = true;
+    });
+    document.getElementById("splash").hidden = false;
+    state = "splash";
+    clearInput(); updateHud();
+  }
+  document.getElementById("modeHomeBtn").addEventListener("click", function (e) {
+    e.currentTarget.blur(); showSplash();
+  });
   function dismissSplash() {
     if (state !== "splash") return;
     showModeMenu();
@@ -4469,6 +4518,7 @@
       else if (k === "3") { setModeSelection(visibleModeBtns().indexOf(document.getElementById("modeChampBtn"))); chooseMode("champ"); }
       else if (k === "t" || k === "T") { setModeSelection(visibleModeBtns().indexOf(document.getElementById("modeTallerBtn"))); openTaller("mode"); }
       else if (k === "i" || k === "I") openInstructions("mode");
+      else if (k === "Escape") showSplash();
       else if (k === "Enter" || k === " ") activateModeSelection();
       return;
     }
