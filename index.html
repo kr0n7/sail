@@ -3123,7 +3123,7 @@
         <h3>CHOQUES Y HUNDIMIENTO</h3>
         <p>Chocar daña el <b>casco</b>: una roca quita hasta <b>26</b> y abordar a otro barco,
         hasta <b>8</b> a cada uno. Rozarse daña poco; estrellarse, mucho. A <b>0</b>, el barco
-        se hunde, queda a la deriva y sigue estorbando. Si terminas tú o te hundes, la
+        se hunde, queda a la deriva y sigue estorbando. Quien termina la regata pone rumbo al bar por la parte de abajo y desaparece del campo, sin estorbar a los que siguen. Si terminas tú o te hundes, la
         flota termina la regata sin ti: tu puesto es el que quede al final, no el que
         llevabas, y un hundido nunca queda por delante de un barco que llega a meta. En
         2 jugadores, si solo se hunde uno, el otro sigue navegando; si os hundís los dos,
@@ -4910,7 +4910,7 @@
         idx: e.idx, fleet: FLEET[e.idx], isPlayer: e.isPlayer, isPlayer2: e.isPlayer2,
         up: up,
         x: e.pos[0], y: e.pos[1], heading: 0, speed: 0, rudder: 0, heel: 0,
-        buoyIdx: 0, finished: false, finishTime: 0, rockCooldown: 0,
+        buoyIdx: 0, finished: false, finishTime: 0, toBar: false, gone: false, rockCooldown: 0,
         hull: maxHull, maxHull: maxHull, sunk: false, sinkTime: 0, sinkAnim: 0, sinkDist: null,
         driftVx: 0, driftVy: 0, sinkSide: e.idx % 2 ? 1 : -1,
         tackSide: Math.random() < 0.5 ? -1 : 1, tacking: false,
@@ -5810,7 +5810,7 @@
   // testigos aprenden quién es el peligroso y también se apartan.
   function rememberThreat(victim, culprit, amount) {
     if (!victim || !culprit || victim === culprit ||
-        isHuman(victim) || victim.sunk) return;
+        isHuman(victim) || victim.sunk || victim.finished) return;
     if (victim.grudgeTarget !== culprit) {
       victim.grudgeTarget = culprit; victim.grudgeLevel = 0;
     }
@@ -5831,7 +5831,7 @@
     }
     var desired;
     if (r.finished) {
-      desired = wind.from + 150; // ya llegó: se aleja de largo, sin estorbar
+      desired = 180; // ya llegó: rumbo al bar, hacia abajo
     } else {
       var b = BUOYS[r.buoyIdx];
       var desiredCourse = norm360(Math.atan2(b[0] - r.x, -(b[1] - r.y)) * 180 / Math.PI);
@@ -6012,12 +6012,13 @@
         // Montonera: con tres o más barcos encima se abre antes.
         var crowd = 0;
         racers.forEach(function (o) {
-          if (o !== r && Math.hypot(r.x - o.x, r.y - o.y) < 46) crowd++;
+          if (o !== r && !o.finished && !o.gone &&
+              Math.hypot(r.x - o.x, r.y - o.y) < 46) crowd++;
         });
         var atStart = elapsed < 10 && r.buoyIdx === 0;
         for (var j = 0; j < racers.length; j++) {
           var o = racers[j];
-          if (o === r) continue;
+          if (o === r || o.finished || o.gone) continue;
           var ox = r.x - o.x, oy = r.y - o.y;
           var od = Math.hypot(ox, oy);
           var oAhead = -(ox * Math.sin(headRad) - oy * Math.cos(headRad));
@@ -6155,17 +6156,42 @@
     for (var i = 0; i < ROCKS.length; i++) rockContact(r, ROCKS[i]);
   }
 
+  /* Terminada la regata, al bar: el barco pone proa hacia abajo
+     (rumbo 180, sur de pantalla) y sale del campo sin estorbar.
+     Va a motor de facto: mantiene arrancada aunque el viento venga
+     de proa en ese rumbo, no choca, no daña y no cuenta para la
+     evitación de los que siguen en regata. Su puesto ya quedó fijado
+     por finishTime, así que salir del campo no toca la clasificación
+     ni la simulación del final. Al pasar el borde inferior con todo
+     el barco fuera, gone y deja de dibujarse. */
+  function sailToBar(r, dt) {
+    var turn = Math.max(-75 * dt, Math.min(75 * dt, signedDiff(180, r.heading)));
+    r.heading = norm360(r.heading + turn);
+    r.rudder += (0 - r.rudder) * Math.min(1, dt * 4);
+    var target = 38;
+    r.speed += (target - r.speed) * (1 - Math.exp(-dt / 1.4));
+    r.heel += (0 - r.heel) * (1 - Math.exp(-dt / 0.9));
+    var rad = r.heading * Math.PI / 180;
+    r.x += Math.sin(rad) * r.speed * dt;
+    r.y -= Math.cos(rad) * r.speed * dt;
+    if (r.speed > 12 && Math.random() < 0.5) {
+      wake.push({ x: r.x - Math.sin(rad) * 10, y: r.y + Math.cos(rad) * 10, life: 0.9 });
+    }
+    if (r.y > H + 36) r.gone = true;
+  }
+
   function updateRivals(dt) {
     racers.forEach(function (r) {
       if (isHuman(r)) return;
+      if (r.gone) return;
       if (r.sunk) { driftWreck(r, dt); return; }
+      if (r.finished) { sailToBar(r, dt); return; }
       var skillEff = typeof r.skillEff === "number" ? r.skillEff : r.fleet.skill;
       // trimado según pericia y stats de serie: VEL/CEN altos ayudan un
       // poco, con techo para que ningún rival sea inalcanzable; más
       // cerca del jugador que antes, que ganaba fácil
       var trim = Math.min(0.98, 0.83 + 0.15 * skillEff +
-        (r.fleet.base.vel - 2) * 0.008 + (r.fleet.base.cen - 2) * 0.006) *
-        (r.finished ? 0.55 : 1);
+        (r.fleet.base.vel - 2) * 0.008 + (r.fleet.base.cen - 2) * 0.006);
       // Pique: con su pareja delante y a tiro, aprieta el trimado.
       var nem2 = r.rivalRef;
       if (nem2 && !r.finished && !nem2.sunk &&
@@ -6194,6 +6220,7 @@
           if (r.buoyIdx >= BUOYS.length) {
             r.finished = true;
             r.finishTime = elapsed;
+            r.toBar = true; // a partir de aquí, rumbo al bar
           }
         }
       }
@@ -6214,6 +6241,8 @@
     for (var i = 0; i < racers.length; i++) {
       for (var j = i + 1; j < racers.length; j++) {
         var a = racers[i], b = racers[j];
+        // Quien ya terminó va camino del bar: ni estorba ni daña.
+        if (a.finished || b.finished || a.gone || b.gone) continue;
         // En el fin simulado, el humano a flote no está: ni lo
         // empujan ni lo dañan barcos que él no puede ver, y si ya
         // terminó no queda como mina quieta en la meta. Su pecio
@@ -6802,7 +6831,7 @@
       px(p.x - 3, p.y - 1, 6, 2, "rgba(191,224,255," + (p.life * 0.8) + ")");
     });
     // rivales primero, tu barco encima con marco amarillo
-    racers.forEach(function (r) { if (!isHuman(r)) drawRacer(r); });
+    racers.forEach(function (r) { if (!isHuman(r) && !r.gone) drawRacer(r); });
     if (boat2) {
       ctx.strokeStyle = "rgba(46,196,94,0.95)"; ctx.lineWidth = 2;
       ctx.setLineDash([5, 4]);
@@ -6823,6 +6852,7 @@
     ctx.font = "800 8px 'Courier New', monospace";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     racers.forEach(function (r) {
+      if (r.gone) return; // ya está en el bar
       // Una estrella junto al nombre por campeonato ganado.
       var stars = championshipStars(r.idx);
       var label = (r.isPlayer ? "J1 " : r.isPlayer2 ? "J2 " : "") + r.fleet.label +
@@ -6843,6 +6873,7 @@
     /* Integridad: jugadores siempre, con número; rivales solo si
        están dañados o hundidos, con barra simple. */
     racers.forEach(function (r) {
+      if (r.gone) return;
       if (!isHuman(r) && !r.sunk && r.hull >= r.maxHull) return;
       var bw = isHuman(r) ? 36 : 24, bh = isHuman(r) ? 5 : 3;
       var bx = Math.max(2, Math.min(W - bw - 2, r.x - bw / 2));
