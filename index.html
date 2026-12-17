@@ -2663,6 +2663,87 @@
     text-align:center;
   }
   .splash-secret{transform:translateY(-50%)}
+
+  /* ---------- escritorio 17 dic: menús opacos, barras abajo ----------
+     En escritorio quedaban el fondo translúcido (barcos fantasma
+     tras el taller) y la barra sticky a 64px del bloque general,
+     que dejaba VOLVER flotando sobre QUILLA al hacer scroll.
+     Mismo patrón ya probado en móvil, para todos los menús:
+     fondo sólido, campo oculto de verdad, contenido con scroll
+     interno y barra opaca como último bloque pegado abajo. */
+  html:not(.is-mobile) .overlay,
+  html:not(.is-mobile) .overlay.splash,
+  html:not(.is-mobile) .overlay.podium{background:#040c26}
+  html:not(.is-mobile) .stage:has(.overlay:not([hidden])) canvas{visibility:hidden}
+  /* Taller: columna ancha, selector y mejoras con scroll interno,
+     VOLVER en barra fija abajo sin tapar ninguna mejora. */
+  html:not(.is-mobile) #taller{
+    justify-content:flex-start; overflow:hidden;
+    padding:18px 18px 0;
+  }
+  html:not(.is-mobile) #taller > h2,
+  html:not(.is-mobile) #taller > .howto{flex:0 0 auto}
+  html:not(.is-mobile) #taller .howto{max-width:860px; margin-bottom:12px}
+  html:not(.is-mobile) #taller .taller-cols{
+    flex:1 1 auto; min-height:0; overflow-y:auto;
+    overscroll-behavior:contain; scrollbar-width:thin;
+    display:grid; grid-template-columns:minmax(0,1fr);
+    justify-items:center; align-content:start; gap:14px;
+    width:min(1080px,100%); padding:2px 4px 18px;
+  }
+  html:not(.is-mobile) #taller .taller-boat-picker{
+    width:min(960px,100%); margin:0;
+  }
+  html:not(.is-mobile) #taller .taller-col{
+    width:min(880px,100%); padding:16px;
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px; align-content:start;
+  }
+  html:not(.is-mobile) #taller .taller-col h3,
+  html:not(.is-mobile) #taller .taller-wallet{grid-column:1 / -1}
+  html:not(.is-mobile) #taller .taller-wallet{margin-bottom:0}
+  html:not(.is-mobile) #taller .up-row{margin:0}
+  /* 2P: dos columnas de barco lado a lado, mejoras en una columna
+     dentro de cada una. */
+  html:not(.is-mobile) #taller .taller-cols:has(> .taller-col ~ .taller-col){
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  html:not(.is-mobile) #taller .taller-cols:has(> .taller-col ~ .taller-col)
+    .taller-boat-picker{grid-column:1 / -1}
+  html:not(.is-mobile) #taller .taller-cols:has(> .taller-col ~ .taller-col)
+    .taller-col{width:100%; grid-template-columns:minmax(0,1fr)}
+  html:not(.is-mobile) #taller .btn-row{
+    position:static; flex:0 0 auto; z-index:9;
+    width:calc(100% + 36px); margin:0 -18px !important;
+    padding:10px 18px 14px;
+    background:#040c26; border-top:3px solid #1d3f8f;
+    box-shadow:0 -10px 22px rgba(0,0,0,.55);
+  }
+  html:not(.is-mobile) #tallerBackBtn{min-height:54px; padding:13px 40px}
+  /* Fin y podio compartían el sticky a 64px: barra pegada al borde
+     inferior, aviso de compartir antes que ella. */
+  html:not(.is-mobile) #end,
+  html:not(.is-mobile) #podium{
+    justify-content:flex-start; overflow-y:auto; overflow-x:hidden;
+    padding-bottom:0; scroll-padding-bottom:12px;
+  }
+  html:not(.is-mobile) #end > h2,
+  html:not(.is-mobile) #podium > h2{margin-top:auto}
+  html:not(.is-mobile) #end .btn-row,
+  html:not(.is-mobile) #podium .btn-row{
+    position:sticky; bottom:0; flex:0 0 auto; z-index:9; order:99;
+    width:calc(100% + 28px); margin:auto -14px 0 !important;
+    padding:10px 14px 14px;
+    background:#040c26; border-top:3px solid #1d3f8f;
+    box-shadow:0 -10px 22px rgba(0,0,0,.55);
+  }
+  html:not(.is-mobile) #endShareFeedback,
+  html:not(.is-mobile) #podiumShareFeedback{order:98; margin-bottom:12px}
+  /* Modos, pausa e instrucciones: sin barra flotante; el fondo
+     opaco y el campo oculto de arriba ya quitan el fantasma. */
+  html:not(.is-mobile) #modeMenu,
+  html:not(.is-mobile) #pause,
+  html:not(.is-mobile) #instructions{overflow-y:auto; overflow-x:hidden}
 </style>
 </head>
 <body>
