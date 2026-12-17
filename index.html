@@ -1919,14 +1919,29 @@
   html.is-mobile.is-landscape .hud .cell:nth-child(2){gap:5px}
   /* Excepción: cursor movido con flechas de teclado sí se ve, también
      en pantalla táctil/compacta; el toque nunca activa esta clase. */
+  /* Especificidad alta a propósito: las reglas is-touch/is-mobile/
+     hover:none de arriba neutralizan mode-selected y ganaban a esta
+     excepción, así que en TV el selector se movía pero no se veía. */
+  html.is-touch #modeMenu.keyboard-cursor .mode-btn.mode-selected:not(:active),
+  html.is-mobile #modeMenu.keyboard-cursor .mode-btn.mode-selected:not(:active),
   #modeMenu.keyboard-cursor .mode-btn.mode-selected{
     background:#e63946; border-color:#ffd23f; outline:none;
     box-shadow:0 6px 0 #7d1620, 0 0 0 3px #040a20; transform:translateX(6px);
   }
+  html.is-touch #modeMenu.keyboard-cursor .mode-btn.mode-selected:not(:active)::before,
+  html.is-mobile #modeMenu.keyboard-cursor .mode-btn.mode-selected:not(:active)::before,
   #modeMenu.keyboard-cursor .mode-btn.mode-selected::before{
     color:#ffd23f; animation:blink 1s steps(2) infinite;
   }
+  html.is-touch #modeMenu.keyboard-cursor .mode-btn.mode-selected:not(:active) .mode-desc,
+  html.is-mobile #modeMenu.keyboard-cursor .mode-btn.mode-selected:not(:active) .mode-desc,
   #modeMenu.keyboard-cursor .mode-btn.mode-selected .mode-desc{color:#fff}
+  /* Banner de calibración: visible en cualquier pantalla */
+  #padCal{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99;
+    max-width:min(92vw,560px);padding:12px 16px;text-align:center;cursor:pointer;
+    background:#07122e;color:#fff;border:3px solid #ffd23f;box-shadow:0 6px 0 #040a20;
+    font:700 15px/1.45 system-ui,sans-serif}
+  #padCal small{display:block;color:#a9ccff;font-weight:400;margin-top:4px}
 
   /* ---------- móvil 17 dic (12): sin fantasmas, barras simétricas ----------
      1. Caracteres por detrás: el overlay móvil era rgba .97 y el canvas
@@ -3068,7 +3083,7 @@
           <li><b>Móvil 1P:</b> mantén pulsado ◀ o ▶, o cada mitad del campo.</li>
           <li><b>Móvil 2P:</b> J2, timones verdes a la izquierda; J1, amarillos a la derecha.</li>
           <li><b>Mando:</b> cruceta o stick izquierdo, timón y menús; <b>A / ✕</b> confirmar/zarpar, <b>B / ○</b> volver, <b>Start / Options</b> pausa. L1/R1 también viran. En 2P, el segundo mando es J2.</li>
-          <li><b>¿El mando hace cosas raras?</b> Algunos navegadores de TV lo entregan sin mapear y los botones salen desplazados. Pulsa un botón del mando y mira aquí abajo qué detecta el juego; si no cuadra, calibra una vez y queda guardado en este navegador.
+          <li><b>¿El mando hace cosas raras?</b> Algunos navegadores de TV lo entregan sin mapear y los botones salen desplazados. Pulsa un botón del mando y mira aquí abajo qué detecta el juego; si no cuadra, calibra una vez y queda guardado en este navegador. La calibración también captura botones que el navegador entregue como teclas, y se puede lanzar desde cualquier pantalla con la tecla C.
             <span class="pad-diag" id="padDiag">Mando: pulsa un botón para detectarlo.</span>
             <button class="btn secondary pad-calibrate" id="padCalibrateBtn" type="button">🎮 CALIBRAR MANDO</button>
           </li>
@@ -3079,6 +3094,8 @@
         <div class="manual-back"><button class="btn secondary back" id="instructionsBackBtn">◀ VOLVER</button></div>
       </div>
     </div>
+
+  <div id="padCal" hidden role="status"></div>
 
   <section class="controls" aria-label="Controles">
     <button class="ctl turn" id="p2LeftBtn" aria-label="Jugador 2: girar a babor (izquierda)"><span class="ctl-player">J2</span><span class="ctl-arrow">◀</span></button>
@@ -6915,6 +6932,13 @@
     el.addEventListener("mouseenter", function () {
       if (modeCursorAllowed()) selectThis();
     });
+    el.addEventListener("pointermove", function (e) {
+      // Cursor de TV/ratón de verdad (no toque): el hover sí
+      // selecciona, aunque el navegador se declare táctil.
+      if (e.pointerType === "mouse" || e.pointerType === "pen") {
+        modeKeyboardCursor = true; selectThis();
+      }
+    });
     el.addEventListener("focus", function () {
       // Foco de teclado (Tab) sí mueve el cursor; el foco que deja
       // un toque no es :focus-visible y no debe marcar selección.
@@ -7323,8 +7347,44 @@
     else startMusic(); // de vuelta en primer plano, la musiquita sigue
   });
 
+  // Firma de una tecla tal como la entrega el navegador de TV:
+  // key + code + keyCode. Sirve para calibrar mandos traducidos a
+  // teclado, donde e.key puede ser "Unidentified" o un código raro.
+  function keySignature(e) {
+    return [e.key || "", e.code || "", e.keyCode || e.which || 0].join("|");
+  }
+  var lastKeySig = "";
   document.addEventListener("keydown", function (e) {
     var k = e.key;
+    lastKeySig = keySignature(e);
+    var typingTarget = e.target && (e.target.tagName === "INPUT" ||
+      e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT" ||
+      e.target.isContentEditable);
+    if (!typingTarget) {
+    // Calibrando: cualquier tecla (mando como teclado incluido)
+    // captura el paso actual, estés en la pantalla que estés.
+    if (typeof gpCalibrating !== "undefined" && gpCalibrating) {
+      e.preventDefault();
+      if (k === "Escape") gpCalStart(); // cancela
+      else gpCalKeyCapture(e);
+      return;
+    }
+    // Tecla calibrada: actúa como la acción del mando.
+    var calAction = gpKeyAction(e);
+    if (calAction) {
+      e.preventDefault();
+      if (e.repeat && calAction !== "left" && calAction !== "right" &&
+          calAction !== "up" && calAction !== "down") return;
+      if ((state === "playing" || state === "countdown") &&
+          (calAction === "left" || calAction === "right")) {
+        kb[calAction] = true; syncInput();
+      } else gpAction(1, calAction, 1);
+      return;
+    }
+    if ((k === "c" || k === "C") && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      gpCalStart(); return;
+    }
+    }
     var target = e.target;
     var typing = target && (target.tagName === "INPUT" ||
       target.tagName === "TEXTAREA" || target.tagName === "SELECT" ||
@@ -7337,8 +7397,26 @@
     }
     // Mandos/mandos de TV que el navegador traduce a teclas:
     // play/pause multimedia = pausa, back del navegador = ESC.
-    if (k === "MediaPlayPause" || k === "MediaPause" || k === "MediaPlay") k = "p";
-    else if (k === "BrowserBack" || k === "GoBack") k = "Escape";
+    if (k === "MediaPlayPause" || k === "MediaPause" || k === "MediaPlay" ||
+        k === "MediaStop" || k === "Menu" || k === "ContextMenu") k = "p";
+    else if (k === "BrowserBack" || k === "GoBack" || k === "Back" ||
+             k === "Exit" || k === "BrowserStop") k = "Escape";
+    else if (k === "Select" || k === "Accept" || k === "OK" ||
+             k === "MediaSelect") k = "Enter";
+    else if (k === "ChannelUp" || k === "PageUp") k = "ArrowUp";
+    else if (k === "ChannelDown" || k === "PageDown") k = "ArrowDown";
+    else if (k === "Left") k = "ArrowLeft";
+    else if (k === "Right") k = "ArrowRight";
+    else if (k === "Up") k = "ArrowUp";
+    else if (k === "Down") k = "ArrowDown";
+    // keyCodes Android TV cuando key viene vacío/Unidentified:
+    // 19-22 cruceta, 23/66 centro, 4 atrás.
+    else if (!k || k === "Unidentified") {
+      var kc = e.keyCode || e.which || 0;
+      k = { 19: "ArrowUp", 20: "ArrowDown", 21: "ArrowLeft",
+            22: "ArrowRight", 23: "Enter", 66: "Enter",
+            4: "Escape" }[kc] || k;
+    }
     var onSummary = e.target && e.target.closest && e.target.closest("summary");
     if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].indexOf(k) >= 0 &&
         !(onSummary && k === " ")) e.preventDefault();
@@ -7403,6 +7481,10 @@
   });
   document.addEventListener("keyup", function (e) {
     var k = e.key;
+    var calAction = gpKeyAction(e);
+    if (calAction === "left" || calAction === "right") {
+      kb[calAction] = false; syncInput();
+    }
     if (k === "ArrowLeft") { kb.left = false; syncInput(); }
     if (k === "ArrowRight") { kb.right = false; syncInput(); }
     if (k === "a" || k === "A") { kb.left = false; kb2.left = false; syncInput(); }
@@ -7437,7 +7519,7 @@
   // Índices por acción según lo que entregue el navegador.
   function gpLayout(pad) {
     var standard = { left: [14], right: [15], up: [12], down: [13],
-                     a: [0], b: [1], start: [9, 8] };
+                     a: [0], b: [1], start: [9] };
     if (!pad || pad.mapping === "standard") return standard;
     var id = String(pad.id || "").toLowerCase();
     var sony = /054c|dualsense|dualshock|wireless controller|playstation/.test(id);
@@ -7446,7 +7528,7 @@
     // L3 10 R3 11, PS 12, touchpad 13, cruceta 14-17 (↑↓←→).
     if (sony || (pad.buttons && pad.buttons.length >= 18)) {
       return { left: [16], right: [17], up: [14], down: [15],
-               a: [1], b: [2], start: [9, 8] };
+               a: [1], b: [2], start: [9] };
     }
     // Genérico sin mapear y pocos botones: no hay tabla fiable
     // (aceptar dos índices por acción haría que un botón
@@ -7480,13 +7562,23 @@
     function any(list) {
       return list.some(function (i) { return gpButton(pad, i); });
     }
+    // Cruceta como eje hat (eje 9 en muchos HID sin mapear):
+    // -1 arriba, -0.714 arriba-derecha, -0.429 derecha, -0.143
+    // abajo-derecha, 0.143 abajo, 0.429 abajo-izquierda, 0.714
+    // izquierda, 1 arriba-izquierda; reposo >1. Sin esto la
+    // cruceta no mueve ningún selector en esos mandos.
+    var hat = pad && pad.mapping !== "standard" && pad.axes &&
+      pad.axes.length > 9 ? gpAxis(pad, 9) : 2;
+    var hatDir = hat <= 1.01 ? Math.round((hat + 1) / 0.2857) % 8 : -1;
     var out = {
       // L1/R1 (4/5 en todos los layouts de arriba) también viran:
       // es lo que la mano busca en un mando y salva crucetas raras.
-      left: any(lay.left) || gpButton(pad, 4) || ax < -dz || rx < -dz,
-      right: any(lay.right) || gpButton(pad, 5) || ax > dz || rx > dz,
-      up: any(lay.up) || ay < -dz,
-      down: any(lay.down) || ay > dz,
+      left: any(lay.left) || gpButton(pad, 4) || ax < -dz || rx < -dz ||
+        hatDir === 5 || hatDir === 6 || hatDir === 7,
+      right: any(lay.right) || gpButton(pad, 5) || ax > dz || rx > dz ||
+        hatDir === 1 || hatDir === 2 || hatDir === 3,
+      up: any(lay.up) || ay < -dz || hatDir === 7 || hatDir === 0 || hatDir === 1,
+      down: any(lay.down) || ay > dz || hatDir === 3 || hatDir === 4 || hatDir === 5,
       a: any(lay.a), b: any(lay.b), start: any(lay.start)
     };
     var cal = gpCalFor(pad);
@@ -7504,7 +7596,18 @@
      aparece nada pero el mando «hace cosas», es que el navegador
      lo está traduciendo a teclas/cursor y no a Gamepad API. */
   var gpDiagText = "";
+  function gpCalOverlay() {
+    var el = document.getElementById("padCal");
+    if (!el) return;
+    if (!gpCalibrating) { el.hidden = true; return; }
+    el.hidden = false;
+    el.innerHTML = "🎮 Calibrando mando (" + (gpCalStep + 1) + "/" +
+      gpCalSteps.length + "): " + gpCalSteps[gpCalStep].label +
+      "<small>Vale botón del mando o tecla que entregue el navegador. " +
+      "ESC o tocar aquí cancela.</small>";
+  }
   function gpDiagnose(pads) {
+    gpCalOverlay();
     if (state !== "instructions") return;
     var el = document.getElementById("padDiag");
     if (!el) return;
@@ -7514,7 +7617,8 @@
         "  (" + (gpCalStep + 1) + "/" + gpCalSteps.length +
         ") · ESC o el botón otra vez para cancelar.";
     } else if (!pads.length) {
-      txt = "Mando: ninguno detectado por el navegador. Pulsa un botón del mando; si sigue sin aparecer, este navegador lo trata como teclado/cursor.";
+      txt = "Mando: ninguno detectado por el navegador. Pulsa un botón del mando; si sigue sin aparecer, este navegador lo trata como teclado/cursor." +
+        (lastKeySig ? " Última tecla recibida: " + lastKeySig + " (calibra y esa tecla quedará asignada)." : "");
     } else {
       var p = pads[0];
       var pressed = [];
@@ -7551,6 +7655,34 @@
     gpCalStep = 0; gpCalDraft = {}; gpCalPrevRaw = null;
     gpCalArmed = []; gpDiagText = "";
     beep(gpCalibrating ? 660 : 330, 0.08);
+    gpCalOverlay();
+  }
+  document.getElementById("padCal").addEventListener("click", function () {
+    if (gpCalibrating) gpCalStart();
+  });
+  /* Calibración como teclado: si el navegador traduce el mando a
+     teclas, cada paso guarda la firma de la tecla pulsada y luego
+     esa tecla actúa como la acción (gpKeyAction en keydown). */
+  var GP_KEY_KEY = "sailmaniac-keys-v1";
+  var gpKeyCal = {};
+  try { gpKeyCal = JSON.parse(localStorage.getItem(GP_KEY_KEY) || "{}") || {}; }
+  catch (e) { gpKeyCal = {}; }
+  function gpKeyAction(e) {
+    return gpKeyCal[keySignature(e)] || null;
+  }
+  function gpCalAdvance() {
+    gpCalStep++; gpDiagText = ""; gpCalArmed = [];
+    beep(520 + gpCalStep * 60, 0.07);
+    if (gpCalStep >= gpCalSteps.length) {
+      gpCalibrating = false; gpCalDraft = {}; gpCalPrevRaw = null;
+      gpPrev = [{}, {}];
+    }
+    gpCalOverlay();
+  }
+  function gpCalKeyCapture(e) {
+    gpKeyCal[keySignature(e)] = gpCalSteps[gpCalStep].key;
+    try { localStorage.setItem(GP_KEY_KEY, JSON.stringify(gpKeyCal)); } catch (err) {}
+    gpCalAdvance();
   }
   function gpCalCapture(pad) {
     // Estado crudo actual; captura solo flancos de subida para que
@@ -7584,14 +7716,11 @@
     gpCalPrevRaw = { btns: btns, axes: axes };
     if (!found) return;
     gpCalDraft[gpCalSteps[gpCalStep].key] = found;
-    gpCalStep++; gpDiagText = ""; gpCalArmed = [];
-    beep(520 + gpCalStep * 60, 0.07);
-    if (gpCalStep >= gpCalSteps.length) {
+    { // guardar en cada paso: calibración mixta mando+teclas no pierde lo hecho
       gpCal[String(pad.id || "")] = gpCalDraft;
       try { localStorage.setItem(GP_CAL_KEY, JSON.stringify(gpCal)); } catch (e) {}
-      gpCalibrating = false; gpCalDraft = {}; gpCalPrevRaw = null;
-      gpPrev = [{}, {}];
     }
+    gpCalAdvance();
   }
   function gpOverlayButtons() {
     var id = { taller: "taller", ended: "end", podium: "podium",
@@ -7698,7 +7827,7 @@
     }
   }
   function pollGamepads(now) {
-    if (!navigator.getGamepads) return;
+    if (!navigator.getGamepads) { gpDiagnose([]); return; }
     var pads = [];
     try {
       pads = Array.prototype.slice.call(navigator.getGamepads() || [])
