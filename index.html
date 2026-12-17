@@ -2273,8 +2273,8 @@
 <main class="cabinet">
   <section class="hud" aria-label="Marcador">
     <div class="cell"><div class="label">TIEMPO</div><div class="value" id="hudTime">--</div></div>
-    <div class="cell"><div class="label" id="hudRaceLabel">REGATA 1/10</div><div class="value" id="hudBuoy">BOYA -/8</div><div class="hud-sub" id="hudVenue">—</div></div>
-    <div class="cell"><div class="label" id="hudScoreLabel">CARABELA</div><div class="value" id="hudScore">0 PTS</div><div class="hud-sub" id="hudScoreSub">JUEGO 0</div></div>
+    <div class="cell"><div class="label" id="hudRaceLabel">1 JUGADOR</div><div class="value" id="hudBuoy">BOYA -/8</div><div class="hud-sub" id="hudVenue">—</div></div>
+    <div class="cell"><div class="label" id="hudScoreLabel">PUNTOS</div><div class="value" id="hudScore">0 PTS</div><div class="hud-sub" id="hudScoreSub">JUEGO 0</div></div>
     <div class="cell"><div class="label">VIENTO DE</div><div class="value"><span id="windArrow" title="La flecha apunta hacia dónde sopla; el nombre es de dónde viene">➤</span> <span id="hudWind">—</span></div><div class="wind-forecast" id="windForecast" title="Rolada prevista en los próximos 20 segundos; ▲▼ indica si la fuerza media sube o baja">PREVISIÓN —</div></div>
     <div class="cell"><div class="label">NAVEGACIÓN</div><div class="value" id="sailPoint">—</div></div>
   </section>
@@ -2404,7 +2404,7 @@
     <div class="overlay" id="menu" hidden>
       <h1>SAILMANIAC</h1>
       <p class="tagline">VELA LATINA DE 21 PALMOS · CN SANTA LUCÍA</p>
-      <p class="mode-indicator" id="menuModeIndicator">TROFEO CARABELA DE PLATA · R1/10</p>
+      <p class="mode-indicator" id="menuModeIndicator">MODO · 1 JUGADOR</p>
       <p class="pick" id="pickLabel">ELIGE TU BARCO <span class="blink">◀ ▶</span></p>
       <div class="boats" id="fleetBoats" role="radiogroup" aria-label="Barco de la flota de vela latina de 21 palmos del CN Santa Lucía"></div>
       <p class="howto" id="menuHowto">
@@ -3267,7 +3267,7 @@
     } else {
       lines.push(o.boatName + ": " + o.pos + "º de " + o.total +
         (o.sunk ? " · Hundido" : o.time ? " · Tiempo " + o.time : " · Boyas " + o.buoys + " de 8"));
-      lines.push("Regata " + o.race + "/" + o.races + " · " + o.venue);
+      lines.push(o.champ ? "Regata " + o.race + "/" + o.races + " · " + o.venue : o.venue);
     }
     lines.push("Semilla del mapa: " + o.seed + " (misma semilla, mismo mapa y parrilla)");
     return lines.join("\n");
@@ -4043,7 +4043,7 @@
       final: isFinal, boatName: boat.fleet.name,
       pos: isFinal ? champStandings().indexOf(selectedIdx) + 1 : myPos,
       total: racers.length, time: won ? fmtTime(elapsed) : "", sunk: boat.sunk,
-      buoys: buoyIdx, race: raceNumber, races: TOTAL_RACES,
+      buoys: buoyIdx, champ: gameMode === "champ", race: raceNumber, races: TOTAL_RACES,
       venue: currentVenue.name, seed: mapSeed,
       points: champPoints[selectedIdx],
       trophy: !!(championshipPrize && championshipPrize.playerWon)
@@ -4075,14 +4075,16 @@
       ? (boat2 && myPos2 === 1 ? "¡GANA EL JUGADOR 2!" : myPos === 1 ? "¡REGATA GANADA!" : "REGATA COMPLETADA")
       : "SE ACABÓ EL TIEMPO";
     document.getElementById("endText").innerHTML =
-      "REGATA " + raceNumber + "/" + TOTAL_RACES + " · " + currentVenue.name + "<br>" +
+      (gameMode === "champ"
+        ? "REGATA " + raceNumber + "/" + TOTAL_RACES + " · " + currentVenue.name
+        : modeLabelText(false) + " · " + currentVenue.name) + "<br>" +
       boat.fleet.name + ": <b>" + myPos + "º de " + racers.length + "</b>" +
       (won ? " · Tiempo: <b>" + fmtTime(elapsed) + "</b>"
            : " · Boyas: <b>" + buoyIdx + " de 8</b>" +
              (boat.sunk ? " · Casco: <b>0/" + boat.maxHull + ", hundido</b>"
                         : " · Casco: <b>" + Math.ceil(boat.hull) + "/" + boat.maxHull + "</b>")) + "<br>" +
-      "Puntos de la regata: <b>+" + lastRacePoints[selectedIdx] + "</b> · Carabela: <b>" +
-        champPoints[selectedIdx] + " PTS</b><br>" +
+      "Puntos de la regata: <b>+" + lastRacePoints[selectedIdx] + "</b>" +
+        (gameMode === "champ" ? " · Carabela: <b>" + champPoints[selectedIdx] + " PTS</b>" : "") + "<br>" +
       "Puntos de juego: <b>+" + fmtNum(raceScore) + "</b> (total " + fmtNum(champScore) + ")" +
       (won && bonus ? " · Bonus tiempo: <b>+" + fmtNum(bonus) + "</b>" : "") + "<br>" +
       "🔧 Taller de " + boat.fleet.name + ": <b>+" + taller1 + " pts</b> (el barco tiene " + boatWallet(selectedIdx) + ")" +
@@ -5882,6 +5884,8 @@
   function togglePause() {
     if (state === "playing") {
       state = "paused";
+      document.getElementById("restartBtn").textContent =
+        gameMode === "champ" ? "↻ REINICIAR CARABELA" : "↻ REINICIAR REGATA";
       document.getElementById("pauseText").textContent =
         modeLabelText(false) + " · " + currentVenue.name +
         " · Llevas " + champPoints[selectedIdx] + " PTS" + (boat2 ? " · J2 " + champPoints[selected2Idx] + " PTS" : "") + " · Navegación: " + document.getElementById("sailPoint").textContent + ". El viento te espera. Más o menos.";
