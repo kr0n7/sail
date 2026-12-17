@@ -2395,6 +2395,76 @@
     .seed-row .seed-btn{min-width:60px; padding-inline:7px}
     .seed-status{font-size:10.5px}
   }
+
+  /* ---------- panel fuera del campo 17 dic ----------
+     El panel de instrumentos ya no flota sobre el mar: es una
+     franja propia encima y el campo empieza debajo. La
+     clasificación igual, franja propia debajo del campo. La
+     cabinet es una columna (panel / campo / clasificación) sin
+     scroll: el campo se queda con el alto que sobra y los
+     controles viven dentro del escenario, sobre el mar y nunca
+     sobre las franjas. En menús panel y clasificación se ocultan
+     como hasta ahora y el campo recupera todo el alto. */
+  .cabinet{display:flex; flex-direction:column; height:100dvh}
+  .hud{
+    position:relative; top:auto; left:auto; right:auto; transform:none;
+    flex:0 0 auto; width:auto; max-width:none; margin:0;
+    padding:calc(6px + env(safe-area-inset-top,0px))
+      max(8px,env(safe-area-inset-right,0px)) 6px
+      max(8px,env(safe-area-inset-left,0px));
+    background:#050e26; border-bottom:2px solid rgba(64,110,190,.9);
+  }
+  .hud .cell{min-height:0; padding:5px 10px}
+  .hud .label{margin-bottom:3px}
+  .wind-forecast,.hud-sub{margin-top:3px}
+  .stage{
+    position:relative; inset:auto; flex:1 1 auto; min-height:0; width:100%;
+  }
+  .ranking{
+    position:relative; top:auto; bottom:auto; left:auto; right:auto;
+    transform:none; flex:0 0 auto; width:auto; max-width:none; margin:0;
+    max-height:none; justify-content:center;
+    padding:5px max(8px,env(safe-area-inset-right,0px))
+      calc(5px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))
+      max(8px,env(safe-area-inset-left,0px));
+    background:#050e26; border:0; border-top:2px solid rgba(64,110,190,.9);
+    border-radius:0; box-shadow:none; overflow:hidden;
+  }
+  .ranking ol{flex-wrap:nowrap; min-width:0}
+  .ranking li{min-width:0; overflow:hidden; text-overflow:ellipsis}
+  /* La rosa vuelve a la esquina del campo: ya no hay panel encima. */
+  .compass{top:8px; left:8px}
+  html.is-mobile .compass,
+  html.is-mobile.is-portrait .compass,
+  html.is-mobile.is-landscape .compass{
+    top:6px; left:max(6px,env(safe-area-inset-left,0px));
+  }
+  /* Móvil: franjas a todo el ancho, sin radio ni márgenes flotantes;
+     timón y utilidades pegados al borde inferior del campo, porque
+     la clasificación ya tiene su franja debajo. */
+  html.is-mobile .hud{
+    position:relative; top:auto; left:auto; right:auto; transform:none;
+    width:auto; max-width:none; margin:0; border:0;
+    border-bottom:2px solid rgba(64,110,190,.9); border-radius:0;
+    padding:calc(4px + env(safe-area-inset-top,0px))
+      max(6px,env(safe-area-inset-right,0px)) 4px
+      max(6px,env(safe-area-inset-left,0px));
+  }
+  html.is-mobile .ranking,
+  html.is-mobile.is-portrait .ranking,
+  html.is-mobile.is-landscape .ranking{
+    position:relative; top:auto; bottom:auto; left:auto; right:auto;
+    width:auto; max-width:none; max-height:none; margin:0;
+    padding:4px max(6px,env(safe-area-inset-right,0px))
+      calc(4px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))
+      max(6px,env(safe-area-inset-left,0px));
+    background:#050e26; border:0;
+    border-top:2px solid rgba(64,110,190,.9); border-radius:0;
+  }
+  .ctl.turn,.ctl.small{bottom:10px}
+  html.is-mobile .ctl.turn,
+  html.is-mobile.is-landscape .ctl.turn,
+  html.is-mobile .ctl.small{bottom:8px}
 </style>
 </head>
 <body>
@@ -2724,12 +2794,6 @@
         <div class="manual-back"><button class="btn secondary back" id="instructionsBackBtn">◀ VOLVER</button></div>
       </div>
     </div>
-  </section>
-
-  <section class="ranking" aria-label="Clasificación en directo de la flota">
-    <span class="ranking-title">FLOTA · PTS</span>
-    <ol id="rankingList"></ol>
-  </section>
 
   <section class="controls" aria-label="Controles">
     <button class="ctl turn" id="p2LeftBtn" aria-label="Jugador 2: girar a babor (izquierda)"><span class="ctl-player">J2</span><span class="ctl-arrow">◀</span></button>
@@ -2740,6 +2804,13 @@
     <button class="ctl small" id="soundBtn" aria-label="Silenciar sonido y música" aria-pressed="false" title="Silenciar sonido y música"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/><path d="M15 9.2a4 4 0 0 1 0 5.6M17.4 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <button class="ctl small" id="fsBtn" aria-label="Pantalla completa">⛶</button>
   </section>
+  </section>
+
+  <section class="ranking" aria-label="Clasificación en directo de la flota">
+    <span class="ranking-title">FLOTA · PTS</span>
+    <ol id="rankingList"></ol>
+  </section>
+
 
   <p class="hint"><span class="kbd">J1 ◀ ▶ · J2 A/D · ENTER zarpar · P pausa · </span><span class="touch-hint">Mantén pulsado ◀ o ▶, o cada mitad del campo de regatas, para virar</span></p>
 </main>
@@ -2878,41 +2949,14 @@
   updateAccessMode();
   var mobileField = false, fieldPortrait = false;
   var hintY = 14, countdownTitleY = 40;
-  /* Techo jugable en móvil: el borde inferior de las tarjetas del
-     panel de instrumentos, medido de verdad y pasado a coordenadas
-     lógicas. playTopY es el centro mínimo de un barco (su vela y
-     marco llegan 17px por encima); hudBottomY manda en boyas,
-     rocas, nombres y barras para que nada nazca ni navegue tras
-     el panel. En escritorio no cambia nada: 14, como siempre. */
+  /* El panel de instrumentos es una franja fuera del campo y la
+     clasificación otra debajo: sobre el lienzo ya no flota nada
+     arriba, así que el techo jugable es el borde del campo en
+     todos los tamaños. playTopY es el centro mínimo de un barco
+     (su vela y marco llegan 17px por encima); hudBottomY queda a
+     0 como referencia de nombres, barras y avisos. */
   var playTopY = 14, hudBottomY = 0;
-  function safeTopPx() {
-    var probe = document.createElement("div");
-    probe.style.cssText = "position:fixed;top:0;left:0;width:1px;visibility:hidden;" +
-      "height:env(safe-area-inset-top,0px)";
-    document.body.appendChild(probe);
-    var h = probe.getBoundingClientRect().height;
-    probe.remove();
-    return h || 0;
-  }
-  function updatePlayTop(stage, newW, newH, mobile, portrait) {
-    if (!mobile) { playTopY = 14; hudBottomY = 0; return; }
-    var scaleY = (stage.clientHeight || newH) / newH;
-    var hud = document.querySelector(".hud");
-    var stageRect = stage.getBoundingClientRect();
-    var hudRect = hud ? hud.getBoundingClientRect() : null;
-    var bottomCss;
-    if (hudRect && hudRect.height > 0) {
-      bottomCss = hudRect.bottom - stageRect.top;
-    } else {
-      // Con un overlay abierto el panel está oculto y no se puede
-      // medir: estimación por la cascada final (dos filas en
-      // vertical, una en apaisado) más la zona segura. Al zarpar,
-      // beginRace vuelve a medir con el panel ya visible.
-      bottomCss = Math.max(6, safeTopPx()) + (portrait ? 67 : 46);
-    }
-    hudBottomY = bottomCss / scaleY;
-    playTopY = Math.ceil(hudBottomY + 18);
-  }
+  function updatePlayTop() { playTopY = 14; hudBottomY = 0; }
   function computeStartSlots(fw, fh, mobile) {
     // Una sola línea para los diez, por encima de los controles
     // superpuestos: en vertical el timón ocupa las esquinas
@@ -2939,17 +2983,15 @@
   // Zonas donde una boya o roca quedaría tapada por lo que flota
   // encima del campo: rosa, clasificación y esquinas del timón.
   function avoidFieldSpot(x, y) {
-    if (!mobileField) return y < 64 || (x < 150 && y < 210) ||
-      (y > H - 96 && (x < 130 || x > W - 130)) || y > H - 52; // instrumentos, rosa, flota y controles integrados
-    // Banda superior completa: boyas (pulso de 24) y rocas (radio
-    // hasta 19) enteras bajo el panel, no solo fuera de las esquinas.
-    if (y < hudBottomY + 26) return true;
-    if (fieldPortrait) {
-      return (x < 108 && y < 148) || (x > W - 82 && y < 98) ||
-             (y > H - 100 && (x < 88 || x > W - 88));
-    }
-    return (x < 96 && y < 100) || (x > W - 82 && y < 80) ||
-           (y > H - 82 && (x < 88 || x > W - 88));
+    // Panel y clasificación van fuera del campo: solo quedan la
+    // rosa en la esquina superior izquierda y los controles en
+    // las esquinas inferiores. Boyas (pulso de 24) y rocas (radio
+    // hasta 19) nacen enteras dentro del campo.
+    if (y < 26) return true;
+    if (!mobileField) return (x < 150 && y < 210) ||
+      (y > H - 96 && (x < 130 || x > W - 130)) || y > H - 52;
+    if (x < 64 && y < 64) return true; // rosa mínima
+    return y > H - 72 && (x < 72 || x > W - 72); // timones
   }
   function fitField() {
     var stage = canvas.parentNode;
@@ -2966,14 +3008,12 @@
     mobileField = mobile;
     fieldPortrait = newH > newW;
     updatePlayTop(stage, newW, newH, mobile, fieldPortrait);
-    // Avisos del lienzo bajo el HUD superpuesto, no tras él.
-    hintY = !mobile ? 66 : Math.max(fieldPortrait ? Math.round(newH * 0.24) : 56,
-                                     Math.ceil(hudBottomY + 14));
-    countdownTitleY = !mobile ? 92 : Math.max(fieldPortrait ? Math.round(newH * 0.24) : 72,
-                                               Math.ceil(hudBottomY + 34));
+    // Avisos del lienzo dentro del campo, bajo la franja del panel.
+    hintY = !mobile ? 26 : Math.max(fieldPortrait ? Math.round(newH * 0.24) : 56, 14);
+    countdownTitleY = !mobile ? 56 : Math.max(fieldPortrait ? Math.round(newH * 0.24) : 72, 34);
     START_SLOTS = computeStartSlots(newW, newH, mobile);
-    // Al girar o cambiar la zona segura, nada queda tras el panel:
-    // barcos, boyas y rocas ya colocados bajan al techo jugable.
+    // Al girar, barcos, boyas y rocas ya colocados quedan dentro
+    // del campo con su margen superior.
     if (mobile) {
       if (typeof racers !== "undefined" && racers) {
         racers.forEach(function (r) { if (r.y < playTopY) r.y = playTopY; });
@@ -3919,14 +3959,13 @@
           }
           if (!ok) continue;
           if (!avoidFieldSpot(x, y)) placed = [Math.round(x), Math.round(y)];
-          // La reserva de zona vale bajo la rosa, nunca bajo el
-          // panel: si la zona solo ofrece sitio tras el HUD, el
-          // intento se descarta y se genera otro mapa.
+          // La reserva de zona vale bajo la rosa, nunca fuera del
+          // campo: el panel va en su franja y no tapa mar.
           else if (!fallback && !(mobileField && y < hudBottomY + 26)) {
             fallback = [Math.round(x), Math.round(y)];
           }
         }
-        // Sin sitio libre en la zona: vale bajo la rosa/HUD
+        // Sin sitio libre en la zona: vale bajo la rosa
         // semitransparente antes que caer a la reserva repetida.
         if (!placed) placed = fallback;
         if (placed) points.push(placed); else cellOk = false;
@@ -3970,8 +4009,8 @@
         var rx = 46 + rand() * (W - 92), ry = 46 + rand() * (H - 92);
         var rr = 11 + Math.round(rand() * 8);
         // Área evitada también como preferencia: solo se acepta
-        // bajo rosa/HUD si ya van muchos intentos sin sitio libre.
-        if (mobileField && ry < hudBottomY + 26) continue; // nunca tras el panel
+        // bajo la rosa si ya van muchos intentos sin sitio libre.
+        if (mobileField && ry < hudBottomY + 26) continue; // entera dentro del campo
         if (avoidFieldSpot(rx, ry) && rtries < 300) continue;
         var rok = true, j;
         for (j = 0; j < buoys.length && rok; j++) {
@@ -4207,7 +4246,14 @@
     document.getElementById("pause").hidden = true;
     document.getElementById("modeMenu").hidden = true;
     document.getElementById("taller").hidden = true;
-    fitField(); // panel ya visible: techo jugable medido de verdad
+    fitField(); // franjas visibles: el campo ya tiene su alto de regata
+    // El mapa se generó con el campo a alto completo de menú; se
+    // regenera con la misma semilla sobre la geometría real de la
+    // regata (panel y clasificación fuera), sin comprimirlo.
+    seedRand(mapSeed);
+    var raceMap = generateMap();
+    BUOYS = raceMap.buoys; ROCKS = raceMap.rocks; currentMapLength = raceMap.length;
+    resetRace();
     if (gameMode === "single" && pendingSeed && pendingSeed === mapSeed) {
       pendingSeed = null;
       refreshSeedUi();
@@ -6212,7 +6258,7 @@
         " · Llevas " + champPoints[selectedIdx] + " PTS" + (boat2 ? " · J2 " + champPoints[selected2Idx] + " PTS" : "") + " · Navegación: " + document.getElementById("sailPoint").textContent + ". El viento te espera. Más o menos.";
       document.getElementById("pause").hidden = false; clearInput(); stopMusic();
     }
-    else if (state === "paused") { state = "playing"; document.getElementById("pause").hidden = true; clearInput(); startMusic(); }
+    else if (state === "paused") { state = "playing"; document.getElementById("pause").hidden = true; fitField(); clearInput(); startMusic(); }
   }
   document.getElementById("pauseBtn").addEventListener("click", function (e) { e.currentTarget.blur(); togglePause(); });
   document.getElementById("resumeBtn").addEventListener("click", function (e) { e.currentTarget.blur(); togglePause(); });
