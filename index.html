@@ -1736,6 +1736,40 @@
   html.is-mobile.is-landscape #modeMenu .mode-btn{min-height:50px}
   html.is-mobile.is-landscape #modeMenu h1{font-size:19px}
   html.is-mobile.is-landscape #modeMenu .tagline{display:none}
+
+  /* ---------- móvil 17 dic (10): botones de modo sin estado pillado ----------
+     En táctil, iOS deja :hover pegado tras tocar y el cursor de
+     selección (mode-selected) quedaba en rojo al volver al menú.
+     En móvil ningún botón de modo conserva fondo rojo, borde
+     amarillo ni desplazamiento: solo :active da respuesta mientras
+     el dedo está encima. En escritorio hover/foco/teclado intactos. */
+  html.is-mobile #modeMenu .mode-btn{-webkit-tap-highlight-color:transparent}
+  html.is-mobile #modeMenu .mode-btn.mode-selected,
+  html.is-mobile #modeMenu .mode-btn:hover,
+  html.is-mobile #modeMenu .mode-btn:focus-visible{
+    background:#0b1e4b; border-color:#1d3f8f;
+    box-shadow:0 6px 0 #040a20; transform:none;
+  }
+  html.is-mobile #modeMenu .mode-btn.mode-selected::before,
+  html.is-mobile #modeMenu .mode-btn:hover::before,
+  html.is-mobile #modeMenu .mode-btn:focus-visible::before{
+    color:transparent; animation:none;
+  }
+  html.is-mobile #modeMenu .mode-btn.mode-selected .mode-desc,
+  html.is-mobile #modeMenu .mode-btn:hover .mode-desc,
+  html.is-mobile #modeMenu .mode-btn:focus-visible .mode-desc{color:#a9ccff}
+  html.is-mobile #modeMenu .mode-btn:active{
+    background:#e63946; border-color:#ffd23f;
+    transform:translateY(4px); box-shadow:0 2px 0 #7d1620;
+  }
+  @media (hover:none){
+    .mode-btn:hover:not(:active){
+      background:#0b1e4b; border-color:#1d3f8f;
+      box-shadow:0 6px 0 #040a20; transform:none;
+    }
+    .mode-btn:hover:not(:active)::before{color:transparent; animation:none}
+    .mode-btn:hover:not(:active) .mode-desc{color:#a9ccff}
+  }
 </style>
 </head>
 <body>
@@ -4136,6 +4170,9 @@
     });
     document.getElementById("modeMenu").hidden = false;
     state = "mode";
+    // Sin foco heredado: en táctil el botón tocado no debe reaparecer
+    // marcado al volver al menú.
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     refreshContinueChamp();
     if (typeof refreshModeSelection === "function") refreshModeSelection();
     renderRecords();
@@ -4196,25 +4233,37 @@
     modeSelIdx = ((i % vis.length) + vis.length) % vis.length;
     refreshModeSelection();
   }
-  function activateModeSelection() {
-    var el = visibleModeBtns()[modeSelIdx];
+  function activateModeEl(el) {
     if (!el) return;
     if (el.id === "modeTallerBtn") openTaller("mode");
     else if (el.id === "continueChampBtn") continueChampionship();
     else chooseMode({ modeSingleBtn: "single", modeDuoBtn: "duo", modeChampBtn: "champ" }[el.id]);
   }
+  function activateModeSelection() {
+    activateModeEl(visibleModeBtns()[modeSelIdx]);
+  }
+  // El cursor de selección es de ratón/teclado. En táctil, tocar un
+  // botón disparaba mouseenter+focus y dejaba mode-selected pegado
+  // en rojo al volver al menú: ahí solo se activa el botón tocado.
+  var finePointerMq = window.matchMedia("(hover: hover) and (pointer: fine)");
   modeBtnEls.forEach(function (el) {
     function selectThis() {
       var vis = visibleModeBtns();
       var i = vis.indexOf(el);
       if (i >= 0) setModeSelection(i);
     }
-    el.addEventListener("mouseenter", selectThis);
-    el.addEventListener("focus", selectThis);
+    el.addEventListener("mouseenter", function () {
+      if (finePointerMq.matches) selectThis();
+    });
+    el.addEventListener("focus", function () {
+      // Foco de teclado (Tab) sí mueve el cursor; el foco que deja
+      // un toque no es :focus-visible y no debe marcar selección.
+      if (finePointerMq.matches || el.matches(":focus-visible")) selectThis();
+    });
     el.addEventListener("click", function (e) {
       e.currentTarget.blur();
-      selectThis();
-      activateModeSelection();
+      if (finePointerMq.matches) selectThis();
+      activateModeEl(el);
     });
   });
   refreshContinueChamp();
