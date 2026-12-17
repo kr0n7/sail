@@ -3950,13 +3950,23 @@
      Nada suena (ni se crea el contexto) hasta la primera interacción
      del usuario: audioUnlocked solo pasa a true con un toque o una
      tecla, que es lo que exigen los navegadores y lo decente. */
-  var audio = null, musicGain = null, soundOn = true, audioUnlocked = false;
+  var audio = null, musicGain = null, menuMusicGain = null, raceMusicGain = null;
+  var soundOn = true, audioUnlocked = false;
   function ensureAudio() {
     if (!audio) {
       audio = new (window.AudioContext || window.webkitAudioContext)();
+      // Un bus por tema y un master común: el botón de sonido y la
+      // pausa mandan sobre los dos, y el cambio menú/regata se hace
+      // cruzando los buses sin cortar ninguna nota ya planificada.
       musicGain = audio.createGain();
       musicGain.gain.value = 0.9;
       musicGain.connect(audio.destination);
+      menuMusicGain = audio.createGain();
+      menuMusicGain.gain.value = 0.0001;
+      menuMusicGain.connect(musicGain);
+      raceMusicGain = audio.createGain();
+      raceMusicGain.gain.value = 0.0001;
+      raceMusicGain.connect(musicGain);
     }
     if (audio.state === "suspended") {
       var p = audio.resume();
@@ -4038,11 +4048,15 @@
     } catch (e) { /* sin sonido, sin drama */ }
   }
 
-  /* Melodía marinera original en bucle: 8 compases de 6/8 (48 pasos),
-     onda cuadrada con bajo y arpegio, a volumen bajo para que acompañe
-     sin tapar los efectos. Notas MIDI; null = silencio.
-     Armonía: Re - Sol - Re - La / Re - Sol - La - Re. */
-  var MUSIC_STEP = 0.185; // segundos por corchea
+  /* Dos temas originales generados por código, sin ficheros:
+     - Regata: la marinera de siempre, 8 compases de 6/8, onda
+       cuadrada con bajo y arpegio. Armonía Re-Sol-Re-La / Re-Sol-La-Re.
+     - Menús: la misma mar en calma, más lenta y espaciada, melodía
+       triangular y arpegio apenas insinuado. Armonía
+       Re-Si menor-Sol-La / Re-Si menor-La-Re, para que el cruce
+       entre temas no choque de tonalidad.
+     Notas MIDI; null = silencio. */
+  var MUSIC_STEP = 0.185; // regata: segundos por corchea
   var MELODY = [
     66, 69, 74, 73, 71, 69,   // Re:  fa# la re' do#' si la
     71, 74, 71, 67, 69, 71,   // Sol: si re' si sol la si
@@ -4057,64 +4071,145 @@
   var CHORD_D = { root: 50, fifth: 57, arp: [62, 66, 69] };
   var CHORD_G = { root: 43, fifth: 50, arp: [59, 62, 67] };
   var CHORD_A = { root: 45, fifth: 52, arp: [57, 61, 64] };
+  var CHORD_BM = { root: 47, fifth: 54, arp: [59, 62, 66] };
   var CHORDS = [CHORD_D, CHORD_G, CHORD_D, CHORD_A,
                 CHORD_D, CHORD_G, CHORD_A, CHORD_D];
   var ARP_PATTERN = [0, 1, 2, 1, 2, 1];
-  var musicTimer = null, musicStep = 0, musicNextTime = 0;
+
+  var MENU_STEP = 0.31; // menús: corchea ancha, balanceo de puerto
+  var MENU_MELODY = [
+    74, null, 71, null, 69, null,  // Re:  re' ... si ... la
+    71, null, 74, null, 66, null,  // Si menor
+    67, null, 71, null, 74, null,  // Sol
+    73, null, 71, null, 69, null,  // La
+    74, null, 71, null, 69, null,  // Re
+    66, null, 71, null, 74, null,  // Si menor
+    76, null, 73, null, 71, null,  // La
+    74, null, 69, null, 62, null   // Re:  y a descansar
+  ];
+  var MENU_CHORDS = [CHORD_D, CHORD_BM, CHORD_G, CHORD_A,
+                     CHORD_D, CHORD_BM, CHORD_A, CHORD_D];
+
+  var musicTimer = null, musicMode = null;
+  var raceMusicStep = 0, raceMusicNextTime = 0;
+  var menuMusicStep = 0, menuMusicNextTime = 0;
   function midiFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
-  function musicNote(midi, time, dur, gain) {
+  function musicNote(midi, time, dur, gain, destination, type) {
     var o = audio.createOscillator(), g = audio.createGain();
-    o.type = "square"; o.frequency.value = midiFreq(midi);
+    o.type = type || "square"; o.frequency.value = midiFreq(midi);
     g.gain.setValueAtTime(0.0001, time);
     g.gain.exponentialRampToValueAtTime(gain, time + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
-    o.connect(g); g.connect(musicGain);
+    o.connect(g); g.connect(destination || raceMusicGain);
     o.start(time); o.stop(time + dur + 0.02);
   }
-  function scheduleMusicStep(step, time) {
+  function scheduleRaceStep(step, time) {
     var bar = Math.floor(step / 6), inBar = step % 6, chord = CHORDS[bar];
     var note = MELODY[step];
     if (note !== null) {
-      musicNote(note, time, MUSIC_STEP * 0.92, inBar === 0 ? 0.04 : 0.034);
+      musicNote(note, time, MUSIC_STEP * 0.92, inBar === 0 ? 0.04 : 0.034, raceMusicGain);
     }
     // Bajo de taberna: raíz en los tiempos fuertes, quinta de respuesta.
-    if (inBar === 0 || inBar === 3) musicNote(chord.root, time, MUSIC_STEP * 1.7, 0.03);
-    else if (inBar === 2 || inBar === 5) musicNote(chord.fifth, time, MUSIC_STEP * 0.9, 0.024);
+    if (inBar === 0 || inBar === 3) {
+      musicNote(chord.root, time, MUSIC_STEP * 1.7, 0.03, raceMusicGain);
+    } else if (inBar === 2 || inBar === 5) {
+      musicNote(chord.fifth, time, MUSIC_STEP * 0.9, 0.024, raceMusicGain);
+    }
     // Arpegio suave rellenando, con un saltito de octava antes de cerrar.
     if (inBar > 0) {
       var arpNote = chord.arp[ARP_PATTERN[inBar]] + (inBar === 4 ? 12 : 0);
-      musicNote(arpNote, time, MUSIC_STEP * 0.8, 0.011);
+      musicNote(arpNote, time, MUSIC_STEP * 0.8, 0.011, raceMusicGain);
+    }
+  }
+  function scheduleMenuStep(step, time) {
+    var bar = Math.floor(step / 6), inBar = step % 6, chord = MENU_CHORDS[bar];
+    var note = MENU_MELODY[step];
+    if (note !== null) {
+      // Triangular y larga: flauta de puerto, no trompeta de regata.
+      musicNote(note, time, MENU_STEP * 1.85, 0.036, menuMusicGain, "triangle");
+    }
+    // Bajo escaso: raíz al abrir el compás y quinta a mitad, sin prisa.
+    if (inBar === 0) {
+      musicNote(chord.root, time, MENU_STEP * 2.6, 0.026, menuMusicGain, "triangle");
+    } else if (inBar === 3) {
+      musicNote(chord.fifth, time, MENU_STEP * 2.2, 0.02, menuMusicGain, "triangle");
+    }
+    // Dos notas de arpegio por compás, como cabos contra el mástil.
+    if (inBar === 2 || inBar === 5) {
+      musicNote(chord.arp[inBar === 2 ? 1 : 2], time,
+        MENU_STEP * 1.4, 0.009, menuMusicGain, "sine");
     }
   }
   function musicScheduler() {
-    // Planifica con adelanto sobre el reloj de audio: el bucle no
-    // depende de que el temporizador sea puntual.
-    while (musicNextTime < audio.currentTime + 0.14) {
-      scheduleMusicStep(musicStep, musicNextTime);
-      musicStep = (musicStep + 1) % MELODY.length;
-      musicNextTime += MUSIC_STEP;
+    // Planifica con adelanto sobre el reloj de audio: los bucles no
+    // dependen de que el temporizador sea puntual. Suenan los dos
+    // temas a la vez y manda el bus de cada uno; así el cruce puede
+    // ser un fundido de verdad, sin esperar al final del compás.
+    while (raceMusicNextTime < audio.currentTime + 0.14) {
+      scheduleRaceStep(raceMusicStep, raceMusicNextTime);
+      raceMusicStep = (raceMusicStep + 1) % MELODY.length;
+      raceMusicNextTime += MUSIC_STEP;
+    }
+    while (menuMusicNextTime < audio.currentTime + 0.14) {
+      scheduleMenuStep(menuMusicStep, menuMusicNextTime);
+      menuMusicStep = (menuMusicStep + 1) % MENU_MELODY.length;
+      menuMusicNextTime += MENU_STEP;
     }
   }
+  function desiredMusicMode() {
+    if (state === "countdown" || state === "playing") return "race";
+    // Inicio y pausa en silencio, como siempre; el resto son menús:
+    // modos, barco, taller, hall, instrucciones, fin y podio.
+    if (state === "splash" || state === "paused") return null;
+    return "menu";
+  }
+  function setMusicMode(mode, fresh) {
+    var now = audio.currentTime;
+    // Fundido cruzado de algo menos de un segundo al cambiar de tema;
+    // al arrancar de cero, entrada más breve para no dejar hueco.
+    var tau = fresh ? 0.08 : 0.30;
+    menuMusicGain.gain.cancelScheduledValues(now);
+    raceMusicGain.gain.cancelScheduledValues(now);
+    menuMusicGain.gain.setTargetAtTime(mode === "menu" ? 1 : 0.0001, now, tau);
+    raceMusicGain.gain.setTargetAtTime(mode === "race" ? 1 : 0.0001, now, tau);
+    musicMode = mode;
+  }
   function startMusic() {
-    if (!soundOn || !audioUnlocked || document.hidden || state === "paused" || state === "splash") return;
+    if (!soundOn || !audioUnlocked || document.hidden) return;
+    var mode = desiredMusicMode();
+    if (!mode) { stopMusic(); return; }
     try {
       ensureAudio();
-      if (musicTimer !== null) return; // ya suena: el bucle sigue donde iba
+      if (musicTimer !== null) {
+        if (musicMode !== mode) setMusicMode(mode, false);
+        return; // ya suena: solo cruza de tema si toca
+      }
       var now = audio.currentTime;
       musicGain.gain.cancelScheduledValues(now);
       musicGain.gain.setTargetAtTime(0.9, now, 0.03);
-      musicNextTime = now + 0.06;
+      setMusicMode(mode, true);
+      raceMusicNextTime = now + 0.06;
+      menuMusicNextTime = now + 0.06;
       musicScheduler();
       musicTimer = setInterval(musicScheduler, 25);
     } catch (e) { /* sin música, sin drama */ }
   }
   function stopMusic() {
     if (musicTimer !== null) { clearInterval(musicTimer); musicTimer = null; }
+    musicMode = null;
     if (audio && musicGain) {
       // Rampa corta: calla también lo ya planificado, sin chasquido.
       var now = audio.currentTime;
       musicGain.gain.cancelScheduledValues(now);
       musicGain.gain.setTargetAtTime(0.0001, now, 0.015);
+      if (menuMusicGain) {
+        menuMusicGain.gain.cancelScheduledValues(now);
+        menuMusicGain.gain.setTargetAtTime(0.0001, now, 0.015);
+      }
+      if (raceMusicGain) {
+        raceMusicGain.gain.cancelScheduledValues(now);
+        raceMusicGain.gain.setTargetAtTime(0.0001, now, 0.015);
+      }
     }
   }
   // Primera interacción (y cada una, por si el contexto se durmió):
@@ -4619,6 +4714,7 @@
     if (state !== "playing") return; // los puntos se reparten una sola vez
     var isFinal = gameMode === "champ" && raceNumber >= TOTAL_RACES;
     state = isFinal ? "podium" : "ended";
+    startMusic(); // fin y podio son menú: cruza al tema tranquilo
     clearInput();
     var bonus = 0;
     if (won) { bonus = Math.ceil(timeLeft) * 20; score += bonus; }
@@ -6385,7 +6481,7 @@
     var wrap = el.querySelector(".hall-wrap");
     if (wrap) wrap.scrollTop = 0;
     state = "hall";
-    clearInput(); updateHud();
+    clearInput(); updateHud(); startMusic();
   }
   function closeHall() {
     document.getElementById("hall").hidden = true;
@@ -6408,7 +6504,7 @@
     else if (typeof refreshModeSelection === "function") refreshModeSelection();
     refreshSeedUi();
     renderRecords();
-    clearInput(); updateHud();
+    clearInput(); updateHud(); startMusic();
   }
   function showSplash() {
     ["menu", "end", "podium", "pause", "taller", "modeMenu", "instructions", "hall"].forEach(function (id) {
@@ -6416,7 +6512,7 @@
     });
     document.getElementById("splash").hidden = false;
     state = "splash";
-    clearInput(); updateHud();
+    clearInput(); updateHud(); startMusic(); // inicio en silencio
   }
   document.getElementById("modeHomeBtn").addEventListener("click", function (e) {
     e.currentTarget.blur(); showSplash();
@@ -6725,7 +6821,7 @@
     document.getElementById("taller").hidden = false;
     state = "taller";
     renderTaller();
-    clearInput();
+    clearInput(); startMusic();
   }
   function closeTaller() {
     document.getElementById("taller").hidden = true;
@@ -6735,6 +6831,7 @@
       document.getElementById("podium").hidden = false; state = "podium";
     }
     else showModeMenu();
+    startMusic();
   }
   document.getElementById("endTallerBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openTaller("end"); });
   document.getElementById("podiumTallerBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openTaller("podium"); });
@@ -6750,13 +6847,14 @@
     var el = document.getElementById("instructions");
     el.hidden = false; el.scrollTop = 0;
     state = "instructions";
-    clearInput();
+    clearInput(); startMusic();
   }
   function closeInstructions() {
     document.getElementById("instructions").hidden = true;
     if (instructionsReturn === "menu") { document.getElementById("menu").hidden = false; state = "menu"; }
     else if (instructionsReturn === "pause") { document.getElementById("pause").hidden = false; state = "paused"; }
     else showModeMenu();
+    startMusic(); // si vuelve a pausa, startMusic calla
   }
   document.getElementById("instructionsBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openInstructions("mode"); });
   document.getElementById("menuInstructionsBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openInstructions("menu"); });
