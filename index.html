@@ -2890,7 +2890,7 @@
           <li><b>Timón:</b> gira antes y sale mejor del aproado.</li>
           <li><b>Casco:</b> sube CAS: +25 de integridad máxima y 10 % menos daño por nivel (de serie, CAS 1/2/3 son 75/100/125 de integridad). Se ve la franja dorada.</li>
         </ul>
-        <p>Con el barco ya completo (<b>nivel 12/12</b>, o el barco perfecto), los puntos
+        <p>Con el barco ya completo (<b>nivel 12/12</b>), los puntos
         de taller <b>siguen sumando</b> a su saldo y al hall de la fama. Al reunir
         <b>100 puntos con el barco a tope</b>, gana la marca de <b>◆ leyenda</b>:
         una <b>franja plateada permanente en la vela</b>, visible en selección, regata
@@ -2985,8 +2985,10 @@
     { name: "TAKA-TAK", label: "TAKA-TAK", year: "", hull: "#ff8c1a", dark: "#b35c08", sail: "#fff3d6", accent: "#1d3f8f", pattern: "spots", base:{vel:3,cen:1,man:2,cas:2}, skill: 0.76 },
     { name: "SÍGAME", label: "SÍGAME", year: "", hull: "#ff5d8f", dark: "#b52e5c", sail: "#ffffff", accent: "#ff5d8f", pattern: "band", base:{vel:2,cen:2,man:3,cas:1}, skill: 0.86 },
     { name: "QUESOS PEDRO DÍAZ", label: "QUESOS P. DÍAZ", year: "", hull: "#ffd23f", dark: "#c9a24d", sail: "#fff8dc", accent: "#b33a3a", pattern: "cross", base:{vel:1,cen:3,man:3,cas:2}, skill: 0.93 },
-    // Onceavo barco, secreto: stats perfectos de serie, sin taller.
-    { name: "CALA", label: "CALA", year: "", hull: "#c2185b", dark: "#7d0f3a", sail: "#ffe3ee", accent: "#c2185b", pattern: "cross", base:{vel:6,cen:6,man:6,cas:6}, skill: 0.98, secret: true }
+    // Onceavo barco, secreto: base 3 en todo, la más alta de la
+    // flota. Solo él, con el taller a tope (3+3 en cada stat),
+    // llega a perfecto: 6/6/6/6. Ningún otro barco lo alcanza.
+    { name: "CALA", label: "CALA", year: "", hull: "#c2185b", dark: "#7d0f3a", sail: "#ffe3ee", accent: "#c2185b", pattern: "cross", base:{vel:3,cen:3,man:3,cas:3}, skill: 0.98, secret: true }
   ];
   /* Desbloqueo de la flota para el jugador (los rivales navegan con
      toda la flota desde el principio). De serie solo los tres más
@@ -3477,7 +3479,7 @@
     // para la franja plateada. La marca, una vez ganada, no se pierde.
     FLEET.forEach(function (f, i) {
       var u = out.upgrades[i];
-      var maxed = i === SECRET_IDX || u.vela + u.quilla + u.timon + u.casco >= 12;
+      var maxed = u.vela + u.quilla + u.timon + u.casco >= 12;
       if (maxed) out.legendPoints[i] = Math.max(out.legendPoints[i], out.boatWallet[i]);
       if (out.legendPoints[i] >= LEGEND_POINTS) out.legends[i] = true;
     });
@@ -3509,7 +3511,7 @@
     return "★".repeat(trophyCount(idx));
   }
   function boatMaxed(idx) {
-    return idx === SECRET_IDX || boatLevel(idx) >= 12;
+    return boatLevel(idx) >= 12;
   }
   function legendPoints(idx) { return profile.legendPoints[idx] || 0; }
   function isLegend(idx) { return !!profile.legends[idx]; }
@@ -3584,7 +3586,7 @@
       if (idx === SECRET_IDX) {
         return '<span class="unlock-banner">🔓 ¡BARCO SECRETO DESBLOQUEADO! ' +
           '<b>CALA</b>, antiguo Rosamar de los Montalbán, rival histórico del Pinto. ' +
-          'Stats perfectos: ya puedes elegirlo.</span>';
+          'El único que, con el taller a tope, llega a 6/6/6/6.</span>';
       }
       return '<span class="unlock-banner">🔓 ¡BARCO DESBLOQUEADO! <b>' +
         FLEET[idx].name + '</b> ya se puede elegir.</span>';
@@ -3599,7 +3601,8 @@
   }
   function availableTrophyUpgrades(idx) {
     return UPGRADES.filter(function (u) {
-      return profile.upgrades[idx][u.key] < 3 && FLEET[idx].base[u.stat] < 6;
+      return profile.upgrades[idx][u.key] < 3 &&
+        FLEET[idx].base[u.stat] + profile.upgrades[idx][u.key] < 6;
     });
   }
   // Mejora automática del rival campeón: refuerza su punto más flojo
@@ -3616,7 +3619,8 @@
   }
   function applyBoatUpgrade(idx, key) {
     var u = upgradeByKey(key);
-    if (!u || profile.upgrades[idx][key] >= 3 || FLEET[idx].base[u.stat] >= 6) return false;
+    if (!u || profile.upgrades[idx][key] >= 3 ||
+        FLEET[idx].base[u.stat] + profile.upgrades[idx][key] >= 6) return false;
     profile.upgrades[idx][key]++;
     profile.records.maxLevel = Math.max(profile.records.maxLevel, boatLevel(idx));
     syncLegend(idx, true);
@@ -5986,7 +5990,7 @@
            "<br>CEN " + bar(f.base.cen, up.quilla) +
            "<br>MAN " + bar(f.base.man, up.timon) +
            "<br>CAS " + bar(f.base.cas, up.casco) +
-           "<br>" + (i === SECRET_IDX ? "NV ★ PERFECTO" : "NV " + boatLevel(i) + "/12") +
+           "<br>" + (i === SECRET_IDX && boatLevel(i) >= 12 ? "NV ★ PERFECTO" : "NV " + boatLevel(i) + "/12") +
            " · 🔧" + boatWallet(i) + "p" +
            (championshipStars(i) ? " · " + championshipStars(i) : "") +
            (isLegend(i) ? '<br><span class="legend-mark">◆ LEYENDA</span>'
@@ -6208,7 +6212,7 @@
           (locked ? 'Bloqueado' : 'Desbloqueado') + '">' +
           (locked ? '🔒' : '✓') + '</span>' +
           '<span class="hall-boat-level">' +
-          (secretLocked ? 'NV —' : idx === SECRET_IDX ? 'PERFECTO' : 'NV ' + boatLevel(idx) + '/12') +
+          (secretLocked ? 'NV —' : idx === SECRET_IDX && boatLevel(idx) >= 12 ? 'PERFECTO' : 'NV ' + boatLevel(idx) + '/12') +
           '</span><span class="hall-boat-points">' +
           (secretLocked ? '— PTS' : boatWallet(idx) + ' PTS') + '</span></li>';
       }).join("") + '</ol>';
@@ -6452,7 +6456,7 @@
             '" data-taller-boat="' + i + '">' + f.label +
             (championshipStars(i) ? " " + championshipStars(i) : "") +
             (isLegend(i) ? " ◆" : "") +
-            '<br>' + (i === SECRET_IDX ? "PERFECTO" : "NIVEL " + boatLevel(i)) +
+            '<br>' + (i === SECRET_IDX && boatLevel(i) >= 12 ? "PERFECTO" : "NIVEL " + boatLevel(i)) +
             ' · 🔧 ' + boatWallet(i) + '</button>';
         }).join("") + '</div>';
     }
@@ -6460,7 +6464,7 @@
       var f = FLEET[idx], up = profile.upgrades[idx];
       var freePrize = pendingTrophyUpgrades(idx) > 0;
       var rows = UPGRADES.map(function (u) {
-        var lvl = up[u.key], perfect = f.base[u.stat] >= 6,
+        var lvl = up[u.key], perfect = f.base[u.stat] + lvl >= 6,
             maxed = lvl >= 3 || perfect, cost = maxed ? null : UP_COST[lvl];
         var afford = !maxed && (freePrize || boatWallet(idx) >= cost);
         return '<div class="up-row"><div class="up-info"><b>' + u.name + '</b>' +
