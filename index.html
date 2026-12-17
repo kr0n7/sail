@@ -2658,6 +2658,23 @@
   html.is-mobile #modeMenu .btn-row .btn{height:44px; min-height:44px}
   html.is-mobile.is-landscape #modeMenu .mode-btn{min-height:42px}
   html.is-mobile.is-landscape #modeMenu .btn-row .btn{height:40px; min-height:40px}
+
+  /* ---------- botón largo 2P y «...» junto a la vela ----------
+     El botón es flex en fila: las dos líneas de «SIGUIENTE:
+     JUGADOR 2» quedaban lado a lado, encogidas y saliéndose por
+     ambos lados en la captura. En columna, cada línea entera y
+     centrada, con letra que cabe en la columna más estrecha.
+     Los «...» van al lado de la undécima vela, no debajo. */
+  html.is-mobile #menu #startBtn.long-label{
+    flex-direction:column; gap:1px;
+    font-size:clamp(6px,2.1cqw,9px); line-height:1.3;
+    padding-inline:2px; overflow:hidden;
+  }
+  html.is-mobile #menu #startBtn .start-line{
+    display:block; max-width:100%; white-space:nowrap;
+    text-align:center;
+  }
+  .splash-secret{transform:translateY(-50%)}
 </style>
 </head>
 <body>
@@ -6404,8 +6421,8 @@
     bellSound();
     var secret = document.getElementById("splashSecret");
     var splash = document.getElementById("splash").getBoundingClientRect();
-    secret.style.left = (r.left + r.width / 2 - splash.left) + "px";
-    secret.style.top = (r.bottom - splash.top + 8) + "px";
+    secret.style.left = (r.right - splash.left + 8) + "px";
+    secret.style.top = (r.top + r.height / 2 - splash.top) + "px";
     secret.classList.add("show");
     clearTimeout(splashSecretTimer);
     splashSecretTimer = setTimeout(function () {
