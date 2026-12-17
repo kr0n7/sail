@@ -66,9 +66,9 @@ Si ganas tú, eliges la mejora gratuita en la pantalla de podio; si sales sin el
 
 ## Hall de la fama
 
-Desde la selección de modo, el botón **★ FAMA** abre el hall de la fama local: mejores tiempos con su barco, victorias, podios, mejor puesto, regatas, Carabelas ganadas y mejor resultado en el campeonato, récord de puntos, puntos de taller de la flota, barcos desbloqueados y la lista completa de la flota con estrellas ★, trofeos, nivel y puntos por barco. El barco secreto sigue saliendo como **?** con candado hasta desbloquearlo.
+Desde la selección de modo, **★ Hall de la fama** abre tus récords: mejores tiempos con su barco, victorias, podios, mejor puesto, regatas, Carabelas ganadas y mejor resultado en el campeonato, récord de puntos, puntos de taller de la flota, barcos desbloqueados y la lista completa de la flota con estrellas ★, trofeos, nivel y puntos por barco. El barco secreto sigue saliendo como **?** con candado hasta desbloquearlo.
 
-Todo vive en `localStorage`, en este navegador: sin cuentas ni servidor, cada jugador tiene su propio hall. Los barcos completos muestran su progreso hacia **◆ leyenda** y, al conseguirla, su marca en la lista.
+Todo tu progreso se guarda en este navegador: mejoras, puntos, barcos desbloqueados, trofeos, récords y la Carabela en curso. Si borras los datos del navegador o juegas en otro navegador o dispositivo, empiezas de cero. Los barcos completos muestran su progreso hacia **◆ leyenda** y, al conseguirla, su marca en la lista.
 
 ## Taller RPG: tu barco progresa
 
@@ -128,7 +128,7 @@ Cada regata genera un **mapa al azar**: boyas y entre **3 y 5 rocas** con distan
 
 Para la revancha, abre un enlace con semilla, por ejemplo `https://kr0n7.github.io/sail/?semilla=832681`: al entrar, la semilla queda lista para la próxima regata 1P y se consume al zarpar. Sin enlace, el mapa sale al azar.
 
-Al terminar una regata o el campeonato, el botón **Compartir** manda tu puesto, tiempo, **clasificación completa**, semilla y enlace directo de revancha (o lo copia al portapapeles si el navegador no ofrece compartir). No hay historial compartido en un servidor ni cuentas: la clasificación viaja en el texto compartido y el enlace reproduce el mapa en el navegador de quien lo abre.
+Al terminar una regata o el campeonato, el botón **Compartir** manda tu puesto, tiempo, **clasificación completa**, semilla y enlace directo de revancha (o lo copia al portapapeles si el navegador no ofrece compartir). La clasificación viaja en el texto compartido y el enlace reproduce el mapa para quien lo abra.
 
 ## Controles
 
@@ -150,7 +150,7 @@ Chiptune marinera original generada por código con WebAudio, sin ficheros de au
 
 ## Tecnología
 
-Un solo `index.html` autocontenido: HTML, CSS y JavaScript sin dependencias, sin build y sin servidor. Gráficos en canvas con pixel art dibujado por código, física de vela con polar de velocidad por ángulo al viento, viento con deriva lenta, régimen y rachas, rivales con IA de bordos a barlovento, y progreso guardado en `localStorage`. El manifiesto y el icono permiten instalarlo como aplicación web.
+Un solo `index.html` autocontenido: HTML, CSS y JavaScript sin dependencias ni build. Gráficos en canvas con pixel art dibujado por código, física de vela con polar de velocidad por ángulo al viento, viento con deriva lenta, régimen y rachas, rivales con IA de bordos a barlovento, y progreso guardado en el navegador. El manifiesto y el icono permiten instalarlo como aplicación web.
 
 ## Ejecutar en local
 

@@ -2791,7 +2791,7 @@
     <div class="overlay" id="hall" hidden>
       <div class="hall-wrap">
         <h2>★ HALL DE LA FAMA</h2>
-        <p class="hall-sub">Récords de este navegador · sin cuentas ni servidor</p>
+        <p class="hall-sub">Tus récords y tu flota</p>
         <div class="hall-grid" id="hallSummary"></div>
         <section class="hall-section" aria-labelledby="hallTimesTitle">
           <h3 id="hallTimesTitle">MEJORES TIEMPOS</h3>
@@ -2947,8 +2947,8 @@
         de vez en cuando, pero si quedan aproados dejan caer la proa, recuperan
         arrancada y vuelven a la pelea; y pelean la posición de cerca, con montoneras. Al terminar una regata o la Carabela puedes <b>compartir tu
         resultado</b> con puesto, tiempo, <b>clasificación completa</b> y un enlace directo
-        con la semilla para la revancha. No hay historial compartido en un servidor:
-        la clasificación viaja en el texto que compartes y el enlace reproduce el mapa.</p>
+        con la semilla para la revancha: la clasificación viaja en el texto que
+        compartes y el enlace reproduce el mapa para quien lo abra.</p>
 
         <h3>TALLER RPG Y MEJORAS</h3>
         <p>Según tu puesto ganas <b>puntos de taller</b> (12-10-8-7-6-5-4-3-2-1, distintos de los
@@ -2985,6 +2985,9 @@
         mejores tiempos, victorias, podios, mejor puesto, puntos, barcos desbloqueados
         y Carabelas con sus estrellas por barco. Los barcos completos muestran también
         su camino a <b>◆ leyenda</b> (100 puntos a tope) y su franja plateada.</p>
+        <p><b>Tu progreso se guarda en este navegador:</b> mejoras, puntos, barcos
+        desbloqueados, trofeos, récords y la Carabela en curso. Si borras los datos
+        del navegador o juegas en otro navegador o dispositivo, empiezas de cero.</p>
 
         <h3>CONTROLES</h3>
         <ul>
@@ -3857,8 +3860,7 @@
   }
 
   /* Compartir resultado: Web Share si el navegador lo ofrece; si no,
-     copiar al portapapeles y avisar en la propia pantalla. Sin
-     servidor ni cuentas no hay historial compartido: la
+     copiar al portapapeles y avisar en la propia pantalla. La
      clasificación completa viaja en el propio texto y el enlace
      lleva la semilla para reproducir mapa y parrilla en 1P. */
   function buildShareText(o) {
