@@ -15,7 +15,7 @@ Sin instalar nada, en escritorio y en móvil. El juego detecta si entras desde u
 La 1.0 incluye:
 
 - **Física de vela de verdad**: velocidad por ángulo al viento, viradas que cuestan arrancada, zona muerta de proa al viento y quedarse aproado como problema real. El viento rola despacio, entra a rachas, lleva sus nombres mediterráneos y se anuncia con previsión de rolada.
-- **La flota de Santa Lucía**: los diez barcos de vela latina de 21 palmos, cada uno con su casco, su vela, sus estadísticas de serie y su carácter; los rivales navegan con la misma física y distinta pericia.
+- **La flota de Santa Lucía**: los diez barcos de vela latina de 21 palmos, cada uno con su casco, su vela, sus estadísticas de serie y su carácter; los rivales navegan con la misma física y distinta pericia. Para el jugador se desbloquean ganando cosas, desde los tres más humildes, con un onceavo barco secreto de estadísticas perfectas.
 - **Modos completos**: 1 jugador, 2 jugadores en pantalla compartida con timones propios en móvil, y campeonato de 10 regatas con podio que se guarda solo para continuar donde lo dejaste.
 - **Taller RPG por barco**: puntos y mejoras pertenecen al barco, no al patrón, y se conservan entre modos. Vela, quilla, timón y casco en niveles 0 a 3, con estadísticas base bajas (VEL, CEN, MAN y CAS) que solo crecen en el taller.
 - **Mapas con semilla**: boyas y entre 3 y 5 rocas al azar en cada regata; misma semilla, mismo mapa, para la revancha. El resultado se puede compartir con puesto, tiempo y semilla.
@@ -52,10 +52,16 @@ En la esquina del campo, la flecha amarilla y las olas marcan hacia dónde sopla
 |---|---|
 | **1 jugador** | Una regata contra los otros nueve barcos de la flota. |
 | **2 jugadores** | Pantalla compartida y mismo viento, con ocho rivales. Cada uno elige barco, incluso el mismo. |
-| **Campeonato** | 10 regatas con mapa nuevo en cada una, puntos acumulados, taller entre regatas y entrega de premios con podio para los tres primeros. Se guarda solo: si cierras a mitad, al volver puedes continuar donde lo dejaste. |
+| **Campeonato** | 10 regatas con mapa nuevo en cada una, puntos acumulados, taller entre regatas y entrega de premios con podio para los tres primeros. Se guarda solo: si cierras a mitad, al volver puedes continuar donde lo dejaste. El ganador se lleva el Trofeo Carabela de Plata. |
 | **Taller** | Mejora tus barcos con los puntos ganados en regata. |
 
 Según el puesto se suman **25-18-15-12-10-8-6-4-2-1** puntos. En campeonato se acumulan regata a regata, con desempate por victorias, podios y último puesto. Tus récords (mejor tiempo, victorias y nivel máximo de flota) se guardan en el navegador.
+
+### Trofeo Carabela de Plata
+
+El barco ganador del campeonato se lleva el **Trofeo Carabela de Plata**, el título principal de regularidad de la vela latina de 21 palmos del CN Santa Lucía: **vela dorada permanente** —con su patrón y su acento propios encima, para seguir reconociéndolo—, **una estrella ★ por cada campeonato ganado**, visible junto a su nombre en regata, en la selección y en el taller, y **+1 nivel de taller gratis**. Trofeos y estrellas se acumulan y se guardan por barco en el navegador.
+
+Si ganas tú, eliges la mejora gratuita en la pantalla de podio; si sales sin elegir, queda pendiente y se canjea gratis en el taller de ese barco. Si gana un rival, su barco recibe la vela dorada, la estrella y la mejora automática en su punto más flojo, y navega con ella en las siguientes regatas.
 
 ## Taller RPG: tu barco progresa
 
@@ -69,6 +75,24 @@ Cada regata da puntos de taller según el puesto (12-10-8-7-6-5-4-3-2-1, distint
 - **Quilla**: mejor ceñida y menos abatimiento.
 - **Timón**: gira antes y sale mejor del aproado.
 - **Casco**: sube CAS, +25 de integridad máxima y 10 % menos daño por nivel (un CAS 2 pasa de 100 a 175; en nivel 3, un golpe típico de roca baja de 26 a 18 y un abordaje de 8 a 6). Se ve la franja dorada.
+
+## Desbloqueo de barcos
+
+Al principio solo puedes elegir los tres barcos más humildes de la flota: **Temporal, Taka-Tak y Sígame**. El resto aparece en la selección con candado 🔒 y la pista de cómo se gana, de débil a fuerte:
+
+| Barco | Se desbloquea |
+|---|---|
+| Tramontana | Podio en una regata |
+| Gavira | Ganar una regata |
+| Pinto | 3 podios en regata |
+| Perla Negra | Ganar 3 regatas |
+| Gitano | Podio en un campeonato |
+| Flecha | Ganar un campeonato |
+| Quesos Pedro Díaz | Ganar el campeonato con 3 barcos distintos |
+
+Los rivales navegan con toda la flota desde el primer día; el candado es solo para elegir barco. El desbloqueo se anuncia al terminar la regata o el campeonato y queda guardado en el navegador. Si ya tenías un barco mejorado, con puntos o con trofeos de antes de este sistema, sigue siendo tuyo.
+
+Y hay un **onceavo barco secreto**: en la selección sale con **?** y candado, sin nombre ni estadísticas. Es el **Cala**, antiguo Rosamar de los Montalbán, rival histórico del Pinto, con estadísticas perfectas de serie (VEL, CEN, MAN y CAS a 6/6, sin taller que lo mejore). Se consigue **ganando un campeonato con cada uno de los diez barcos** como mínimo. Al elegirlo sustituye a un rival en la parrilla, que sigue siendo de diez en una línea.
 
 ## La flota
 
@@ -87,7 +111,7 @@ Diez barcos de la vela latina de 21 palmos del CN Santa Lucía, cada uno con su 
 | Sígame | | 1 | Maniobrable y constante |
 | Quesos Pedro Díaz | | 2 | Ceñida y maniobra, lento de serie |
 
-Los rivales navegan con la misma física, sus estadísticas de serie y distinta pericia: unos ciñen finos, otros viran tarde o llevan el rumbo imperfecto y se despistan de vez en cuando, sin ser imposibles. Si quedan aproados, dejan caer la proa por la banda de caída, recuperan arrancada y vuelven a la pelea, también pegados a un borde.
+Los rivales navegan con la misma física, las mejoras de su barco y distinta pericia: unos ciñen finos, otros viran tarde o llevan el rumbo imperfecto y se despistan de vez en cuando, sin ser imposibles. Si quedan aproados, dejan caer la proa por la banda de caída, recuperan arrancada y vuelven a la pelea, también pegados a un borde.
 
 ## Mapas con semilla
 
