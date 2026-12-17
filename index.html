@@ -2933,7 +2933,7 @@
       <button class="press-start" id="pressStartBtn"><span class="blink">▶ PRESS START</span></button>
       <p class="splash-hint">1P · 2P · CARABELA DE PLATA · TALLER RPG</p>
       <p class="splash-secret" id="splashSecret" aria-hidden="true">...</p>
-      <p class="splash-version" aria-label="Versión 1.1.0">v1.1.0</p>
+      <p class="splash-version" aria-label="Versión 1.1.1">v1.1.1</p>
     </div>
 
     <div class="overlay" id="modeMenu" hidden>
@@ -3177,7 +3177,12 @@
           </li>
         </ul>
 
-        <p class="manual-version">SAILMANIAC · v1.1.0</p>
+        <h3>NOVEDADES</h3>
+        <p><b>v1.1.1</b> — Lista de cambios junto a la versión, aquí abajo.</p>
+        <p><b>v1.1.0</b> — La flota tiene memoria: si abordas fuerte o hundes a alguien, te guardan distancia. Rachas visibles, parejas de pique y ceremonia de podio en la Carabela. Tiempo al azar (sol, nublado, lluvia) y parrilla de 4 a 10 barcos: quien no sale, 0 puntos y su motivo en la clasificación; con menos de 4 se cancela. Al terminar, cada barco pone proa al sur, al bar. Medallas de plata y bronce permanentes para 2º y 3º de la Carabela, sin ventaja mecánica. La clasificación final siempre se simula hasta que llega o se hunde toda la flota.</p>
+        <p><b>v1.0.0</b> — Primera versión: Press Start, 1P/2P, Trofeo Carabela de Plata, taller RPG por barco, Hall de la Fama, mapas con código MAPA y flota de vela latina de Santa Lucía.</p>
+
+        <p class="manual-version">SAILMANIAC · v1.1.1</p>
 
         <div class="manual-back"><button class="btn secondary back" id="instructionsBackBtn">◀ VOLVER</button></div>
       </div>
@@ -5335,9 +5340,9 @@
         // Premio de esta Carabela, solo si se concedió al cerrarla:
         // el re-render (taller, mejora) lo repite, no lo reconcede.
         (lastChampionshipPrize && lastChampionshipPrize.silverIdx === idx
-          ? '<span class="podium-medal">🥈 MEDALLA PLATA</span>'
+          ? '<span class="podium-medal">🥈 PLATA</span>'
           : lastChampionshipPrize && lastChampionshipPrize.bronzeIdx === idx
-          ? '<span class="podium-medal">🥉 MEDALLA BRONCE</span>'
+          ? '<span class="podium-medal">🥉 BRONCE</span>'
           : '<span class="podium-medal" aria-hidden="true">&nbsp;</span>') +
         '</div>' +
         '<div class="podium-block" aria-hidden="true">' + place + '</div>' +
