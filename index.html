@@ -357,6 +357,9 @@
      de campeón. Se gana con puntos de un barco ya completo. */
   .boat-opt .legend-stripe { display:none; fill:#e8eef7; stroke:#8fa3bf; stroke-width:.35; }
   .boat-opt.legend .legend-stripe { display:block; }
+  .legend-notches { fill:none; stroke:#07122e; stroke-width:.42; stroke-linecap:round; }
+  .boat-opt .legend-notches { display:none; }
+  .boat-opt.legend .legend-notches { display:block; }
   .boat-opt.legend { box-shadow:0 5px 0 #040a20, inset 0 0 0 2px #c9d6e8; }
   .legend-mark { color:#e8eef7; }
   /* Desbloqueo de flota: bloqueado se ve, con candado y pista, pero
@@ -2946,7 +2949,8 @@
         12-10-8-7-6-5-4-3-2-1. Mejora <b>vela, quilla, timón y casco</b> en tres niveles,
         por <b>10, 20 y 30</b> puntos. Las mejoras son del barco y se conservan en todos los modos.</p>
         <p>Con el barco a tope, los puntos siguen sumando. Al reunir <b>100</b>, gana la
-        <b>◆ leyenda</b>: una franja plateada permanente en la vela.</p>
+        <b>◆ leyenda</b>: una franja plateada permanente en la vela. Cada <b>250</b> puntos
+        más, una muesca nueva en la franja.</p>
 
         <h3>CARABELA Y HALL DE LA FAMA</h3>
         <p>En la Carabela sumas puntos por puesto en cada regata. El campeón se lleva
@@ -3367,7 +3371,10 @@
   var UP_COST = [10, 20, 30];
   // Leyenda: 100 puntos de taller reunidos con el barco ya completo
   // (unas 9 victorias o 17 regatas medias a tope). Marca permanente.
+  // Los puntos sobrantes siguen sumando sin techo: cada 250 extra
+  // sobre esos 100 añade una muesca a la franja plateada.
   var LEGEND_POINTS = 100;
+  var LEGEND_NOTCH_POINTS = 250;
   // Puntos de taller por puesto, separados de los del campeonato:
   // ganar da para una mejora inicial y sobran 2; completar un barco
   // cuesta 240 puntos (20 regatas ganando, 40 quedando quinto).
@@ -3408,6 +3415,7 @@
                 // marca permanente al llegar a LEGEND_POINTS.
                 legendPoints: FLEET.map(function () { return 0; }),
                 legends: FLEET.map(function () { return false; }),
+                legendNotches: FLEET.map(function () { return 0; }),
                 // Buzo oficial: marca permanente del barco que se ha
                 // hundido tres veces en una misma Carabela.
                 divers: FLEET.map(function () { return false; }),
@@ -3459,6 +3467,9 @@
     }
     if (Array.isArray(raw.legends)) {
       FLEET.forEach(function (f, i) { if (raw.legends[i]) out.legends[i] = true; });
+    }
+    if (Array.isArray(raw.legendNotches)) {
+      FLEET.forEach(function (f, i) { out.legendNotches[i] = cleanCount(raw.legendNotches[i]); });
     }
     if (Array.isArray(raw.divers)) {
       FLEET.forEach(function (f, i) { if (raw.divers[i]) out.divers[i] = true; });
@@ -3534,6 +3545,10 @@
       var maxed = u.vela + u.quilla + u.timon + u.casco >= 12;
       if (maxed) out.legendPoints[i] = Math.max(out.legendPoints[i], out.boatWallet[i]);
       if (out.legendPoints[i] >= LEGEND_POINTS) out.legends[i] = true;
+      // Muescas ya ganadas antes de existir el contador: se derivan
+      // de los puntos guardados y quedan persistidas en el perfil.
+      out.legendNotches[i] = Math.max(out.legendNotches[i],
+        Math.floor(Math.max(0, out.legendPoints[i] - LEGEND_POINTS) / LEGEND_NOTCH_POINTS));
     });
     return out;
   }
@@ -3567,18 +3582,46 @@
   }
   function legendPoints(idx) { return profile.legendPoints[idx] || 0; }
   function isLegend(idx) { return !!profile.legends[idx]; }
+  // Muescas de la franja: una por cada 250 puntos extra sobre los
+  // 100 de leyenda, sin techo. El contador guardado manda si es mayor
+  // (marca permanente), los puntos mandan si han seguido sumando.
+  function legendNotches(idx) {
+    var earned = Math.floor(Math.max(0, legendPoints(idx) - LEGEND_POINTS) /
+                            LEGEND_NOTCH_POINTS);
+    return Math.max((profile.legendNotches && profile.legendNotches[idx]) || 0, earned);
+  }
+  function legendNotchMarks(idx) {
+    var n = legendNotches(idx);
+    if (!n) return "";
+    return n <= 5 ? " " + "▮".repeat(n) : " ▮×" + n;
+  }
+  function legendNextNotchIn(idx) {
+    var extra = Math.max(0, legendPoints(idx) - LEGEND_POINTS);
+    return LEGEND_NOTCH_POINTS - (extra % LEGEND_NOTCH_POINTS);
+  }
   function isDiver(idx) { return !!(profile.divers && profile.divers[idx]); }
   var lastLegends = [];
+  var lastLegendNotches = [];
   function syncLegend(idx, announce) {
     if (boatMaxed(idx) && legendPoints(idx) < boatWallet(idx)) {
       profile.legendPoints[idx] = boatWallet(idx);
     }
+    var gained = false;
     if (!profile.legends[idx] && legendPoints(idx) >= LEGEND_POINTS) {
       profile.legends[idx] = true;
+      gained = true;
       if (announce && lastLegends.indexOf(idx) < 0) lastLegends.push(idx);
-      return true;
     }
-    return false;
+    var notches = legendNotches(idx);
+    if (notches > ((profile.legendNotches && profile.legendNotches[idx]) || 0)) {
+      profile.legendNotches[idx] = notches;
+      gained = true;
+      if (announce && lastLegends.indexOf(idx) < 0 &&
+          !lastLegendNotches.some(function (e) { return e.idx === idx; })) {
+        lastLegendNotches.push({ idx: idx, notches: notches });
+      }
+    }
+    return gained;
   }
   // Los puntos de un barco completo no se pierden: siguen en su saldo,
   // cuentan en el hall y empujan hacia la marca de leyenda.
@@ -3588,13 +3631,18 @@
     return syncLegend(idx, true);
   }
   function legendBannerHtml() {
-    if (!lastLegends.length) return "";
-    var html = lastLegends.map(function (idx) {
+    if (!lastLegends.length && !lastLegendNotches.length) return "";
+    var parts = lastLegends.map(function (idx) {
       return '<span class="unlock-banner">◆ ¡LEYENDA! <b>' + FLEET[idx].name +
         '</b> gana la franja plateada permanente en la vela.</span>';
-    }).join("<br>");
+    }).concat(lastLegendNotches.map(function (e) {
+      return '<span class="unlock-banner">◆ <b>' + FLEET[e.idx].name +
+        '</b> suma una muesca a su franja plateada (' + e.notches +
+        (e.notches === 1 ? " muesca" : " muescas") + ').</span>';
+    }));
     lastLegends = [];
-    return "<br>" + html;
+    lastLegendNotches = [];
+    return "<br>" + parts.join("<br>");
   }
   function isUnlocked(idx) { return !!profile.unlocked[idx]; }
   function champWinBoats() {
@@ -4874,12 +4922,13 @@
         '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' +
         '<rect x="7" y="1" width="2" height="10" fill="#8a5a2b"/>' +
         '<path d="M9 2 L14 10 L9 10 Z" fill="' + (trophyCount(idx) ? "#f7c948" : f.sail) + '"/>' +
-        (isLegend(idx) ? '<path d="M9 7.4 L12.6 10 L9 10 Z" fill="#e8eef7" stroke="#8fa3bf" stroke-width=".35"/>' : '') +
+        (isLegend(idx) ? '<path d="M9 7.4 L12.6 10 L9 10 Z" fill="#e8eef7" stroke="#8fa3bf" stroke-width=".35"/>' +
+          legendNotchSvg(idx) : '') +
         '<path d="M9 5 L12 10 L9 10 Z" fill="' + f.accent + '"/>' +
         '<path d="M7 4 L3 10 L7 10 Z" fill="' + f.accent + '"/>' +
         '<path d="M2 11 L14 11 L12 14 L4 14 Z" fill="' + f.hull + '"/></svg>' +
         '<div class="podium-name">' + f.name + (championshipStars(idx) ? " " + championshipStars(idx) : "") +
-        (isLegend(idx) ? ' <span class="legend-mark">◆</span>' : '') + '</div>' +
+        (isLegend(idx) ? ' <span class="legend-mark">◆' + legendNotchMarks(idx) + '</span>' : '') + '</div>' +
         '<div class="podium-pts">' + champPoints[idx] + ' PTS</div>' +
         '<div class="podium-wins">' + (wins ? wins + (wins === 1 ? " VICTORIA" : " VICTORIAS") : "SIN VICTORIAS") +
         (trophyCount(idx) ? " · " + trophyMark(idx) : "") + '</div>' +
@@ -5867,6 +5916,20 @@
     }
   }
 
+  // Muescas sobre la franja plateada en los SVG de selección y podio:
+  // trazos oscuros repartidos por la franja, más juntos cuantas más.
+  function legendNotchSvg(idx) {
+    var n = legendNotches(idx);
+    if (!n) return "";
+    var ticks = "";
+    for (var k = 0; k < n; k++) {
+      var x = 9.45 + (k + 0.5) * (2.7 / n);
+      var yTop = 7.4 + (x - 9) * (2.6 / 3.6) + 0.25;
+      ticks += '<path d="M' + x.toFixed(2) + ' ' + yTop.toFixed(2) +
+               ' L' + x.toFixed(2) + ' 9.85"/>';
+    }
+    return '<g class="legend-notches">' + ticks + '</g>';
+  }
   function drawSunkRacer(r) {
     var c = r.fleet, a = r.sinkAnim || 0;
     ctx.save();
@@ -5902,6 +5965,17 @@
       ctx.beginPath();
       ctx.moveTo(-5, 8); ctx.lineTo(r.sinkSide * 6, 11); ctx.lineTo(r.sinkSide * 5, 11); ctx.lineTo(-6, 8);
       ctx.closePath(); ctx.fill();
+      // Muescas: trazos oscuros a lo largo de la franja caída
+      var sunkNotches = legendNotches(r.idx);
+      ctx.strokeStyle = "#07122e"; ctx.lineWidth = 1.1; ctx.lineCap = "round";
+      for (var sn = 0; sn < sunkNotches; sn++) {
+        var st = (sn + 0.5) / sunkNotches;
+        var sx = -3 + st * (r.sinkSide * 11 + 3);
+        ctx.beginPath();
+        ctx.moveTo(sx, 6 + st * 2);
+        ctx.lineTo(sx, 9.4);
+        ctx.stroke();
+      }
     }
     ctx.strokeStyle = "#8a5a2b"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(-3, -14); ctx.lineTo(r.sinkSide * 19, 7); ctx.stroke();
@@ -5986,9 +6060,20 @@
     ctx.moveTo(heelShift * 0.6, -13); ctx.lineTo(boom * 0.55, 9); ctx.lineTo(0, 9);
     ctx.closePath(); ctx.fill();
     if (isLegend(r.idx)) {
-      // Franja plateada de leyenda sobre patrón y vela dorada
+      // Franja plateada de leyenda sobre patrón y vela dorada, con
+      // una muesca oscura por cada 250 puntos extra, repartidas por
+      // el ancho visible de la vela (el recorte hace el resto).
       ctx.fillStyle = "#e8eef7"; ctx.fillRect(-18, 4, 36, 3);
       ctx.fillStyle = "#8fa3bf"; ctx.fillRect(-18, 7, 36, 1);
+      var notches = legendNotches(r.idx);
+      if (notches) {
+        var span = Math.max(6, Math.abs(boom) * 0.72);
+        var x0 = boom * 0.42 - span / 2;
+        ctx.fillStyle = "#07122e";
+        for (var nk = 0; nk < notches; nk++) {
+          ctx.fillRect(x0 + (nk + 0.5) * (span / notches) - 0.55, 4.3, 1.1, 2.4);
+        }
+      }
     }
     ctx.restore();
     // borde de la vela latina y su entena, trazo limpio en grande;
@@ -6037,7 +6122,8 @@
       // Una estrella junto al nombre por campeonato ganado.
       var stars = championshipStars(r.idx);
       var label = (r.isPlayer ? "J1 " : r.isPlayer2 ? "J2 " : "") + r.fleet.label +
-        (stars ? " " + stars : "") + (isLegend(r.idx) ? " ◆" : "");
+        (stars ? " " + stars : "") +
+        (isLegend(r.idx) ? " ◆" + legendNotchMarks(r.idx) : "");
       var half = ctx.measureText(label).width / 2;
       var lx = Math.max(half + 2, Math.min(W - half - 2, r.x));
       var ly = r.y + ((r.isPlayer || r.idx % 2 === 0) ? -24 : 27);
@@ -6248,7 +6334,7 @@
            "<br>" + (i === SECRET_IDX && boatLevel(i) >= 12 ? "NV ★ PERFECTO" : "NV " + boatLevel(i) + "/12") +
            " · 🔧" + boatWallet(i) + "p" +
            (championshipStars(i) ? " · " + championshipStars(i) : "") +
-           (isLegend(i) ? '<br><span class="legend-mark">◆ LEYENDA</span>'
+           (isLegend(i) ? '<br><span class="legend-mark">◆ LEYENDA' + legendNotchMarks(i) + '</span>'
              : boatMaxed(i) ? "<br>◆ " + Math.min(legendPoints(i), LEGEND_POINTS) + "/" + LEGEND_POINTS : "");
   }
   fleetBoatsEl.innerHTML = FLEET.map(function (f, i) {
@@ -6262,6 +6348,7 @@
       '<rect x="7" y="1" width="2" height="10" fill="#8a5a2b"/>' +
       '<path class="sail-main" d="M9 2 L14 10 L9 10 Z" fill="' + f.sail + '"/>' +
       '<path class="legend-stripe" d="M9 7.4 L12.6 10 L9 10 Z"/>' +
+      '<g class="legend-notches"></g>' +
       '<path d="M9 5 L12 10 L9 10 Z" fill="' + f.accent + '"/>' +
       '<path d="M7 4 L3 10 L7 10 Z" fill="' + f.accent + '"/>' +
       '<path d="M2 11 L14 11 L12 14 L4 14 Z" fill="' + f.hull + '"/></svg>' +
@@ -6311,6 +6398,8 @@
       if (starsEl) starsEl.textContent = championshipStars(i) ? " " + championshipStars(i) : "";
       el.classList.toggle("champion", trophyCount(i) > 0);
       el.classList.toggle("legend", isLegend(i));
+      var notchEl = el.querySelector(".legend-notches");
+      if (notchEl) notchEl.innerHTML = legendNotchSvg(i).replace(/^<g[^>]*>|<\/g>$/g, "");
       el.setAttribute("aria-label", secretLocked
         ? "Barco secreto bloqueado. " + unlockHintText(i).replace(/<br>/g, " ")
         : FLEET[i].name + (locked ? ", bloqueado. " + unlockHintText(i).replace(/<br>/g, " ") :
@@ -6318,7 +6407,9 @@
           " puntos de taller del barco") +
           (trophyCount(i) ? ", vela dorada, " + trophyCount(i) +
             (trophyCount(i) === 1 ? " campeonato ganado" : " campeonatos ganados") : "") +
-          (isLegend(i) ? ", leyenda con franja plateada en la vela"
+          (isLegend(i) ? ", leyenda con franja plateada en la vela" +
+            (legendNotches(i) ? " y " + legendNotches(i) +
+              (legendNotches(i) === 1 ? " muesca" : " muescas") : "")
             : boatMaxed(i) ? ", leyenda " + Math.min(legendPoints(i), LEGEND_POINTS) +
               " de " + LEGEND_POINTS + " puntos" : ""));
     });
@@ -6433,7 +6524,9 @@
         rec.champPlayed ? rec.champPlayed + (rec.champPlayed === 1 ? " jugada" : " jugadas") : "aún sin jugar") +
       hallCard("MEJOR CARABELA", bestChamp, fleetTrophies + " trofeos en la flota") +
       hallCard("BARCOS", unlockedCount + "/" + FLEET.length, "desbloqueados") +
-      hallCard("LEYENDAS", legendCount, "nivel máx. " + rec.maxLevel) +
+      hallCard("LEYENDAS", legendCount,
+        profile.legendNotches.reduce(function (a, b) { return a + b; }, 0) +
+        " muescas · nivel máx. " + rec.maxLevel) +
       hallCard("RÉCORD PUNTOS", fmtNum(rec.bestScore), "puntos de juego") +
       hallCard("TALLER FLOTA", fmtNum(workshopPoints), "pts entre barcos");
     var timesEl = document.getElementById("hallTimes");
@@ -6458,7 +6551,9 @@
           (stars ? ' <span class="hall-stars">' + stars + '</span>' : '') +
           (trophyCount(idx) ? ' 🏆×' + trophyCount(idx) : '') +
           (isDiver(idx) && !secretLocked ? ' <span class="hall-diver">buzo oficial</span>' : '') +
-          (isLegend(idx) ? '<span class="hall-legend">◆ LEYENDA · franja plateada</span>'
+          (isLegend(idx) ? '<span class="hall-legend">◆ LEYENDA' +
+            legendNotchMarks(idx) + ' · ' + legendPoints(idx) + ' pts · próxima muesca en ' +
+            legendNextNotchIn(idx) + '</span>'
             : boatMaxed(idx) && !secretLocked
               ? '<span class="hall-legend-progress">◆ Leyenda ' +
                 Math.min(legendPoints(idx), LEGEND_POINTS) + '/' + LEGEND_POINTS + '</span>' : '') +
@@ -6736,7 +6831,7 @@
           return '<button class="taller-boat-chip' + (i === tallerBoatIdx ? " active" : "") +
             '" data-taller-boat="' + i + '">' + f.label +
             (championshipStars(i) ? " " + championshipStars(i) : "") +
-            (isLegend(i) ? " ◆" : "") +
+            (isLegend(i) ? " ◆" + legendNotchMarks(i) : "") +
             '<br>' + (i === SECRET_IDX && boatLevel(i) >= 12 ? "PERFECTO" : "NIVEL " + boatLevel(i)) +
             ' · 🔧 ' + boatWallet(i) + '</button>';
         }).join("") + '</div>';
@@ -6766,12 +6861,15 @@
         ? (selected2Idx === selectedIdx ? "J1+J2 · " : (idx === selectedIdx ? "J1 · " : "J2 · ")) : "";
       return '<div class="taller-col"><h3>' + who + f.name +
         (championshipStars(idx) ? " " + championshipStars(idx) : "") +
-        (isLegend(idx) ? ' <span class="legend-mark">◆</span>' : "") +
+        (isLegend(idx) ? ' <span class="legend-mark">◆' + legendNotchMarks(idx) + '</span>' : "") +
         ' · NIVEL ' + boatLevel(idx) + '/12</h3>' +
         '<div class="taller-wallet">🔧 ' + boatWallet(idx) + ' puntos de taller de ' + f.name +
         (trophyCount(idx) ? '<br>🏆 Trofeo Carabela de Plata ×' + trophyCount(idx) +
           ' · vela dorada ' + championshipStars(idx) : "") +
-        (isLegend(idx) ? '<br><span class="legend-mark">◆ Leyenda:</span> franja plateada permanente en la vela.'
+        (isLegend(idx) ? '<br><span class="legend-mark">◆ Leyenda:</span> franja plateada permanente' +
+          (legendNotches(idx) ? ' con ' + legendNotches(idx) +
+            (legendNotches(idx) === 1 ? ' muesca' : ' muescas') : '') +
+          '. Los puntos siguen sumando: siguiente muesca en ' + legendNextNotchIn(idx) + ' pts.'
           : boatMaxed(idx) ? '<br>◆ Leyenda: ' + Math.min(legendPoints(idx), LEGEND_POINTS) +
             '/' + LEGEND_POINTS + ' puntos con el barco completo; los puntos siguen contando.' : "") +
         (freePrize ? '<br>🏆 Mejora gratuita de trofeo pendiente: elige una, no cuesta puntos.' : "") +
@@ -7174,7 +7272,7 @@
     get sinkEndTimer() { return sinkEndTimer; },
     showModeMenu: showModeMenu, modeLabelText: modeLabelText,
     isUnlocked: isUnlocked, checkUnlocks: checkUnlocks,
-    isLegend: isLegend, legendPoints: legendPoints, boatMaxed: boatMaxed,
+    isLegend: isLegend, legendPoints: legendPoints, legendNotches: legendNotches, boatMaxed: boatMaxed,
     get fleet() { return FLEET; },
     get modeSelIdx() { return modeSelIdx; },
     get gull() { return gull; }, get champSinks() { return champSinks; },

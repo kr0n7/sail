@@ -42,7 +42,7 @@ Chocar daña el **casco**: una roca quita hasta **26** y abordar a otro barco, h
 
 Cada barco tiene **VEL** (velocidad), **CEN** (ceñida), **MAN** (maniobra) y **CAS** (casco), bajos y distintos de serie. Al principio puedes elegir **Temporal, Taka-Tak y Sígame**; el resto se desbloquea ganando, y cada tarjeta con candado dice cómo. Hay también una tarjeta con **?** para quien sea campeón con cada vela.
 
-Según tu puesto ganas **puntos de taller** para el barco que has usado (12-10-8-7-6-5-4-3-2-1). Mejora vela, quilla, timón y casco en tres niveles, por 10, 20 y 30 puntos. Las mejoras son del barco y se conservan en todos los modos. Con el barco a tope, reunir 100 puntos más le da la **◆ leyenda**: una franja plateada permanente en la vela.
+Según tu puesto ganas **puntos de taller** para el barco que has usado (12-10-8-7-6-5-4-3-2-1). Mejora vela, quilla, timón y casco en tres niveles, por 10, 20 y 30 puntos. Las mejoras son del barco y se conservan en todos los modos. Con el barco a tope, reunir 100 puntos más le da la **◆ leyenda**: una franja plateada permanente en la vela. Los puntos siguen sumando sin techo y cada 250 más añade una muesca a la franja.
 
 La flota de Santa Lucía: Flecha, Perla Negra, Pinto, Temporal, Gitano, Gavira, Tramontana, Taka-Tak, Sígame y Quesos Pedro Díaz.
 
