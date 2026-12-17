@@ -159,7 +159,7 @@
   .boat-opt .year { color: #7fb2ff; font-size: 8px; }
   .boat-opt .skill { color: #ffd23f; font-size: 8px; letter-spacing: 2px; }
   .boat-opt.selected { border-color: #ffd23f; background: #14306e; transform: translateY(-3px); }
-  .boat-opt:focus-visible, .btn:focus-visible, .ctl:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .boat-opt:focus-visible, .btn:focus-visible, .ctl:focus-visible, .gp-focus { outline: 3px solid #fff; outline-offset: 2px; }
   .howto {
     font-size: clamp(8.5px, 1.9vw, 11px); color: #cfe4ff; max-width: 640px;
     margin: 0 0 6px; line-height: 1.9;
@@ -3063,6 +3063,7 @@
           <li><b>Teclado:</b> J1 con flechas ◀ ▶; J2 con A / D. P pausa, R reinicia, ESC vuelve.</li>
           <li><b>Móvil 1P:</b> mantén pulsado ◀ o ▶, o cada mitad del campo.</li>
           <li><b>Móvil 2P:</b> J2, timones verdes a la izquierda; J1, amarillos a la derecha.</li>
+          <li><b>Mando:</b> cruceta o stick izquierdo, timón y menús; <b>A</b> confirmar/zarpar, <b>B</b> volver, <b>Start</b> pausa. En 2P, el segundo mando es J2.</li>
         </ul>
 
         <p class="manual-version">SAILMANIAC · v1.0</p>
@@ -4051,9 +4052,12 @@
   var kb = { left: false, right: false };
   var kb2 = { left: false, right: false };
   var keys2 = { left: false, right: false };
+  var gp = { left: false, right: false };  // mando J1
+  var gp2 = { left: false, right: false }; // mando J2 (2P)
   var activePointers = {}; // pointerId -> "left" | "right"
   function syncInput() {
-    var l = kb.left, r = kb.right, l2 = kb2.left, r2 = kb2.right;
+    var l = kb.left || gp.left, r = kb.right || gp.right,
+        l2 = kb2.left || gp2.left, r2 = kb2.right || gp2.right;
     for (var id in activePointers) {
       if (activePointers[id] === "left") l = true;
       else if (activePointers[id] === "right") r = true;
@@ -4068,6 +4072,7 @@
   }
   function clearInput() {
     kb.left = kb.right = false; kb2.left = kb2.right = false;
+    gp.left = gp.right = false; gp2.left = gp2.right = false;
     activePointers = {};
     syncInput();
   }
@@ -7389,12 +7394,190 @@
     if (k === "d" || k === "D") { kb.right = false; kb2.right = false; syncInput(); }
   });
 
+
+  /* ---------- mando (Gamepad API) ----------
+     Mapeo estándar: cruceta (12-15) y stick izquierdo (ejes 0/1)
+     para timón y menús, A (0) confirmar/zarpar, B (1) volver,
+     Start (9) pausa. Primer mando = J1, segundo = J2 en 2P.
+     Se sondea cada fotograma; botones y direcciones de menú van
+     por flanco con repetición, el timón va mantenido. */
+  var gpPrev = [{}, {}];
+  function gpButton(pad, i) {
+    var b = pad && pad.buttons && pad.buttons[i];
+    return !!(b && (b.pressed || b.value > 0.5));
+  }
+  function gpRead(pad) {
+    var ax = pad && pad.axes ? pad.axes[0] || 0 : 0;
+    var ay = pad && pad.axes ? pad.axes[1] || 0 : 0;
+    var dz = 0.35;
+    return {
+      left: gpButton(pad, 14) || ax < -dz,
+      right: gpButton(pad, 15) || ax > dz,
+      up: gpButton(pad, 12) || ay < -dz,
+      down: gpButton(pad, 13) || ay > dz,
+      a: gpButton(pad, 0), b: gpButton(pad, 1), start: gpButton(pad, 9)
+    };
+  }
+  function gpOverlayButtons() {
+    var id = { taller: "taller", ended: "end", podium: "podium",
+               paused: "pause" }[state];
+    if (!id) return [];
+    return Array.prototype.slice.call(
+      document.querySelectorAll("#" + id + " button")).filter(function (el) {
+        return !el.disabled && el.getClientRects().length &&
+          getComputedStyle(el).visibility !== "hidden";
+      });
+  }
+  function gpFocusMove(step) {
+    var btns = gpOverlayButtons();
+    if (!btns.length) return;
+    var i = btns.indexOf(document.querySelector(".gp-focus"));
+    i = i < 0 ? (step > 0 ? 0 : btns.length - 1)
+              : ((i + step) % btns.length + btns.length) % btns.length;
+    btns.forEach(function (el) { el.classList.remove("gp-focus"); });
+    btns[i].classList.add("gp-focus");
+    if (btns[i].scrollIntoView) btns[i].scrollIntoView({ block: "nearest" });
+    beep(440 + i * 40, 0.05);
+  }
+  function gpActivateFocused() {
+    var btns = gpOverlayButtons();
+    var el = document.querySelector(".gp-focus");
+    if (!el || btns.indexOf(el) < 0)
+      el = btns.filter(function (b) { return b.classList.contains("go"); })[0] || btns[0];
+    if (el) { el.classList.remove("gp-focus"); el.click(); }
+  }
+  function gpClearFocus() {
+    Array.prototype.forEach.call(document.querySelectorAll(".gp-focus"),
+      function (el) { el.classList.remove("gp-focus"); });
+  }
+  // player: 1 o 2. padCount: mandos conectados (con uno solo, ese
+  // mando también elige el barco de J2 para no quedarse bloqueado).
+  function gpAction(player, action, padCount) {
+    userInteracted = true;
+    unlockAudio();
+    if (state === "splash") {
+      if (action === "a" || action === "start") dismissSplash();
+      return;
+    }
+    if (state === "mode") {
+      if (player !== 1) return;
+      if (action === "down" || action === "right") {
+        modeKeyboardCursor = true; setModeSelection(modeSelIdx + 1);
+        beep(440 + Math.max(0, modeSelIdx) * 55, 0.06);
+      } else if (action === "up" || action === "left") {
+        modeKeyboardCursor = true; setModeSelection(modeSelIdx - 1);
+        beep(440 + Math.max(0, modeSelIdx) * 55, 0.06);
+      } else if (action === "a") {
+        if (modeSelIdx < 0) { // primer A: muestra el cursor, no entra a ciegas
+          modeKeyboardCursor = true;
+          setModeSelection(visibleModeBtns().indexOf(document.getElementById("modeChampBtn")));
+        } else activateModeSelection();
+      } else if (action === "b") showSplash();
+      return;
+    }
+    if (state === "menu") {
+      var who = gameMode === "duo" ? pickFor : 1;
+      if (player !== who && padCount > 1) return;
+      var cur = gameMode === "duo" && pickFor === 2 ? selected2Idx : selectedIdx;
+      if (action === "left") selectBoat(cur - 1, -1);
+      else if (action === "right") selectBoat(cur + 1, 1);
+      else if (action === "up") selectBoat(cur - 5, -5);
+      else if (action === "down") selectBoat(cur + 5, 5);
+      else if (action === "a") pressStart();
+      else if (action === "b") {
+        if (gameMode === "duo" && pickFor === 2) { pickFor = 1; refreshBoatSelection(); }
+        else showModeMenu();
+      }
+      return;
+    }
+    if (state === "instructions" || state === "hall") {
+      if (player !== 1) return;
+      var el = document.getElementById(state === "hall" ? "hall" : "instructions");
+      var sc = el.querySelector(".hall-wrap, .manual") || el;
+      if (action === "down") sc.scrollTop += 140;
+      else if (action === "up") sc.scrollTop -= 140;
+      else if (action === "a" || action === "b")
+        (state === "hall" ? closeHall : closeInstructions)();
+      return;
+    }
+    if (state === "playing" || state === "countdown") {
+      if (action === "start" || action === "b") togglePause();
+      return;
+    }
+    if (state === "paused") {
+      if (action === "start" || action === "b") { gpClearFocus(); togglePause(); }
+      else if (action === "down" || action === "right") gpFocusMove(1);
+      else if (action === "up" || action === "left") gpFocusMove(-1);
+      else if (action === "a") gpActivateFocused();
+      return;
+    }
+    if (state === "taller" || state === "ended" || state === "podium") {
+      if (player !== 1) return;
+      if (action === "down" || action === "right") gpFocusMove(1);
+      else if (action === "up" || action === "left") gpFocusMove(-1);
+      else if (action === "a") gpActivateFocused();
+      else if (action === "b") {
+        gpClearFocus();
+        if (state === "taller") closeTaller(); else showModeMenu();
+      }
+    }
+  }
+  function pollGamepads(now) {
+    if (!navigator.getGamepads) return;
+    var pads = [];
+    try {
+      pads = Array.prototype.slice.call(navigator.getGamepads() || [])
+        .filter(function (p) { return p && p.connected; })
+        .sort(function (a, b) { return a.index - b.index; });
+    } catch (e) { return; }
+    var racing = state === "playing" || state === "countdown";
+    var changed = false;
+    for (var slot = 0; slot < 2; slot++) {
+      var cur = pads[slot] ? gpRead(pads[slot])
+        : { left: false, right: false, up: false, down: false,
+            a: false, b: false, start: false };
+      var prev = gpPrev[slot];
+      // Timón mantenido solo en regata; en menús las direcciones
+      // son eventos de navegación, no timón acumulado.
+      var held = slot === 0 ? gp : gp2;
+      var nl = racing && cur.left, nr = racing && cur.right;
+      if (held.left !== nl || held.right !== nr) {
+        held.left = nl; held.right = nr; changed = true;
+      }
+      ["a", "b", "start"].forEach(function (k) {
+        if (cur[k] && !prev[k]) gpAction(slot + 1, k, pads.length);
+      });
+      ["left", "right", "up", "down"].forEach(function (k) {
+        if (!cur[k]) { prev[k + "Since"] = 0; return; }
+        if (!prev[k]) {
+          prev[k + "Since"] = now; prev[k + "Repeat"] = now + 380;
+          if (!racing) gpAction(slot + 1, k, pads.length);
+        } else if (!racing && now >= (prev[k + "Repeat"] || 0)) {
+          prev[k + "Repeat"] = now + 140;
+          gpAction(slot + 1, k, pads.length);
+        }
+      });
+      prev.left = cur.left; prev.right = cur.right;
+      prev.up = cur.up; prev.down = cur.down;
+      prev.a = cur.a; prev.b = cur.b; prev.start = cur.start;
+    }
+    if (changed) syncInput();
+  }
+  window.addEventListener("gamepadconnected", function () {
+    userInteracted = true;
+  });
+  window.addEventListener("gamepaddisconnected", function () {
+    gp.left = gp.right = false; gp2.left = gp2.right = false;
+    gpPrev = [{}, {}]; syncInput();
+  });
+
   /* ---------- bucle ---------- */
   var last = performance.now();
   function frame(now) {
     var dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (state === "splash" || state === "menu" || state === "mode" || state === "taller" || state === "instructions" || state === "hall" || state === "ended" || state === "podium") tGlobal += dt; // mar vivo tras los menús
+    pollGamepads(now);
     update(dt);
     updateCompass();
     draw();
@@ -7433,7 +7616,8 @@
     get modeSelIdx() { return modeSelIdx; },
     get gull() { return gull; }, get champSinks() { return champSinks; },
     get wind() { return wind; }, updateGull: updateGull,
-    isDiver: isDiver, bellSound: bellSound,
+    isDiver: isDiver, bellSound: bellSound, pollGamepads: pollGamepads,
+    gpAction: gpAction, get gp() { return gp; }, get gp2() { return gp2; },
   };
 })();
 </script>
