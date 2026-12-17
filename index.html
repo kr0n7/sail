@@ -3077,8 +3077,9 @@
         <h3>CHOQUES Y HUNDIMIENTO</h3>
         <p>Chocar daña el <b>casco</b>: una roca quita hasta <b>26</b> y abordar a otro barco,
         hasta <b>8</b> a cada uno. Rozarse daña poco; estrellarse, mucho. A <b>0</b>, el barco
-        se hunde, queda a la deriva y sigue estorbando. Si te hundes tú, la flota termina
-        la regata sin ti: tu puesto es el que quede al final, no el que llevabas. En
+        se hunde, queda a la deriva y sigue estorbando. Si terminas tú o te hundes, la
+        flota termina la regata sin ti: tu puesto es el que quede al final, no el que
+        llevabas, y un hundido nunca queda por delante de un barco que llega a meta. En
         2 jugadores, si solo se hunde uno, el otro sigue navegando; si os hundís los dos,
         la flota la termina igual. Ojo: la flota tiene memoria. Si abordas fuerte a un
         rival, o hundes a alguien delante de los demás, te guardarán distancia un rato.</p>
@@ -3443,7 +3444,7 @@
   var boat, racers = [], wind, timeLeft, score, buoyIdx, elapsed, countdown, particles, wake, flash, ironsTimer;
   var bumpNotices = []; // avisos flotantes de daño al casco y hundimientos
   var sinkEndTimer = null; // pausa breve para ver hundirse al jugador antes del fin
-  var simulatingRaceEnd = false; // fin simulado de la flota tras hundirse el jugador
+  var simulatingRaceEnd = false; // fin simulado de la flota tras acabar el jugador
   var best = null; // récord de puntos de juego en un campeonato completo
   /* ---------- modos, taller RPG y récords (localStorage) ----------
      Perfil guardado en el navegador: puntos de taller y mejoras
@@ -4929,10 +4930,13 @@
   }
   function endRace(won, reason) {
     if (state !== "playing") return; // los puntos se reparten una sola vez
-    /* Hundido el jugador (o los dos en 2P), la regata no se congela
-       en el puesto que llevaba: la flota la termina simulada, sin
-       verse, y puestos y puntos salen de ese resultado real. */
-    if (reason === "sunk") simulateRemainingRace();
+    /* Acabada la regata del jugador, termine o se hunda (en 2P,
+       cuando uno termina o se hunden los dos), la flota no se
+       congela en el progreso que llevaba: la termina simulada, sin
+       verse, y puestos y puntos salen de ese resultado real. Así un
+       hundido no queda por delante de barcos que llegan a meta.
+       Solo el fin por tiempo congela: el reloj se acabó para todos. */
+    if (won || reason === "sunk") simulateRemainingRace();
     var isFinal = gameMode === "champ" && raceNumber >= TOTAL_RACES;
     state = isFinal ? "podium" : "ended";
     startMusic(); // fin y podio son menú: cruza al tema tranquilo
@@ -5191,24 +5195,33 @@
     var b = BUOYS[r.buoyIdx];
     return Math.hypot(r.x - b[0], r.y - b[1]);
   }
-  /* Fin simulado tras hundirse el jugador: el resto de la flota
-     sigue navegando con la misma física, viento, rocas y abordajes
-     (los pecios humanos a la deriva como obstáculo) hasta que todos
-     terminan o se hunden, con un tope amplio por si alguien se queda
-     clavado. Sin sonido ni partículas: no se ve, pero clasifica.
-     Así, hundirse tercero en la boya 6 no congela el tercer puesto
-     ni manda al último por defecto: quien termine o pase esa boya
-     queda delante, y quien se hunda antes, detrás. */
+  /* Fin simulado tras acabar el jugador, termine o se hunda: el
+     resto de la flota sigue navegando con la misma física, viento,
+     rocas y abordajes (los pecios humanos a la deriva como
+     obstáculo) hasta que todos los rivales terminan o se hunden,
+     con un tope amplio por si alguien se queda clavado. Sin sonido
+     ni partículas: no se ve, pero clasifica. Así, ni hundirse
+     tercero en la boya 6 congela el tercer puesto, ni terminar tú
+     deja a un hundido por delante de barcos que llegan a meta:
+     quien termine o pase esa boya queda delante, y quien se hunda
+     antes, detrás.
+     En 2P, si uno termina y el otro aún navegaba, ese humano no se
+     simula ni cuenta como pendiente: queda en su progreso, fuera de
+     los abordajes simulados (ver resolveBoatCollisions), porque su
+     regata acabó cuando terminó su compañero.
+     El reloj simulado ordena los tiempos de llegada de la flota,
+     pero al salir se restaura el del jugador: su tiempo y su bonus
+     por tiempo restante son los de cuando él acabó. */
   function simulateRemainingRace() {
     if (simulatingRaceEnd) return;
-    var pending = racers.some(function (r) { return !r.finished && !r.sunk; });
-    if (!pending) return;
+    function rivalPending(r) { return !isHuman(r) && !r.finished && !r.sunk; }
+    if (!racers.some(rivalPending)) return;
     simulatingRaceEnd = true;
+    var savedElapsed = elapsed, savedTimeLeft = timeLeft;
     try {
       var dt = 0.05, simTime = 0, SIM_LIMIT = 240;
       var progressMark = -1, lastProgressAt = 0;
-      while (simTime < SIM_LIMIT &&
-             racers.some(function (r) { return !r.finished && !r.sunk; })) {
+      while (simTime < SIM_LIMIT && racers.some(rivalPending)) {
         elapsed += dt;
         timeLeft = Math.max(0, timeLeft - dt);
         simTime += dt;
@@ -5228,6 +5241,8 @@
       }
     } finally {
       simulatingRaceEnd = false;
+      elapsed = savedElapsed;
+      timeLeft = savedTimeLeft;
       bumpNotices = [];
       flash = 0;
     }
@@ -5841,6 +5856,12 @@
     for (var i = 0; i < racers.length; i++) {
       for (var j = i + 1; j < racers.length; j++) {
         var a = racers[i], b = racers[j];
+        // En el fin simulado, el humano a flote no está: ni lo
+        // empujan ni lo dañan barcos que él no puede ver, y si ya
+        // terminó no queda como mina quieta en la meta. Su pecio
+        // hundido sí sigue estorbando, como siempre.
+        if (simulatingRaceEnd &&
+            ((isHuman(a) && !a.sunk) || (isHuman(b) && !b.sunk))) continue;
         var dx = b.x - a.x, dy = b.y - a.y;
         var dist = Math.hypot(dx, dy);
         if (dist >= MIN_DIST) continue;
