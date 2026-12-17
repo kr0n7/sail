@@ -2560,6 +2560,7 @@
   .hall-boats li{grid-template-columns:minmax(0,1fr) 42px 52px 64px}
   .hall-times .hall-rank{color:#ffd23f}
   .hall-times .hall-time{color:#fff; white-space:nowrap}
+  .hall-times .hall-seed{color:#a9ccff; white-space:nowrap}
   .hall-boat-name{min-width:0; color:#fff; overflow-wrap:anywhere}
   .hall-boat-name .hall-stars{color:#ffd23f}
   .hall-legend{display:block;color:#e8eef7}
@@ -3507,7 +3508,8 @@
           if (!time) return null;
           return { time: time,
                    boat: isFinite(boatIdx) && boatIdx >= 0 && boatIdx < FLEET.length ? boatIdx : -1,
-                   pos: cleanPlace(entry.pos) };
+                   pos: cleanPlace(entry.pos),
+                   seed: parseSeedValue(entry.seed) };
         }).filter(Boolean).sort(function (a, b) { return a.time - b.time; }).slice(0, 5);
       }
     }
@@ -4802,7 +4804,7 @@
     [[boat, myPos], [boat2, myPos2]].forEach(function (pair) {
       var h = pair[0];
       if (h && h.finished && h.finishTime > 0) {
-        rec.bestTimes.push({ time: Math.round(h.finishTime), boat: h.idx, pos: pair[1] });
+        rec.bestTimes.push({ time: Math.round(h.finishTime), boat: h.idx, pos: pair[1], seed: mapSeed });
       }
     });
     rec.bestTimes = rec.bestTimes.sort(function (a, b) { return a.time - b.time; }).slice(0, 5);
@@ -6538,7 +6540,9 @@
           return '<li><span class="hall-rank">' + (i + 1) + 'º</span>' +
             '<span class="hall-time">' + fmtTime(entry.time) + '</span>' +
             '<span class="hall-boat-name">' + boatName +
-            (entry.pos ? ' · ' + entry.pos + 'º' : '') + '</span></li>';
+            (entry.pos ? ' · ' + entry.pos + 'º' : '') +
+            (entry.seed ? ' <span class="hall-seed">#' + entry.seed + '</span>' : '') +
+            '</span></li>';
         }).join("") + '</ol>'
       : '<p class="hall-empty">Aún sin tiempos. Termina una regata y entra en el hall.</p>';
     document.getElementById("hallBoats").innerHTML =
