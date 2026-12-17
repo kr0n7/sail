@@ -2418,9 +2418,10 @@
 
         <h3>MAPAS, BOYAS Y ROCAS</h3>
         <p>Cada regata genera un <b>mapa al azar</b>: boyas y entre <b>3 y 5 rocas</b> con distancia mínima
-        entre ellas y de la salida. La <b>semilla</b> del mapa se ve en la cuenta atrás y al final:
-        misma semilla, mismo mapa, con el mismo número de rocas en el mismo sitio, por si quieres
-        revancha. Las rocas empujan y quitan <b>26 de casco</b>; rodearlas con margen sale más
+        entre ellas y de la salida. La <b>parrilla</b> se sortea en cada regata: los diez en una
+        sola línea, tú incluido, sin sitio fijo. La <b>semilla</b> del mapa se ve en la cuenta
+        atrás y al final: misma semilla, mismo mapa y misma parrilla, con el mismo número de
+        rocas en el mismo sitio, por si quieres revancha. Las rocas empujan y quitan <b>26 de casco</b>; rodearlas con margen sale más
         barato que apurar. Y los barcos ya no se atraviesan: al tocarse hay <b>empujón suave</b>,
         se pierde algo de arrancada y cada barco implicado pierde <b>8 de casco</b>, así que la
         salida amontonada hay que pelearla con espacio. Si un barco llega a <b>0</b>, se hunde con
@@ -2559,8 +2560,10 @@
   ];
   var CLASSIC_ROCKS = [[148, 112, 17], [332, 118, 19], [158, 198, 15], [330, 202, 16], [240, 105, 12]];
   var BUOYS = CLASSIC_BUOYS, ROCKS = CLASSIC_ROCKS;
-  var START_SLOTS = [[240, 250], [80, 250], [160, 250], [320, 250], [400, 250],
-                     [40, 278], [120, 278], [200, 278], [280, 278], [360, 278]];
+  // Parrilla en una sola línea: los diez en la misma y, repartidos
+  // a lo ancho con separación uniforme; nadie nace en primera fila.
+  var START_SLOTS = [[38, 264], [83, 264], [128, 264], [173, 264], [218, 264],
+                     [262, 264], [307, 264], [352, 264], [397, 264], [442, 264]];
 
   /* ---------- acceso y tamaño del campo ----------
      Un solo index.html para escritorio y móvil. La detección no se
@@ -2602,18 +2605,27 @@
   var mobileField = false, fieldPortrait = false;
   var hintY = 14, countdownTitleY = 40;
   function computeStartSlots(fw, fh, mobile) {
-    if (!mobile) {
-      return [[240, 250], [80, 250], [160, 250], [320, 250], [400, 250],
-              [40, 278], [120, 278], [200, 278], [280, 278], [360, 278]];
-    }
-    // Parrilla por encima de los controles superpuestos: en vertical
-    // el timón ocupa las esquinas inferiores y en apaisado también,
-    // así que la salida no nace escondida tras los botones.
-    var xs = [0.5, 1 / 6, 1 / 3, 2 / 3, 5 / 6].map(function (f) { return Math.round(f * fw); });
-    var rows = fh > fw ? [fh - 132, fh - 98] : [fh - 96, fh - 64];
+    // Una sola línea para los diez, por encima de los controles
+    // superpuestos: en vertical el timón ocupa las esquinas
+    // inferiores y en apaisado también, así que la salida no nace
+    // escondida tras los botones. La y es la media de las dos filas
+    // de antes; las x van de margen a margen con separación
+    // uniforme (28px en el campo estrecho de 300, 45 en 480), de
+    // sobra sobre los 18px a los que los cascos se empujan.
+    var y = fh > fw ? fh - 115 : (mobile ? fh - 80 : fh - 36);
+    var margin = Math.max(24, Math.min(48, fw * 0.08));
     var slots = [];
-    rows.forEach(function (y) { xs.forEach(function (x) { slots.push([x, y]); }); });
+    for (var i = 0; i < 10; i++) {
+      slots.push([Math.round(margin + (fw - 2 * margin) * i / 9), y]);
+    }
     return slots;
+  }
+  // Centro de la línea de salida: referencia del recorrido, la
+  // primera boya y el viento de salida. No es el sitio de nadie.
+  function startPoint() {
+    var sx = 0, sy = 0;
+    START_SLOTS.forEach(function (s) { sx += s[0]; sy += s[1]; });
+    return [sx / START_SLOTS.length, sy / START_SLOTS.length];
   }
   // Zonas donde una boya o roca quedaría tapada por lo que flota
   // encima del campo: rosa, clasificación y esquinas del timón.
@@ -2941,7 +2953,7 @@
         (o.sunk ? " · Hundido" : o.time ? " · Tiempo " + o.time : " · Boyas " + o.buoys + " de 8"));
       lines.push("Regata " + o.race + "/" + o.races + " · " + o.venue);
     }
-    lines.push("Semilla del mapa: " + o.seed + " (misma semilla, mismo mapa)");
+    lines.push("Semilla del mapa: " + o.seed + " (misma semilla, mismo mapa y parrilla)");
     return lines.join("\n");
   }
   function shareResult(feedbackId) {
@@ -3259,7 +3271,7 @@
     return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
   }
   function courseLength(buoys) {
-    var total = 0, prev = START_SLOTS[0];
+    var total = 0, prev = startPoint();
     buoys.forEach(function (b) { total += Math.hypot(b[0] - prev[0], b[1] - prev[1]); prev = b; });
     return total;
   }
@@ -3338,15 +3350,15 @@
         if (placed) points.push(placed); else cellOk = false;
       }
       if (!cellOk) continue;
-      var buoys = null;
+      var buoys = null, startPt = startPoint();
       for (var st = 0; st < 280 && !buoys; st++) {
         var order = points.slice();
         for (var si = order.length - 1; si > 0; si--) {
           var sj = Math.floor(rand() * (si + 1));
           var tmp = order[si]; order[si] = order[sj]; order[sj] = tmp;
         }
-        if (Math.hypot(order[0][0] - START_SLOTS[0][0],
-                       order[0][1] - START_SLOTS[0][1]) < ph[2] * diagScale) continue;
+        if (Math.hypot(order[0][0] - startPt[0],
+                       order[0][1] - startPt[1]) < ph[2] * diagScale) continue;
         var legsOk = true;
         for (var li = 1; li < order.length && legsOk; li++) {
           var leg = Math.hypot(order[li][0] - order[li - 1][0],
@@ -3367,7 +3379,7 @@
         if (length >= ph[5] * lenMinScale && length <= ph[6] * areaScale) buoys = order;
       }
       if (!buoys) continue;
-      var legs = [[START_SLOTS[0], buoys[0]]];
+      var legs = [[startPoint(), buoys[0]]];
       for (var gi = 1; gi < buoys.length; gi++) legs.push([buoys[gi - 1], buoys[gi]]);
       var rockScale = Math.max(0.7, Math.min(1, Math.sqrt(W * H / 144000)));
       var rockSep = (attempt < 90 ? 60 : (attempt < 170 ? 54 : 46)) * rockScale;
@@ -3448,16 +3460,27 @@
   }
 
   function resetRace() {
-    // Parrilla de salida de la flota: tú en el centro de la primera fila,
-    // las otras nueve velas latinas repartidas (orden barajado) en dos filas.
-    var slots = START_SLOTS;
-    var rivalSlots = slots.slice(1);
-    for (var si = rivalSlots.length - 1; si > 0; si--) {
-      var sj = Math.floor(Math.random() * (si + 1));
-      var tmp = rivalSlots[si]; rivalSlots[si] = rivalSlots[sj]; rivalSlots[sj] = tmp;
+    // Parrilla sorteada entera en cada regata: los diez huecos de la
+    // línea se barajan y se reparten a toda la flota, jugadores
+    // incluidos; nadie tiene sitio fijo ni primera fila. El sorteo
+    // sale de la semilla del mapa con su propio generador, así la
+    // misma semilla reproduce mapa y parrilla aunque el menú llame
+    // a resetRace al cambiar de barco.
+    var gridState = (mapSeed ^ 0x9E3779B9) >>> 0 || 1;
+    function gridRand() { // mulberry32, como rand() pero aparte
+      gridState = (gridState + 0x6D2B79F5) >>> 0;
+      var t = gridState;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     }
-    var humanSlots = gameMode === "duo" ? [slots[0], rivalSlots[0]] : [slots[0]];
-    if (gameMode === "duo") rivalSlots = rivalSlots.slice(1);
+    var slots = START_SLOTS.slice();
+    for (var si = slots.length - 1; si > 0; si--) {
+      var sj = Math.floor(gridRand() * (si + 1));
+      var tmp = slots[si]; slots[si] = slots[sj]; slots[sj] = tmp;
+    }
+    var humanSlots = gameMode === "duo" ? [slots[0], slots[1]] : [slots[0]];
+    var rivalSlots = slots.slice(humanSlots.length);
     // Entradas, no barcos únicos: en 2P ambos pueden llevar el mismo
     // barco, cada uno con las mejoras de ese barco, contra 8 rivales.
     var humanIdx = gameMode === "duo" ? [selectedIdx, selected2Idx] : [selectedIdx];
@@ -3505,7 +3528,7 @@
     // arrancada, que ahí no hay timón para salir) y, entre varios
     // candidatos al azar, el que menos tramos deja de ceñida dura en el
     // recorrido completo. La rolada posterior ya es cosa del mar.
-    var legBearings = [], legLengths = [], prevPt = START_SLOTS[0];
+    var legBearings = [], legLengths = [], prevPt = startPoint();
     BUOYS.forEach(function (b) {
       legBearings.push(norm360(Math.atan2(b[0] - prevPt[0], -(b[1] - prevPt[1])) * 180 / Math.PI));
       legLengths.push(Math.hypot(b[0] - prevPt[0], b[1] - prevPt[1]));
