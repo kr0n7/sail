@@ -8,6 +8,20 @@ Una regata retro de 8 bits en el Mar Menor: diez barcos de la flota de Santa Luc
 
 Sin instalar nada, en escritorio y en móvil. El juego detecta si entras desde un teléfono o una tableta táctil y presenta la versión optimizada: campo a pantalla completa, instrumentos compactos y timón táctil.
 
+## Versión 1.0
+
+**Sailmaniac v1.0** (diciembre de 2026) es la primera versión completa del juego. La versión se ve en la esquina de la pantalla de inicio y al final de las instrucciones.
+
+La 1.0 incluye:
+
+- **Física de vela de verdad**: velocidad por ángulo al viento, viradas que cuestan arrancada, zona muerta de proa al viento y quedarse aproado como problema real. El viento rola despacio, entra a rachas, lleva sus nombres mediterráneos y se anuncia con previsión de rolada.
+- **La flota de Santa Lucía**: los diez barcos de vela latina de 21 palmos, cada uno con su casco, su vela, sus estadísticas de serie y su carácter; los rivales navegan con la misma física y distinta pericia.
+- **Modos completos**: 1 jugador, 2 jugadores en pantalla compartida con timones propios en móvil, y campeonato de 10 regatas con podio que se guarda solo para continuar donde lo dejaste.
+- **Taller RPG por barco**: puntos y mejoras pertenecen al barco, no al patrón, y se conservan entre modos. Vela, quilla, timón y casco en niveles 0 a 3, con estadísticas base bajas que solo crecen en el taller.
+- **Mapas con semilla**: boyas y entre 3 y 5 rocas al azar en cada regata; misma semilla, mismo mapa, para la revancha. El resultado se puede compartir con puesto, tiempo y semilla.
+- **Integridad de casco y hundimientos**: los choques dañan el casco en vez de restar tiempo. A 0, el barco se hunde con su vela caída, sonido de agua 8-bit y pecio a la deriva del viento que sigue siendo un obstáculo, para toda la flota.
+- **Presentación 8-bit**: pixel art dibujado por código a resolución real de la pantalla, chiptune marinera generada con WebAudio, versión móvil a pantalla completa con instrumentos compactos e icono para instalarlo como aplicación web.
+
 ## Qué es
 
 Sailmaniac es un juego de regatas con física de vela de verdad, no un arcade de esquivar cosas. La velocidad depende del ángulo respecto al viento, las viradas cuestan arrancada, sin velocidad el timón no manda y quedarse aproado es un problema real que hay que resolver dejando caer la proa. El viento cambia de dirección y fuerza con la lentitud del viento real, se nombra como se nombra aquí y se anuncia con previsión de rolada para que puedas anticiparte.

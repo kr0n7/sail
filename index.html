@@ -215,6 +215,17 @@
   }
   .press-start:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   .splash .splash-hint { font-size: 8px; color: #6f97d9; margin: 10px 0 0; }
+  /* Sello de versión, discreto en la esquina como en las recreativas:
+     absoluto para no mover ni un píxel del resto de la pantalla. */
+  .splash-version {
+    position: absolute; right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    margin: 0; font-size: 8px; color: #6f97d9; letter-spacing: 1px;
+  }
+  .manual p.manual-version {
+    font-family: inherit; font-weight: normal; text-align: center;
+    font-size: 8px; color: #6f97d9; letter-spacing: 1px; margin: 16px 0 0;
+  }
   @keyframes blink { 50% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .blink { animation: none; } }
   /* Clasificación en directo: chips ordenados bajo el campo de regatas,
@@ -2165,6 +2176,7 @@
       <p class="splash-fleet">FLECHA · PERLA NEGRA · PINTO · TEMPORAL · GITANO · GAVIRA · TRAMONTANA · TAKA-TAK · SÍGAME · QUESOS PEDRO DÍAZ</p>
       <button class="press-start" id="pressStartBtn"><span class="blink">▶ PRESS START</span></button>
       <p class="splash-hint">1P · 2P · CAMPEONATO 10 REGATAS · TALLER RPG · PODIO</p>
+      <p class="splash-version" aria-label="Versión 1.0">v1.0</p>
     </div>
 
     <div class="overlay" id="modeMenu" hidden>
@@ -2364,6 +2376,8 @@
           <li><b>Móvil 2P:</b> J2 usa los timones verdes ◀ ▶ de la izquierda y J1 los amarillos de la derecha; también valen los cuartos de pantalla, cada jugador su mitad.</li>
           <li><b>Utilidades:</b> pausa, sonido y pantalla completa, integradas abajo en el centro.</li>
         </ul>
+
+        <p class="manual-version">SAILMANIAC · v1.0</p>
 
         <div class="manual-back"><button class="btn secondary back" id="instructionsBackBtn">◀ VOLVER</button></div>
       </div>
