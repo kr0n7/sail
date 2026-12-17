@@ -209,7 +209,17 @@
       linear-gradient(90deg, transparent 40%, #c2185b 40%, #c2185b 60%, transparent 60%),
       linear-gradient(0deg, transparent 40%, #c2185b 40%, #c2185b 60%, transparent 60%),
       #ffe3ee;
+    cursor: pointer;
   }
+  /* Sin explicación: solo aparece si alguien toca donde no debe. */
+  .splash-secret {
+    position: absolute; margin: 0; transform: translateX(-50%);
+    color: #ffe3ee; font-size: 14px; letter-spacing: 3px;
+    text-shadow: 2px 2px 0 #7d0f3a; opacity: 0; pointer-events: none;
+    transition: opacity .25s linear;
+  }
+  .splash-secret.show { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .splash-secret { transition: none; } }
   .splash-fleet {
     font-size: clamp(7.5px, 1.7vw, 9px); color: #7fb2ff; line-height: 2.1;
     max-width: 660px; margin: 0 0 20px;
@@ -2550,6 +2560,7 @@
   .hall-boat-name{min-width:0; color:#fff; overflow-wrap:anywhere}
   .hall-boat-name .hall-stars{color:#ffd23f}
   .hall-legend{display:block;color:#e8eef7}
+  .hall-diver{color:#7fd4ff; white-space:nowrap}
   .hall-legend-progress{display:block;color:#a9ccff}
   .hall-boat-state{color:#7ee2a0; white-space:nowrap; text-align:right}
   .hall-boat-state.locked{color:#ff8a94}
@@ -2735,6 +2746,7 @@
       <p class="splash-fleet">FLECHA · PERLA NEGRA · PINTO · TEMPORAL · GITANO · GAVIRA · TRAMONTANA · TAKA-TAK · SÍGAME · QUESOS PEDRO DÍAZ</p>
       <button class="press-start" id="pressStartBtn"><span class="blink">▶ PRESS START</span></button>
       <p class="splash-hint">1P · 2P · CARABELA DE PLATA · TALLER RPG</p>
+      <p class="splash-secret" id="splashSecret" aria-hidden="true">...</p>
       <p class="splash-version" aria-label="Versión 1.0">v1.0</p>
     </div>
 
@@ -3379,6 +3391,9 @@
                 // marca permanente al llegar a LEGEND_POINTS.
                 legendPoints: FLEET.map(function () { return 0; }),
                 legends: FLEET.map(function () { return false; }),
+                // Buzo oficial: marca permanente del barco que se ha
+                // hundido tres veces en una misma Carabela.
+                divers: FLEET.map(function () { return false; }),
                 // Desbloqueo: barcos elegibles, contadores de logros y
                 // campeonatos ganados por el jugador con cada barco
                 // (los trofeos cuentan también los de rivales; esto no).
@@ -3427,6 +3442,9 @@
     }
     if (Array.isArray(raw.legends)) {
       FLEET.forEach(function (f, i) { if (raw.legends[i]) out.legends[i] = true; });
+    }
+    if (Array.isArray(raw.divers)) {
+      FLEET.forEach(function (f, i) { if (raw.divers[i]) out.divers[i] = true; });
     }
     if (Array.isArray(raw.unlocked)) {
       FLEET.forEach(function (f, i) { if (raw.unlocked[i]) out.unlocked[i] = true; });
@@ -3532,6 +3550,7 @@
   }
   function legendPoints(idx) { return profile.legendPoints[idx] || 0; }
   function isLegend(idx) { return !!profile.legends[idx]; }
+  function isDiver(idx) { return !!(profile.divers && profile.divers[idx]); }
   var lastLegends = [];
   function syncLegend(idx, announce) {
     if (boatMaxed(idx) && legendPoints(idx) < boatWallet(idx)) {
@@ -3739,6 +3758,7 @@
       champWins: cleanChampArray(raw.champWins, 0),
       champPodiums: cleanChampArray(raw.champPodiums, 0),
       champLastPos: cleanChampArray(raw.champLastPos, 99),
+      champSinks: cleanChampArray(raw.champSinks, 0),
       lastRacePoints: cleanChampArray(raw.lastRacePoints, 0),
       champScore: cleanCount(raw.champScore),
       venueOrder: venues.map(function (v) { return v.name; })
@@ -3757,6 +3777,7 @@
         version: 1, raceNumber: race, selectedIdx: selectedIdx,
         champPoints: champPoints, champWins: champWins,
         champPodiums: champPodiums, champLastPos: champLastPos,
+        champSinks: champSinks,
         lastRacePoints: lastRacePoints, champScore: champScore,
         venueOrder: venueOrder.map(function (v) { return v.name; })
       }));
@@ -3790,6 +3811,7 @@
     raceNumber = saved.raceNumber;
     champPoints = saved.champPoints; champWins = saved.champWins;
     champPodiums = saved.champPodiums; champLastPos = saved.champLastPos;
+    champSinks = saved.champSinks || FLEET.map(function () { return 0; });
     lastRacePoints = saved.lastRacePoints; champScore = saved.champScore;
     venueOrder = saved.venueOrder.map(function (name) {
       return VENUES.filter(function (v) { return v.name === name; })[0];
@@ -3864,6 +3886,7 @@
   // Estado del campeonato (se reinicia al zarpar o al cambiar de barco)
   var raceNumber = 1, venueOrder = VENUES.slice();
   var champPoints = [], champWins = [], champPodiums = [], champLastPos = [];
+  var champSinks = []; // hundimientos por barco en esta Carabela
   var lastRacePoints = [], champScore = 0;
   var currentVenue = VENUES[0], currentTheme = THEMES[0], lastThemeIdx = 0;
   var currentMapLength = 1450;
@@ -3902,6 +3925,7 @@
   // posicion = tGlobal * direccion, girar el viento movia las rachas
   // cientos de pixeles de golpe y cambiar la fuerza las hacia retroceder).
   var seaX = 0, seaY = 0, windStreaks = [];
+  var gull = null; // visita ocasional con Levante fuerte; no toca nada
 
   /* ---------- sonido 8-bit: efectos + musiquita chiptune ----------
      Todo generado por código con WebAudio, sin ficheros externos.
@@ -3974,6 +3998,25 @@
         o.connect(og); og.connect(audio.destination);
         o.start(bt); o.stop(bt + 0.15);
       }
+    } catch (e) { /* sin sonido, sin drama */ }
+  }
+
+  /* Campana de a bordo, generada: fundamental y parciales senoidales
+     con caída larga, como una campana de verdad pasada por consola. */
+  function bellSound() {
+    if (!soundOn || !audioUnlocked) return;
+    try {
+      ensureAudio();
+      var t = audio.currentTime;
+      [[1568, 0.085, 1.5], [2093, 0.038, 1.0], [2637, 0.022, 0.7],
+       [3136, 0.012, 0.45]].forEach(function (partial) {
+        var o = audio.createOscillator(), g = audio.createGain();
+        o.type = "sine"; o.frequency.value = partial[0];
+        g.gain.setValueAtTime(partial[1], t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + partial[2]);
+        o.connect(g); g.connect(audio.destination);
+        o.start(t); o.stop(t + partial[2] + 0.05);
+      });
     } catch (e) { /* sin sonido, sin drama */ }
   }
 
@@ -4326,6 +4369,7 @@
     champWins = FLEET.map(function () { return 0; });
     champPodiums = FLEET.map(function () { return 0; });
     champLastPos = FLEET.map(function () { return 99; });
+    champSinks = FLEET.map(function () { return 0; });
     lastRacePoints = FLEET.map(function () { return 0; });
     venueOrder = VENUES.slice();
     for (var i = venueOrder.length - 1; i > 0; i--) {
@@ -4461,6 +4505,7 @@
     timeLeft = Math.max(70, Math.min(102, Math.round(16 + courseDifficulty * 0.034)));
     score = 0; buoyIdx = 0; elapsed = 0;
     particles = []; wake = []; flash = 0; ironsTimer = 0; bumpNotices = []; sinkEndTimer = null;
+    gull = null;
     windStreaks = [];
     for (var wi = 0; wi < 26; wi++) {
       windStreaks.push({ x: Math.random() * W, y: Math.random() * H,
@@ -5253,6 +5298,15 @@
   function sinkBoat(r) {
     if (r.sunk) return;
     r.sunk = true; r.hull = 0; r.sinkTime = elapsed; r.sinkAnim = 0;
+    // Tres hundimientos en una misma Carabela y el hall lo recuerda
+    // para siempre junto a su nombre. Sin anuncio en regata.
+    if (gameMode === "champ") {
+      champSinks[r.idx] = (champSinks[r.idx] || 0) + 1;
+      if (champSinks[r.idx] >= 3 && !profile.divers[r.idx]) {
+        profile.divers[r.idx] = true;
+        saveProfile();
+      }
+    }
     var rad = r.heading * Math.PI / 180;
     r.driftVx = Math.sin(rad) * r.speed * 0.35;
     r.driftVy = -Math.cos(rad) * r.speed * 0.35;
@@ -5386,9 +5440,52 @@
     }
   }
 
+  /* Con Levante fuerte, de vez en cuando cruza una gaviota a favor
+     de viento. Solo dibujo: no empuja, no daña, no puntúa. */
+  function updateGull(dt) {
+    if (state === "paused") return;
+    if (gull) {
+      gull.x += gull.vx * dt;
+      gull.y += gull.vy * dt + Math.sin(tGlobal * 2.2 + gull.phase) * 7 * dt;
+      if (gull.x < -34) gull = null;
+      return;
+    }
+    if (state !== "playing" || !wind) return;
+    var strongLevante = wind.nameIdx === 2 && wind.meanKnots >= 13.5;
+    // Esperanza de una visita por cada ~18 s de Levante fuerte.
+    if (strongLevante && Math.random() < dt / 18) {
+      gull = {
+        x: W + 24, y: H * (0.16 + Math.random() * 0.5),
+        vx: -(52 + wind.knots * 2.2), vy: (Math.random() - 0.5) * 22,
+        phase: Math.random() * 6.283
+      };
+    }
+  }
+  function drawGull() {
+    if (!gull) return;
+    var x = Math.round(gull.x), y = Math.round(gull.y);
+    var flap = Math.sin(tGlobal * 11 + gull.phase) > 0 ? -1 : 1;
+    // sombra sobre el mar, desplazada como la de los barcos
+    px(x - 5, y + 13, 12, 2, "rgba(3,20,48,0.30)");
+    // alas pixeladas, dos posiciones de aleteo
+    px(x - 1, y - 1 + flap * 3, 3, 2, "#dbe7f5");
+    px(x + 2, y - 2 + flap * 5, 4, 2, "#c9d6e8");
+    px(x + 6, y - 3 + flap * 7, 4, 2, "#aebfd6");
+    px(x - 1, y + 2 - flap * 2, 3, 2, "#eef4fc");
+    px(x + 2, y + 3 - flap * 3, 4, 2, "#dbe7f5");
+    // cuerpo, cabeza, ojo, pico y cola; vuela hacia el oeste
+    px(x - 5, y - 1, 11, 3, "#ffffff");
+    px(x - 8, y - 2, 4, 3, "#ffffff");
+    px(x - 7, y - 1, 1, 1, "#07122e");
+    px(x - 11, y, 3, 1, "#ff8c1a");
+    px(x + 6, y - 1, 4, 2, "#c9d6e8");
+    px(x + 9, y - 2, 2, 4, "#aebfd6");
+  }
+
   function update(dt) {
     tGlobal += dt;
     if (state !== "paused") advanceSea(dt);
+    updateGull(dt);
     // partículas y estela siempre
     particles = particles.filter(function (p) {
       p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 60 * dt;
@@ -5891,7 +5988,7 @@
        lleva a la resolución real del respaldo. Se fija en cada
        fotograma porque save/restore y el redimensionado la pierden. */
     ctx.setTransform(renderScaleX, 0, 0, renderScaleY, 0, 0);
-    drawSea(); drawRocks(); drawBuoys(); drawBoats(); drawIronsHint(); drawCountdown();
+    drawSea(); drawRocks(); drawBuoys(); drawBoats(); drawGull(); drawIronsHint(); drawCountdown();
   }
 
   /* ---------- HUD ---------- */
@@ -6218,6 +6315,7 @@
           (secretLocked ? "?" : FLEET[idx].label) +
           (stars ? ' <span class="hall-stars">' + stars + '</span>' : '') +
           (trophyCount(idx) ? ' 🏆×' + trophyCount(idx) : '') +
+          (isDiver(idx) && !secretLocked ? ' <span class="hall-diver">buzo oficial</span>' : '') +
           (isLegend(idx) ? '<span class="hall-legend">◆ LEYENDA · franja plateada</span>'
             : boatMaxed(idx) && !secretLocked
               ? '<span class="hall-legend-progress">◆ Leyenda ' +
@@ -6289,6 +6387,31 @@
     jingle([523, 659, 784], 0.09);
   }
   document.getElementById("splash").addEventListener("click", dismissSplash);
+  /* La undécima vela no zarpa: campana y «...», nada más. El área de
+     toque se ensancha un poco porque la vela es pequeña en el móvil;
+     el resto de la pantalla sigue saliendo como siempre. */
+  var splashSecretTimer = null;
+  document.querySelector(".splash-sails").addEventListener("click", function (e) {
+    if (state !== "splash") return;
+    var sail = document.querySelector(".sail-11");
+    if (!sail) return;
+    var r = sail.getBoundingClientRect();
+    // A la izquierda, poco margen: ahí está la décima vela.
+    if (e.clientX < r.left - 6 || e.clientX > r.right + 14 ||
+        e.clientY < r.top - 14 || e.clientY > r.bottom + 14) return;
+    e.stopPropagation();
+    e.preventDefault();
+    bellSound();
+    var secret = document.getElementById("splashSecret");
+    var splash = document.getElementById("splash").getBoundingClientRect();
+    secret.style.left = (r.left + r.width / 2 - splash.left) + "px";
+    secret.style.top = (r.bottom - splash.top + 8) + "px";
+    secret.classList.add("show");
+    clearTimeout(splashSecretTimer);
+    splashSecretTimer = setTimeout(function () {
+      secret.classList.remove("show");
+    }, 1800);
+  });
 
   function chooseMode(mode) {
     gameMode = mode; pickFor = 1; syncDuoControls();
@@ -6909,7 +7032,10 @@
     isUnlocked: isUnlocked, checkUnlocks: checkUnlocks,
     isLegend: isLegend, legendPoints: legendPoints, boatMaxed: boatMaxed,
     get fleet() { return FLEET; },
-    get modeSelIdx() { return modeSelIdx; }
+    get modeSelIdx() { return modeSelIdx; },
+    get gull() { return gull; }, get champSinks() { return champSinks; },
+    get wind() { return wind; }, updateGull: updateGull,
+    isDiver: isDiver, bellSound: bellSound,
   };
 })();
 </script>
