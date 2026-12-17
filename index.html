@@ -2267,6 +2267,60 @@
   html.is-mobile #modeMenu .mode-btn .mode-title{
     font-size:clamp(9px,3.1cqw,14px);
   }
+
+  /* ---------- fin/podio sin desbordes + techo jugable 17 dic ----------
+     La clasificación final era una rejilla de dos columnas medidas
+     por contenido con nowrap: en el iPhone se salía por ambos
+     lados. Ahora las columnas son minmax(0,1fr) dentro del ancho
+     útil, cada fila separa barco y puntos con flex, el nombre
+     largo va abreviado (QUESOS P. DÍAZ) y puede partir; en
+     vertical va en una sola columna legible y el overlay hace
+     scroll con la barra pegada abajo. Resumen, resto del podio,
+     premio y desbloqueo igual: ancho completo, sin nowrap que
+     empuje fuera y con ruptura de palabras largas. */
+  #end .result, #podium .result, .podium-sub, .podium-prize{
+    width:100%; max-width:640px; box-sizing:border-box;
+    overflow-wrap:break-word;
+  }
+  .unlock-banner{display:block; max-width:100%; overflow-wrap:break-word}
+  .end-ranking{
+    width:min(680px,100%); max-width:100%; box-sizing:border-box;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    font-size:clamp(8px,1.9vw,10px);
+  }
+  .end-ranking li{
+    display:flex; justify-content:space-between; align-items:baseline;
+    gap:10px; min-width:0; white-space:normal;
+  }
+  .end-ranking .rank-boat{min-width:0; overflow-wrap:anywhere}
+  .end-ranking .rank-pts{flex:0 0 auto; white-space:nowrap}
+  .podium-rest{width:100%; box-sizing:border-box}
+  .podium-rest li{
+    max-width:100%; white-space:normal; text-align:center;
+    overflow-wrap:anywhere;
+  }
+  .podium-name,.podium-wins,.podium-prize .prize-title{
+    max-width:100%; overflow-wrap:anywhere;
+  }
+  html.is-mobile #end, html.is-mobile #podium{overflow-x:hidden}
+  html.is-mobile .end-ranking{
+    width:100%; gap:2px 14px;
+    font-size:clamp(7.5px,2.05vw,10px); line-height:1.55;
+  }
+  html.is-mobile.is-portrait .end-ranking{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:none; grid-auto-flow:row;
+  }
+  html.is-mobile.is-landscape .end-ranking{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:repeat(5,auto); grid-auto-flow:column;
+  }
+  html.is-mobile .podium-rest{
+    font-size:clamp(7px,1.9vw,9px); gap:2px 12px;
+  }
+  html.is-mobile #end .result, html.is-mobile #podium .result{
+    font-size:clamp(8.5px,2.35vw,11px); line-height:1.75;
+  }
 </style>
 </head>
 <body>
@@ -2736,6 +2790,41 @@
   updateAccessMode();
   var mobileField = false, fieldPortrait = false;
   var hintY = 14, countdownTitleY = 40;
+  /* Techo jugable en móvil: el borde inferior de las tarjetas del
+     panel de instrumentos, medido de verdad y pasado a coordenadas
+     lógicas. playTopY es el centro mínimo de un barco (su vela y
+     marco llegan 17px por encima); hudBottomY manda en boyas,
+     rocas, nombres y barras para que nada nazca ni navegue tras
+     el panel. En escritorio no cambia nada: 14, como siempre. */
+  var playTopY = 14, hudBottomY = 0;
+  function safeTopPx() {
+    var probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;top:0;left:0;width:1px;visibility:hidden;" +
+      "height:env(safe-area-inset-top,0px)";
+    document.body.appendChild(probe);
+    var h = probe.getBoundingClientRect().height;
+    probe.remove();
+    return h || 0;
+  }
+  function updatePlayTop(stage, newW, newH, mobile, portrait) {
+    if (!mobile) { playTopY = 14; hudBottomY = 0; return; }
+    var scaleY = (stage.clientHeight || newH) / newH;
+    var hud = document.querySelector(".hud");
+    var stageRect = stage.getBoundingClientRect();
+    var hudRect = hud ? hud.getBoundingClientRect() : null;
+    var bottomCss;
+    if (hudRect && hudRect.height > 0) {
+      bottomCss = hudRect.bottom - stageRect.top;
+    } else {
+      // Con un overlay abierto el panel está oculto y no se puede
+      // medir: estimación por la cascada final (dos filas en
+      // vertical, una en apaisado) más la zona segura. Al zarpar,
+      // beginRace vuelve a medir con el panel ya visible.
+      bottomCss = Math.max(6, safeTopPx()) + (portrait ? 67 : 46);
+    }
+    hudBottomY = bottomCss / scaleY;
+    playTopY = Math.ceil(hudBottomY + 18);
+  }
   function computeStartSlots(fw, fh, mobile) {
     // Una sola línea para los diez, por encima de los controles
     // superpuestos: en vertical el timón ocupa las esquinas
@@ -2764,6 +2853,9 @@
   function avoidFieldSpot(x, y) {
     if (!mobileField) return y < 64 || (x < 150 && y < 210) ||
       (y > H - 96 && (x < 130 || x > W - 130)) || y > H - 52; // instrumentos, rosa, flota y controles integrados
+    // Banda superior completa: boyas (pulso de 24) y rocas (radio
+    // hasta 19) enteras bajo el panel, no solo fuera de las esquinas.
+    if (y < hudBottomY + 26) return true;
     if (fieldPortrait) {
       return (x < 108 && y < 148) || (x > W - 82 && y < 98) ||
              (y > H - 100 && (x < 88 || x > W - 88));
@@ -2785,10 +2877,26 @@
     }
     mobileField = mobile;
     fieldPortrait = newH > newW;
+    updatePlayTop(stage, newW, newH, mobile, fieldPortrait);
     // Avisos del lienzo bajo el HUD superpuesto, no tras él.
-    hintY = !mobile ? 66 : (fieldPortrait ? Math.round(newH * 0.24) : 56);
-    countdownTitleY = !mobile ? 92 : (fieldPortrait ? Math.round(newH * 0.24) : 72);
+    hintY = !mobile ? 66 : Math.max(fieldPortrait ? Math.round(newH * 0.24) : 56,
+                                     Math.ceil(hudBottomY + 14));
+    countdownTitleY = !mobile ? 92 : Math.max(fieldPortrait ? Math.round(newH * 0.24) : 72,
+                                               Math.ceil(hudBottomY + 34));
     START_SLOTS = computeStartSlots(newW, newH, mobile);
+    // Al girar o cambiar la zona segura, nada queda tras el panel:
+    // barcos, boyas y rocas ya colocados bajan al techo jugable.
+    if (mobile) {
+      if (typeof racers !== "undefined" && racers) {
+        racers.forEach(function (r) { if (r.y < playTopY) r.y = playTopY; });
+      }
+      BUOYS = BUOYS.map(function (b) {
+        return [b[0], Math.max(hudBottomY + 26, b[1])];
+      });
+      ROCKS = ROCKS.map(function (r) {
+        return [r[0], Math.max(hudBottomY + 26, r[1]), r[2]];
+      });
+    }
     /* Respaldo a resolución real: tamaño CSS del escenario por
        devicePixelRatio (tope 3, la densidad del iPhone; en pantallas
        grandes manda el tope total de píxeles). La física y el dibujo
@@ -3658,7 +3766,12 @@
           }
           if (!ok) continue;
           if (!avoidFieldSpot(x, y)) placed = [Math.round(x), Math.round(y)];
-          else if (!fallback) fallback = [Math.round(x), Math.round(y)];
+          // La reserva de zona vale bajo la rosa, nunca bajo el
+          // panel: si la zona solo ofrece sitio tras el HUD, el
+          // intento se descarta y se genera otro mapa.
+          else if (!fallback && !(mobileField && y < hudBottomY + 26)) {
+            fallback = [Math.round(x), Math.round(y)];
+          }
         }
         // Sin sitio libre en la zona: vale bajo la rosa/HUD
         // semitransparente antes que caer a la reserva repetida.
@@ -3705,6 +3818,7 @@
         var rr = 11 + Math.round(rand() * 8);
         // Área evitada también como preferencia: solo se acepta
         // bajo rosa/HUD si ya van muchos intentos sin sitio libre.
+        if (mobileField && ry < hudBottomY + 26) continue; // nunca tras el panel
         if (avoidFieldSpot(rx, ry) && rtries < 300) continue;
         var rok = true, j;
         for (j = 0; j < buoys.length && rok; j++) {
@@ -3733,7 +3847,8 @@
       var bx = b[0] * W / 480 + (rand() * 2 - 1) * jx;
       var by = b[1] * H / 300 + (rand() * 2 - 1) * jy;
       return [Math.round(Math.max(34, Math.min(W - 34, bx))),
-              Math.round(Math.max(40, Math.min(H - 40, by)))];
+              Math.round(Math.max(mobileField ? hudBottomY + 26 : 40,
+                                  Math.min(H - 40, by)))];
     });
     for (var ci2 = classicBuoys.length - 1; ci2 > 0; ci2--) {
       var cj = Math.floor(rand() * (ci2 + 1));
@@ -3743,7 +3858,8 @@
       var rx2 = r[0] * W / 480 + (rand() * 2 - 1) * jx * 1.6;
       var ry2 = r[1] * H / 300 + (rand() * 2 - 1) * jy * 1.6;
       return [Math.round(Math.max(40, Math.min(W - 40, rx2))),
-              Math.round(Math.max(40, Math.min(H - 40, ry2))),
+              Math.round(Math.max(mobileField ? hudBottomY + 26 : 40,
+                                  Math.min(H - 40, ry2))),
               11 + Math.round(rand() * 8)];
     });
     return { buoys: classicBuoys, rocks: classicRocks, length: courseLength(classicBuoys) };
@@ -3936,6 +4052,7 @@
     document.getElementById("pause").hidden = true;
     document.getElementById("modeMenu").hidden = true;
     document.getElementById("taller").hidden = true;
+    fitField(); // panel ya visible: techo jugable medido de verdad
     state = "countdown"; countdown = 2.999;
     saveChampionship(raceNumber); // cerrar a mitad retoma esta regata
     updateRanking(true);
@@ -4131,7 +4248,7 @@
     }).join("");
     document.getElementById("podiumRest").innerHTML = standings.slice(3).map(function (idx, i) {
       return "<li" + (idx === selectedIdx ? ' class="me"' : "") + ">" +
-        (i + 4) + "º " + FLEET[idx].name +
+        (i + 4) + "º " + FLEET[idx].label +
         (championshipStars(idx) ? " " + championshipStars(idx) : "") +
         " · " + champPoints[idx] + " PTS</li>";
     }).join("");
@@ -4243,8 +4360,9 @@
     document.getElementById("endRanking").innerHTML = champStandings().map(function (idx, i) {
       var cls = (i < 3 ? "top" + (i + 1) : "") + (idx === selectedIdx ? " me" : "");
       return "<li" + (cls ? ' class="' + cls.trim() + '"' : "") + ">" +
-        (i + 1) + "º " + FLEET[idx].name + " · " + champPoints[idx] +
-        " PTS (+" + lastRacePoints[idx] + ")</li>";
+        '<span class="rank-boat">' + (i + 1) + "º " + FLEET[idx].label + "</span>" +
+        '<span class="rank-pts">' + champPoints[idx] +
+        " PTS (+" + lastRacePoints[idx] + ")</span></li>";
     }).join("");
   }
 
@@ -4381,7 +4499,7 @@
       r.y += wv.y * drift * dt;
     }
     r.x = Math.max(14, Math.min(W - 14, r.x));
-    r.y = Math.max(14, Math.min(H - 14, r.y));
+    r.y = Math.max(playTopY, Math.min(H - 14, r.y));
     // Borde del campo: deslizamiento, no encaje. Si la proa apunta contra
     // el borde estando pegado a él, el casco resbala y la proa gira hacia
     // el rumbo paralelo (en esquina, hacia el paralelo que sale de ella;
@@ -4391,7 +4509,7 @@
     var headRad = r.heading * Math.PI / 180;
     var hx = Math.sin(headRad), hy = -Math.cos(headRad);
     var pressX = (r.x <= 14 && hx < 0) ? -1 : (r.x >= W - 14 && hx > 0) ? 1 : 0;
-    var pressY = (r.y <= 14 && hy < 0) ? -1 : (r.y >= H - 14 && hy > 0) ? 1 : 0;
+    var pressY = (r.y <= playTopY && hy < 0) ? -1 : (r.y >= H - 14 && hy > 0) ? 1 : 0;
     if (pressX || pressY) {
       var candidates = (pressX && pressY)
         ? [pressY < 0 ? 180 : 0, pressX > 0 ? 270 : 90]
@@ -4536,7 +4654,7 @@
       r.tackTimer -= dt;
       var hx = Math.sin(desired * Math.PI / 180), hy = -Math.cos(desired * Math.PI / 180);
       var nearEdge = (r.x < 52 && hx < -0.25) || (r.x > W - 52 && hx > 0.25) ||
-                     (r.y < 52 && hy < -0.25) || (r.y > H - 52 && hy > 0.25);
+                     (r.y < playTopY + 38 && hy < -0.25) || (r.y > H - 52 && hy > 0.25);
       if (nearEdge && r.tackTimer <= 0 && r.recoverTimer <= 0 && r.speed >= 12) {
         if (upwind) {
           r.tackSide *= -1; r.tackTimer = 7;
@@ -4627,7 +4745,7 @@
     var dist = Math.hypot(dx, dy);
     if (dist >= rock[2] + 8 || dist === 0) return false;
     r.x = rock[0] + dx / dist * (rock[2] + 9);
-    r.y = rock[1] + dy / dist * (rock[2] + 9);
+    r.y = Math.max(playTopY, rock[1] + dy / dist * (rock[2] + 9));
     if (r.rockCooldown > 0) return false;
     r.rockCooldown = 2.2;
     // Golpe según velocidad: rozar la roca despacio no es estrellarse.
@@ -4685,7 +4803,7 @@
     r.y += r.driftVy * dt;
     if (r.x < 14) { r.x = 14; r.driftVx = Math.abs(r.driftVx) * 0.45; }
     if (r.x > W - 14) { r.x = W - 14; r.driftVx = -Math.abs(r.driftVx) * 0.45; }
-    if (r.y < 14) { r.y = 14; r.driftVy = Math.abs(r.driftVy) * 0.45; }
+    if (r.y < playTopY) { r.y = playTopY; r.driftVy = Math.abs(r.driftVy) * 0.45; }
     if (r.y > H - 14) { r.y = H - 14; r.driftVy = -Math.abs(r.driftVy) * 0.45; }
     r.heading = norm360(r.heading + r.sinkSide * 5 * dt);
     r.heel = Math.min(1.25, r.heel + dt * 0.45);
@@ -4752,9 +4870,9 @@
         a.x -= ux * push; a.y -= uy * push;
         b.x += ux * push; b.y += uy * push;
         a.x = Math.max(14, Math.min(W - 14, a.x));
-        a.y = Math.max(14, Math.min(H - 14, a.y));
+        a.y = Math.max(playTopY, Math.min(H - 14, a.y));
         b.x = Math.max(14, Math.min(W - 14, b.x));
-        b.y = Math.max(14, Math.min(H - 14, b.y));
+        b.y = Math.max(playTopY, Math.min(H - 14, b.y));
         if (a.sunk) { a.driftVx -= ux * 13; a.driftVy -= uy * 13; }
         if (b.sunk) { b.driftVx += ux * 13; b.driftVy += uy * 13; }
         if (a.bumpCooldown > 0 || b.bumpCooldown > 0) continue;
@@ -5187,7 +5305,7 @@
       var lx = Math.max(half + 2, Math.min(W - half - 2, r.x));
       var ly = r.y + ((r.isPlayer || r.idx % 2 === 0) ? -24 : 27);
       if (ly > H - 6) ly = r.y - 24;
-      if (ly < 8) ly = r.y + 27;
+      if (ly < hudBottomY + 6) ly = r.y + 27;
       ctx.lineWidth = 2.5; ctx.strokeStyle = "#040a20"; ctx.lineJoin = "round";
       ctx.strokeText(label, lx, ly);
       ctx.fillStyle = r.isPlayer ? "#ffd23f" : r.isPlayer2 ? "#2ec45e" :
@@ -5201,7 +5319,7 @@
       var bw = isHuman(r) ? 36 : 24, bh = isHuman(r) ? 5 : 3;
       var bx = Math.max(2, Math.min(W - bw - 2, r.x - bw / 2));
       var by = r.y - (isHuman(r) ? 39 : 34);
-      if (by < 8) by = r.y + 34;
+      if (by < hudBottomY + 14) by = r.y + 34;
       px(bx - 1, by - 1, bw + 2, bh + 2, "rgba(4,10,32,0.88)");
       px(bx, by, bw, bh, "#263b6b");
       var frac = Math.max(0, Math.min(1, r.hull / r.maxHull));
@@ -5222,9 +5340,10 @@
     bumpNotices.forEach(function (n) {
       ctx.globalAlpha = Math.max(0, Math.min(1, n.life));
       ctx.lineWidth = 3; ctx.strokeStyle = "#040a20";
-      ctx.strokeText(n.text, n.x, n.y);
+      var ny = Math.max(hudBottomY + 8, n.y);
+      ctx.strokeText(n.text, n.x, ny);
       ctx.fillStyle = "#ff5964";
-      ctx.fillText(n.text, n.x, n.y);
+      ctx.fillText(n.text, n.x, ny);
       ctx.globalAlpha = 1;
     });
     if (flash > 0) { ctx.fillStyle = "rgba(255,89,100,0.25)"; ctx.fillRect(0, 0, W, H); }
