@@ -3942,7 +3942,8 @@
   // posicion = tGlobal * direccion, girar el viento movia las rachas
   // cientos de pixeles de golpe y cambiar la fuerza las hacia retroceder).
   var seaX = 0, seaY = 0, windStreaks = [];
-  var gull = null; // visita ocasional con Levante fuerte; no toca nada
+  var gull = null; // visita con cada racha o rolada; no toca nada
+  var gullCooldown = 0, gullGustArmed = true, gullRefFrom = null;
 
   /* ---------- sonido 8-bit: efectos + musiquita chiptune ----------
      Todo generado por código con WebAudio, sin ficheros externos.
@@ -4522,7 +4523,7 @@
     timeLeft = Math.max(70, Math.min(102, Math.round(16 + courseDifficulty * 0.034)));
     score = 0; buoyIdx = 0; elapsed = 0;
     particles = []; wake = []; flash = 0; ironsTimer = 0; bumpNotices = []; sinkEndTimer = null;
-    gull = null;
+    gull = null; gullCooldown = 5; gullGustArmed = true; gullRefFrom = null;
     windStreaks = [];
     for (var wi = 0; wi < 26; wi++) {
       windStreaks.push({ x: Math.random() * W, y: Math.random() * H,
@@ -5457,46 +5458,74 @@
     }
   }
 
-  /* Con Levante fuerte, de vez en cuando cruza una gaviota a favor
-     de viento. Solo dibujo: no empuja, no daña, no puntúa. */
+  /* Con cada racha notable o cuando rola el viento, una gaviota
+     cruza a favor de viento. Solo dibujo: no empuja, no daña,
+     no puntúa. Cooldown para que no sea spam. */
+  function spawnGull() {
+    var wv = windVector();
+    // Entra por barlovento: punto del borde ampliado opuesto a donde
+    // sopla, con un desplazamiento lateral al azar.
+    var s = Infinity;
+    if (Math.abs(wv.x) > 0.01) s = Math.min(s, (W / 2 + 30) / Math.abs(wv.x));
+    if (Math.abs(wv.y) > 0.01) s = Math.min(s, (H / 2 + 30) / Math.abs(wv.y));
+    var off = (Math.random() - 0.5) * Math.min(W, H) * 0.55;
+    var speed = 52 + wind.knots * 2.2;
+    var drift = (Math.random() - 0.5) * 16; // deriva lateral leve
+    gull = {
+      x: W / 2 - wv.x * s - wv.y * off,
+      y: H / 2 - wv.y * s + wv.x * off,
+      vx: wv.x * speed - wv.y * drift,
+      vy: wv.y * speed + wv.x * drift,
+      phase: Math.random() * 6.283
+    };
+    gullCooldown = 9;
+  }
   function updateGull(dt) {
     if (state === "paused") return;
+    if (gullCooldown > 0) gullCooldown -= dt;
     if (gull) {
       gull.x += gull.vx * dt;
       gull.y += gull.vy * dt + Math.sin(tGlobal * 2.2 + gull.phase) * 7 * dt;
-      if (gull.x < -34) gull = null;
+      if (gull.x < -40 || gull.x > W + 40 || gull.y < -40 || gull.y > H + 40) gull = null;
       return;
     }
     if (state !== "playing" || !wind) return;
-    var strongLevante = wind.nameIdx === 2 && wind.meanKnots >= 13.5;
-    // Esperanza de una visita por cada ~18 s de Levante fuerte.
-    if (strongLevante && Math.random() < dt / 18) {
-      gull = {
-        x: W + 24, y: H * (0.16 + Math.random() * 0.5),
-        vx: -(52 + wind.knots * 2.2), vy: (Math.random() - 0.5) * 22,
-        phase: Math.random() * 6.283
-      };
-    }
+    if (gullRefFrom === null) gullRefFrom = wind.meanFrom;
+    // Racha notable: la fuerza instantánea supera la media en 1 kn
+    // entrando; se rearma cuando la racha afloja por debajo de 0,4.
+    var gust = wind.knots - wind.meanKnots;
+    var gustHit = false;
+    if (gullGustArmed && gust >= 1.0) { gustHit = true; gullGustArmed = false; }
+    else if (!gullGustArmed && gust < 0.4) gullGustArmed = true;
+    // Rolada: la media sostenida se ha movido 8° desde la referencia.
+    var shiftHit = Math.abs(signedDiff(wind.meanFrom, gullRefFrom)) >= 8;
+    if (shiftHit) gullRefFrom = wind.meanFrom;
+    if ((gustHit || shiftHit) && gullCooldown <= 0) spawnGull();
   }
   function drawGull() {
     if (!gull) return;
     var x = Math.round(gull.x), y = Math.round(gull.y);
     var flap = Math.sin(tGlobal * 11 + gull.phase) > 0 ? -1 : 1;
+    // El sprite mira al oeste; si vuela al este, se espeja.
+    var flip = gull.vx > 0 ? -1 : 1;
+    function rect(dx, dy, w, h, c) {
+      px(flip > 0 ? x + dx : x - dx - w, y + dy, w, h, c);
+    }
     // sombra sobre el mar, desplazada como la de los barcos
     px(x - 5, y + 13, 12, 2, "rgba(3,20,48,0.30)");
     // alas pixeladas, dos posiciones de aleteo
-    px(x - 1, y - 1 + flap * 3, 3, 2, "#dbe7f5");
-    px(x + 2, y - 2 + flap * 5, 4, 2, "#c9d6e8");
-    px(x + 6, y - 3 + flap * 7, 4, 2, "#aebfd6");
-    px(x - 1, y + 2 - flap * 2, 3, 2, "#eef4fc");
-    px(x + 2, y + 3 - flap * 3, 4, 2, "#dbe7f5");
-    // cuerpo, cabeza, ojo, pico y cola; vuela hacia el oeste
-    px(x - 5, y - 1, 11, 3, "#ffffff");
-    px(x - 8, y - 2, 4, 3, "#ffffff");
-    px(x - 7, y - 1, 1, 1, "#07122e");
-    px(x - 11, y, 3, 1, "#ff8c1a");
-    px(x + 6, y - 1, 4, 2, "#c9d6e8");
-    px(x + 9, y - 2, 2, 4, "#aebfd6");
+    rect(-1, -1 + flap * 3, 3, 2, "#dbe7f5");
+    rect(2, -2 + flap * 5, 4, 2, "#c9d6e8");
+    rect(6, -3 + flap * 7, 4, 2, "#aebfd6");
+    rect(-1, 2 - flap * 2, 3, 2, "#eef4fc");
+    rect(2, 3 - flap * 3, 4, 2, "#dbe7f5");
+    // cuerpo, cabeza, ojo, pico y cola; pico a favor de viento
+    rect(-5, -1, 11, 3, "#ffffff");
+    rect(-8, -2, 4, 3, "#ffffff");
+    rect(-7, -1, 1, 1, "#07122e");
+    rect(-11, 0, 3, 1, "#ff8c1a");
+    rect(6, -1, 4, 2, "#c9d6e8");
+    rect(9, -2, 2, 4, "#aebfd6");
   }
 
   function update(dt) {
