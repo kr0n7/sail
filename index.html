@@ -1934,7 +1934,7 @@
         <h3>EL OBJETIVO</h3>
         <p>Guía tu vela latina de 21 palmos del CN Santa Lucía por las <b>8 boyas en orden</b>
         contra el resto de la flota. La boya que toca parpadea. Cada boya suma <b>+6 segundos</b>
-        al reloj y chocar con una roca resta <b>3 segundos</b>. Gana quien complete el recorrido
+        al reloj, chocar con una roca resta <b>3 segundos</b> y chocar con otro barco, <b>1 segundo</b>. Gana quien complete el recorrido
         en mejor puesto; el tiempo y la clasificación en directo van integrados en la pantalla.</p>
 
         <h3>MODOS DE JUEGO</h3>
@@ -1962,12 +1962,13 @@
         nudos, previsión y tu punto de navegación.</p>
 
         <h3>MAPAS, BOYAS Y ROCAS</h3>
-        <p>Cada regata genera un <b>mapa al azar</b>: boyas y <b>rocas aleatorias</b> con distancia mínima
+        <p>Cada regata genera un <b>mapa al azar</b>: boyas y entre <b>3 y 5 rocas</b> con distancia mínima
         entre ellas y de la salida. La <b>semilla</b> del mapa se ve en la cuenta atrás y al final:
-        misma semilla, mismo mapa, por si quieres revancha. Las rocas penalizan con empuje y segundos;
-        rodearlas con margen sale más barato que apurar. Y los barcos ya no se atraviesan:
-        al tocarse hay <b>empujón suave</b> y se pierde algo de arrancada, así que la salida
-        amontonada hay que pelearla con espacio.</p>
+        misma semilla, mismo mapa, con el mismo número de rocas en el mismo sitio, por si quieres
+        revancha. Las rocas penalizan con empuje y <b>3 segundos</b>; rodearlas con margen sale más
+        barato que apurar. Y los barcos ya no se atraviesan: al tocarse hay <b>empujón suave</b>,
+        se pierde algo de arrancada y cada jugador implicado pierde <b>1 segundo</b>, así que la
+        salida amontonada hay que pelearla con espacio.</p>
 
         <h3>LA FLOTA Y LOS BARCOS</h3>
         <p>Diez barcos de la flota de Santa Lucía: Flecha, Perla Negra, Pinto, Temporal, Gitano, Gavira,
@@ -2219,6 +2220,7 @@
   var state = "splash"; // splash | menu | countdown | playing | paused | ended | podium
   var selectedIdx = 0;
   var boat, racers = [], wind, timeLeft, score, buoyIdx, elapsed, countdown, particles, wake, flash, ironsTimer;
+  var bumpNotices = []; // avisos flotantes «-1s» al chocar con otro barco
   var best = null; // récord de puntos de juego en un campeonato completo
   /* ---------- modos, taller RPG y récords (localStorage) ----------
      Perfil guardado en el navegador: puntos de taller y mejoras
@@ -2702,6 +2704,9 @@
         [0.115, 0.323, 0.510, 0.719].forEach(function (cx) { cells.push([cx * W, cy * H]); });
       });
     }
+    // Número de rocas de este mapa (3 a 5), primera tirada de la
+    // semilla: misma semilla, mismo número y mismas posiciones.
+    var rockCount = 3 + Math.floor(rand() * 3);
     var jitterX = (portrait ? 0.307 : 0.171) * W;
     var jitterY = (portrait ? 0.171 : 0.307) * H;
     for (var attempt = 0; attempt < 240; attempt++) {
@@ -2756,7 +2761,7 @@
       var legs = [[START_SLOTS[0], buoys[0]]];
       for (var gi = 1; gi < buoys.length; gi++) legs.push([buoys[gi - 1], buoys[gi]]);
       var rocks = [], rtries = 0;
-      while (rocks.length < 5 && rtries++ < 420) {
+      while (rocks.length < rockCount && rtries++ < 420) {
         var rx = 46 + rand() * (W - 92), ry = 46 + rand() * (H - 92);
         var rr = 11 + Math.round(rand() * 8);
         if (avoidFieldSpot(rx, ry)) continue;
@@ -2775,14 +2780,14 @@
         }
         if (rok) rocks.push([Math.round(rx), Math.round(ry), rr]);
       }
-      if (rocks.length < 5) continue;
+      if (rocks.length < rockCount) continue;
       return { buoys: buoys, rocks: rocks, length: courseLength(buoys) };
     }
     // Reserva: el mapa clásico reescalado al campo actual.
     var classicBuoys = CLASSIC_BUOYS.map(function (b) {
       return [Math.round(b[0] * W / 480), Math.round(b[1] * H / 300)];
     });
-    var classicRocks = CLASSIC_ROCKS.map(function (r) {
+    var classicRocks = CLASSIC_ROCKS.slice(0, rockCount).map(function (r) {
       return [Math.round(r[0] * W / 480), Math.round(r[1] * H / 300), r[2]];
     });
     return { buoys: classicBuoys, rocks: classicRocks, length: courseLength(classicBuoys) };
@@ -2848,7 +2853,7 @@
         tackTimer: 0, stallTimer: 0, recoverTimer: 0,
         errorPhase: Math.random() * 6.283,
         mistakeTimer: 4 + Math.random() * 14, mistake: 0,
-        bumpCooldown: 0,
+        bumpCooldown: 0, bumpPenaltyCooldown: 0,
         // Carácter del rival en esta regata: pericia de la flota con
         // una variación pequeña, y despistes según su maniobra de serie.
         skillEff: human ? 1 : Math.max(0.68, Math.min(0.98,
@@ -2915,7 +2920,7 @@
     // presión parecida a la del mapa clásico y sus 75 s.
     timeLeft = Math.max(70, Math.min(102, Math.round(16 + courseDifficulty * 0.034)));
     score = 0; buoyIdx = 0; elapsed = 0;
-    particles = []; wake = []; flash = 0; ironsTimer = 0;
+    particles = []; wake = []; flash = 0; ironsTimer = 0; bumpNotices = [];
     windStreaks = [];
     for (var wi = 0; wi < 26; wi++) {
       windStreaks.push({ x: Math.random() * W, y: Math.random() * H,
@@ -3518,13 +3523,20 @@
     });
   }
 
-  // Choques entre barcos: empujón suave que separa los cascos y quita
-  // algo de arrancada a ambos. La física de viento no cambia; solo
-  // dejan de atravesarse. El enfriamiento evita drenar velocidad en
-  // cada fotograma mientras siguen pegados.
+  // Choques entre barcos: empujón suave que separa los cascos, quita
+  // algo de arrancada a ambos y penaliza 1 segundo a cada jugador
+  // implicado (las rocas restan 3). La física de viento no cambia;
+  // solo dejan de atravesarse. Dos enfriamientos: el corto evita
+  // drenar velocidad en cada fotograma mientras siguen pegados y el
+  // de penalización (2 s por jugador) evita castigar en cadena en la
+  // salida amontonada. En 2P penaliza a cada jugador que choque,
+  // también si chocan entre ellos: 1 s por jugador implicado.
   function resolveBoatCollisions(dt) {
     var MIN_DIST = 18;
-    racers.forEach(function (r) { if (r.bumpCooldown > 0) r.bumpCooldown -= dt; });
+    racers.forEach(function (r) {
+      if (r.bumpCooldown > 0) r.bumpCooldown -= dt;
+      if (r.bumpPenaltyCooldown > 0) r.bumpPenaltyCooldown -= dt;
+    });
     for (var i = 0; i < racers.length; i++) {
       for (var j = i + 1; j < racers.length; j++) {
         var a = racers[i], b = racers[j];
@@ -3545,9 +3557,22 @@
         if (a.bumpCooldown <= 0 && b.bumpCooldown <= 0) {
           a.speed *= 0.92; b.speed *= 0.92; // pérdida leve de arrancada
           a.bumpCooldown = 0.6; b.bumpCooldown = 0.6;
+          var penalized = false;
+          [a, b].forEach(function (r) {
+            if (!isHuman(r) || r.bumpPenaltyCooldown > 0) return;
+            r.bumpPenaltyCooldown = 2;
+            timeLeft = Math.max(0, timeLeft - 1);
+            if (r.isPlayer) score = Math.max(0, score - 25);
+            if (r.isPlayer2) score2 = Math.max(0, score2 - 25);
+            bumpNotices.push({ x: r.x, y: r.y - 30, life: 1.1,
+                               text: (r.isPlayer2 ? "J2 " : "") + "-1s" });
+            penalized = true;
+          });
           if (isHuman(a) || isHuman(b)) {
-            burst((a.x + b.x) / 2, (a.y + b.y) / 2, "#dff2ff", 6);
-            beep(140, 0.12, 0, "triangle");
+            burst((a.x + b.x) / 2, (a.y + b.y) / 2, penalized ? "#ffb3ba" : "#dff2ff", 8);
+            if (penalized) flash = Math.max(flash, 0.18);
+            beep(penalized ? 196 : 140, 0.14, 0, "triangle");
+            if (penalized) beep(147, 0.16, 0.09, "triangle");
           }
         }
       }
@@ -3563,6 +3588,9 @@
       return p.life > 0;
     });
     wake = wake.filter(function (p) { p.life -= dt; return p.life > 0; });
+    bumpNotices = bumpNotices.filter(function (n) {
+      n.life -= dt; n.y -= 22 * dt; return n.life > 0;
+    });
     if (flash > 0) flash -= dt;
 
     if (state === "countdown") {
@@ -3872,6 +3900,16 @@
       ctx.strokeText(label, lx, ly);
       ctx.fillStyle = r.isPlayer ? "#ffd23f" : r.isPlayer2 ? "#2ec45e" : "#ffffff";
       ctx.fillText(label, lx, ly);
+    });
+    // aviso flotante de la penalización por choque entre barcos
+    ctx.font = "700 11px 'Courier New', monospace";
+    bumpNotices.forEach(function (n) {
+      ctx.globalAlpha = Math.max(0, Math.min(1, n.life));
+      ctx.lineWidth = 3; ctx.strokeStyle = "#040a20";
+      ctx.strokeText(n.text, n.x, n.y);
+      ctx.fillStyle = "#ff5964";
+      ctx.fillText(n.text, n.x, n.y);
+      ctx.globalAlpha = 1;
     });
     if (flash > 0) { ctx.fillStyle = "rgba(255,89,100,0.25)"; ctx.fillRect(0, 0, W, H); }
   }

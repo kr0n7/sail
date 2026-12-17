@@ -16,7 +16,7 @@ Encima de eso hay un juego completo: modos para uno y dos jugadores, campeonato 
 
 ## Cómo se juega
 
-Guía tu barco por las **8 boyas en orden** contra el resto de la flota. La boya que toca parpadea y una flecha marca el rumbo hacia ella. Cada boya suma **+6 segundos** al reloj; chocar con una roca resta **3 segundos** y te empuja. La clasificación en directo va integrada en la pantalla. Los barcos ya no se atraviesan: al tocarse hay empujón suave y se pierde algo de arrancada, así que la salida amontonada hay que pelearla con espacio.
+Guía tu barco por las **8 boyas en orden** contra el resto de la flota. La boya que toca parpadea y una flecha marca el rumbo hacia ella. Cada boya suma **+6 segundos** al reloj; chocar con una roca resta **3 segundos** y te empuja, y chocar con otro barco resta **1 segundo** a cada jugador implicado. La clasificación en directo va integrada en la pantalla. Los barcos ya no se atraviesan: al tocarse hay empujón suave y se pierde algo de arrancada, así que la salida amontonada hay que pelearla con espacio.
 
 ### Navegar
 
@@ -75,7 +75,7 @@ Los rivales navegan con la misma física, sus estadísticas de serie y distinta 
 
 ## Mapas con semilla
 
-Cada regata genera un **mapa al azar**: boyas y **rocas aleatorias** con distancia mínima entre ellas y de la salida, para que ningún mapa sea imposible ni regalado. La **semilla** del mapa se ve en la cuenta atrás y al final de la regata: misma semilla, mismo mapa. Útil para la revancha. Al terminar una regata o el campeonato, el botón **Compartir** manda tu puesto, tiempo y semilla (o los copia al portapapeles si el navegador no ofrece compartir).
+Cada regata genera un **mapa al azar**: boyas y entre **3 y 5 rocas** con distancia mínima entre ellas y de la salida, para que ningún mapa sea imposible ni regalado. La **semilla** del mapa se ve en la cuenta atrás y al final de la regata: misma semilla, mismo mapa, con el mismo número de rocas en el mismo sitio. Útil para la revancha. Al terminar una regata o el campeonato, el botón **Compartir** manda tu puesto, tiempo y semilla (o los copia al portapapeles si el navegador no ofrece compartir).
 
 ## Controles
 
