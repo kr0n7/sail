@@ -7651,10 +7651,35 @@
     var c = pad && gpCal[String(pad.id || "")];
     return c && typeof c === "object" ? c : null;
   }
+  // Dirección hat 0-7 desde el valor del eje (-1 arriba, paso
+  // 2/7 en sentido horario); -1 si está en reposo (>1).
+  function gpHatDir(v) {
+    if (typeof v !== "number" || !isFinite(v) || v > 1.01 || v < -1.01) return -1;
+    return ((Math.round((v + 1) / 0.285714) % 8) + 8) % 8;
+  }
   function gpCalRead(pad, entry) {
     if (!entry) return false;
-    if (entry.t === "b") return gpButton(pad, entry.i);
-    if (entry.t === "a") return gpAxis(pad, entry.i) * entry.s > 0.5;
+    if (entry.t === "b") {
+      var b = pad && pad.buttons && pad.buttons[entry.i];
+      return !!(b && (b.pressed || b.value > 0.3));
+    }
+    if (entry.t === "h") {
+      // Cruceta hat calibrada: vale la dirección pedida y sus
+      // diagonales (◀ también responde a arriba-izquierda).
+      var d = gpHatDir(gpAxis(pad, entry.i));
+      if (d < 0) return false;
+      var diff = Math.abs(d - entry.d) % 8;
+      return Math.min(diff, 8 - diff) <= 1;
+    }
+    if (entry.t === "a") {
+      var v = gpAxis(pad, entry.i);
+      // Con reposo aprendido (r) se mide la desviación desde él:
+      // vale para sticks que reposan en 0, en 0.5 (ejes 0..1) o
+      // en cualquier eje alto, no solo 0/1. Sin r, formato viejo.
+      if (typeof entry.r === "number")
+        return (v - entry.r) * entry.s > (entry.th || 0.3);
+      return v * entry.s > 0.5;
+    }
     return false;
   }
   function gpRead(pad) {
@@ -7702,18 +7727,26 @@
      aparece nada pero el mando «hace cosas», es que el navegador
      lo está traduciendo a teclas/cursor y no a Gamepad API. */
   var gpDiagText = "";
-  function gpCalOverlay() {
+  function gpCalOverlay(pads) {
     var el = document.getElementById("padCal");
     if (!el) return;
     if (!gpCalibrating) { el.hidden = true; return; }
     el.hidden = false;
+    var live = "";
+    if (pads && pads[0]) {
+      // Ejes en vivo: si al mover cruceta/stick no cambia ningún
+      // número, ese navegador no los entrega por Gamepad API.
+      live = "<small>ejes: " + (pads[0].axes || []).map(function (v, i) {
+        return i + ":" + (Math.round(v * 100) / 100);
+      }).join(" ") + "</small>";
+    }
     el.innerHTML = "🎮 Calibrando mando (" + (gpCalStep + 1) + "/" +
       gpCalSteps.length + "): " + gpCalSteps[gpCalStep].label +
-      "<small>Vale botón del mando o tecla que entregue el navegador. " +
-      "ESC o tocar aquí cancela.</small>";
+      "<small>Vale cruceta, stick, botón o tecla. Suelta entre pasos. " +
+      "ESC o tocar aquí cancela.</small>" + live;
   }
   function gpDiagnose(pads) {
-    gpCalOverlay();
+    gpCalOverlay(pads);
     if (state !== "instructions") return;
     var el = document.getElementById("padDiag");
     if (!el) return;
@@ -7756,10 +7789,13 @@
   ];
   var gpCalibrating = false, gpCalStep = 0, gpCalDraft = {}, gpCalPrevRaw = null;
   var gpCalArmed = [];
+  // Reposo aprendido de cada eje al empezar a calibrar y último
+  // eje capturado (para deslizar ◀→▶ sin pasar por el centro).
+  var gpCalRest = null, gpCalLastCap = null;
   function gpCalStart() {
     gpCalibrating = !gpCalibrating;
     gpCalStep = 0; gpCalDraft = {}; gpCalPrevRaw = null;
-    gpCalArmed = []; gpDiagText = "";
+    gpCalArmed = []; gpCalRest = null; gpCalLastCap = null; gpDiagText = "";
     beep(gpCalibrating ? 660 : 330, 0.08);
     gpCalOverlay();
   }
@@ -7781,6 +7817,7 @@
     beep(520 + gpCalStep * 60, 0.07);
     if (gpCalStep >= gpCalSteps.length) {
       gpCalibrating = false; gpCalDraft = {}; gpCalPrevRaw = null;
+      gpCalRest = null; gpCalLastCap = null;
       gpPrev = [{}, {}];
     }
     gpCalOverlay();
@@ -7791,33 +7828,61 @@
     gpCalAdvance();
   }
   function gpCalCapture(pad) {
-    // Estado crudo actual; captura solo flancos de subida para que
-    // el botón de la acción anterior, aún pulsado, no se repita.
+    // Captura solo flancos: el botón/eje de la acción anterior,
+    // aún pulsado, no se repite en el paso siguiente.
     var btns = (pad.buttons || []).map(function (b) {
-      return !!(b && (b.pressed || b.value > 0.5));
+      return !!(b && (b.pressed || b.value > 0.3));
     });
-    var axes = (pad.axes || []).slice();
-    if (!gpCalPrevRaw) {
+    var axes = (pad.axes || []).map(function (v) {
+      return typeof v === "number" && isFinite(v) ? v : 0;
+    });
+    if (!gpCalRest) {
+      // Primer fotograma: se aprende el reposo de TODOS los ejes
+      // tal como estén (stick en 0 o en 0.5, gatillo en -1, hat
+      // en 3.29...). Sin esto la cruceta hat nunca se capturaba:
+      // su reposo está fuera de [-1,1] y jamás se «armaba», y un
+      // stick con ejes 0..1 solo capturaba hacia un lado.
+      gpCalRest = axes.slice();
       gpCalPrevRaw = { btns: btns, axes: axes };
-      axes.forEach(function (v, i) { if (Math.abs(v) <= 0.6) gpCalArmed[i] = true; });
+      gpCalArmed = axes.map(function () { return true; });
       return;
     }
     var found = null;
     btns.forEach(function (down, i) {
-      if (!found && down && !gpCalPrevRaw.btns[i]) found = { t: "b", i: i };
+      if (!found && down && !(gpCalPrevRaw && gpCalPrevRaw.btns[i]))
+        found = { t: "b", i: i };
     });
     if (!found) {
+      var best = null;
       axes.forEach(function (v, i) {
-        var prev = gpCalPrevRaw.axes[i] || 0;
-        // Un eje se «arma» al pasar por la zona muerta; después,
-        // desviarse a fondo captura. Así un stick ya inclinado al
-        // empezar el paso no se captura solo, y un gatillo crudo
-        // (reposo -1, a fondo +1) captura al apretarlo, porque
-        // cruza la zona muerta o salta de -1 a +1.
-        if (Math.abs(v) <= 0.6) gpCalArmed[i] = true;
-        else if (!found && (gpCalArmed[i] || (prev < -0.6 && v > 0.6)))
-          found = { t: "a", i: i, s: v > 0 ? 1 : -1 };
+        var rest = gpCalRest[i];
+        if (typeof rest !== "number") { // eje que aparece tarde
+          gpCalRest[i] = v; gpCalArmed[i] = true; return;
+        }
+        var delta = v - rest, ad = Math.abs(delta);
+        if (ad < 0.18) { gpCalArmed[i] = true; return; }
+        // Desviación clara desde el reposo en cualquier eje, sea
+        // el que sea su índice. Armado = ha pasado por el reposo
+        // en este paso; o es el mismo eje del paso anterior y ha
+        // saltado a otro valor (deslizar la cruceta ◀→▶).
+        var slid = gpCalLastCap && gpCalLastCap.i === i &&
+          Math.abs(v - gpCalLastCap.v) > 0.5;
+        if (ad > 0.3 && (gpCalArmed[i] || slid) &&
+            (!best || ad > best.ad))
+          best = { i: i, v: v, rest: rest, delta: delta, ad: ad };
       });
+      if (best) {
+        gpCalLastCap = { i: best.i, v: best.v };
+        if (Math.abs(best.rest) > 1.01 && gpHatDir(best.v) >= 0) {
+          // Reposo fuera de rango = cruceta hat: se guarda la
+          // dirección, no un signo (cada dirección es un valor).
+          found = { t: "h", i: best.i, d: gpHatDir(best.v) };
+        } else {
+          found = { t: "a", i: best.i, s: best.delta > 0 ? 1 : -1,
+            r: Math.round(best.rest * 1000) / 1000,
+            th: Math.max(0.25, Math.min(0.35, best.ad * 0.6)) };
+        }
+      }
     }
     gpCalPrevRaw = { btns: btns, axes: axes };
     if (!found) return;
