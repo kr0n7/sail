@@ -18,7 +18,7 @@ La 1.0 incluye:
 - **La flota de Santa Lucía**: los diez barcos de vela latina de 21 palmos, cada uno con su casco, su vela, sus estadísticas de serie y su carácter; los rivales navegan con la misma física y distinta pericia. Para el jugador se desbloquean ganando cosas, desde los tres más humildes, con un onceavo barco secreto de estadísticas perfectas.
 - **Modos completos**: 1 jugador, 2 jugadores en pantalla compartida con timones propios en móvil, y campeonato de 10 regatas con podio que se guarda solo para continuar donde lo dejaste.
 - **Taller RPG por barco**: puntos y mejoras pertenecen al barco, no al patrón, y se conservan entre modos. Vela, quilla, timón y casco en niveles 0 a 3, con estadísticas base bajas (VEL, CEN, MAN y CAS) que solo crecen en el taller.
-- **Mapas con semilla**: boyas y entre 3 y 5 rocas al azar en cada regata; misma semilla, mismo mapa y misma parrilla, para la revancha. La semilla se puede escribir a mano o abrir desde un enlace `?semilla=NNNNNN`, y el resultado se comparte con puesto, tiempo, clasificación completa y enlace directo.
+- **Mapas con semilla**: boyas y entre 3 y 5 rocas al azar en cada regata; misma semilla, mismo mapa y misma parrilla, para la revancha. La revancha entra desde un enlace `?semilla=NNNNNN`, y el resultado se comparte con puesto, tiempo, clasificación completa y enlace directo.
 - **Integridad de casco y hundimientos**: cada barco tiene su estadística CAS de serie (75, 100 o 125 de integridad) y los choques dañan el casco en vez de restar tiempo, según la velocidad del golpe. A 0, el barco se hunde con su vela caída, sonido de agua 8-bit y pecio a la deriva del viento que sigue siendo un obstáculo, para toda la flota.
 - **Presentación 8-bit**: pixel art dibujado por código a resolución real de la pantalla, chiptune marinera generada con WebAudio, versión móvil a pantalla completa con instrumentos compactos e icono para instalarlo como aplicación web.
 
@@ -26,7 +26,7 @@ La 1.0 incluye:
 
 Sailmaniac es un juego de regatas con física de vela de verdad, no un arcade de esquivar cosas. La velocidad depende del ángulo respecto al viento, las viradas cuestan arrancada, sin velocidad el timón no manda y quedarse aproado es un problema real que hay que resolver dejando caer la proa. El viento cambia de dirección y fuerza con la lentitud del viento real, se nombra como se nombra aquí y se anuncia con previsión de rolada para que puedas anticiparte.
 
-Encima de eso hay un juego completo: modos para uno y dos jugadores, campeonato de diez regatas con podio, taller de mejoras que progresa barco a barco, mapas aleatorios con semilla y récords guardados.
+Encima de eso hay un juego completo: modos para uno y dos jugadores, campeonato de diez regatas con podio, taller de mejoras que progresa barco a barco, mapas aleatorios con semilla y un hall de la fama con récords guardados.
 
 ## Cómo se juega
 
@@ -54,14 +54,21 @@ En la esquina del campo, la flecha amarilla y las olas marcan hacia dónde sopla
 | **2 jugadores** | Pantalla compartida y mismo viento, con ocho rivales. Cada uno elige barco, incluso el mismo. |
 | **Campeonato** | 10 regatas con mapa nuevo en cada una, puntos acumulados, taller entre regatas y entrega de premios con podio para los tres primeros. Se guarda solo: si cierras a mitad, al volver puedes continuar donde lo dejaste. El ganador se lleva el Trofeo Carabela de Plata. |
 | **Taller** | Mejora tus barcos con los puntos ganados en regata. |
+| **Hall de la fama** | Mejores tiempos, victorias, podios, mejor puesto, puntos, barcos desbloqueados, leyendas y Carabelas por barco con sus estrellas. |
 
-Según el puesto se suman **25-18-15-12-10-8-6-4-2-1** puntos. En campeonato se acumulan regata a regata, con desempate por victorias, podios y último puesto. Tus récords (mejor tiempo, victorias y nivel máximo de flota) se guardan en el navegador.
+Según el puesto se suman **25-18-15-12-10-8-6-4-2-1** puntos. En campeonato se acumulan regata a regata, con desempate por victorias, podios y último puesto. Tus récords se guardan en el navegador y se consultan en el **hall de la fama**, desde la selección de modo.
 
 ### Trofeo Carabela de Plata
 
 El barco ganador del campeonato se lleva el **Trofeo Carabela de Plata**, el título principal de regularidad de la vela latina de 21 palmos del CN Santa Lucía: **vela dorada permanente** —con su patrón y su acento propios encima, para seguir reconociéndolo—, **una estrella ★ por cada campeonato ganado**, visible junto a su nombre en regata, en la selección y en el taller, y **+1 nivel de taller gratis**. Trofeos y estrellas se acumulan y se guardan por barco en el navegador.
 
 Si ganas tú, eliges la mejora gratuita en la pantalla de podio; si sales sin elegir, queda pendiente y se canjea gratis en el taller de ese barco. Si gana un rival, su barco recibe la vela dorada, la estrella y la mejora automática en su punto más flojo, y navega con ella en las siguientes regatas.
+
+## Hall de la fama
+
+Desde la selección de modo, el botón **★ FAMA** abre el hall de la fama local: mejores tiempos con su barco, victorias, podios, mejor puesto, regatas, Carabelas ganadas y mejor resultado en el campeonato, récord de puntos, puntos de taller de la flota, barcos desbloqueados y la lista completa de la flota con estrellas ★, trofeos, nivel y puntos por barco. El barco secreto sigue saliendo como **?** con candado hasta desbloquearlo.
+
+Todo vive en `localStorage`, en este navegador: sin cuentas ni servidor, cada jugador tiene su propio hall. Los barcos completos muestran su progreso hacia **◆ leyenda** y, al conseguirla, su marca en la lista.
 
 ## Taller RPG: tu barco progresa
 
@@ -75,6 +82,8 @@ Cada regata da puntos de taller según el puesto (12-10-8-7-6-5-4-3-2-1, distint
 - **Quilla**: mejor ceñida y menos abatimiento.
 - **Timón**: gira antes y sale mejor del aproado.
 - **Casco**: sube CAS, +25 de integridad máxima y 10 % menos daño por nivel (un CAS 2 pasa de 100 a 175; en nivel 3, un golpe típico de roca baja de 26 a 18 y un abordaje de 8 a 6). Se ve la franja dorada.
+
+Con el barco ya completo (**nivel 12/12**, o el barco perfecto), los puntos de taller **siguen sumando** a su saldo y al hall de la fama: no se pierden por no tener mejoras que comprar. Al reunir **100 puntos con el barco a tope** —unas 9 victorias o 17 regatas medias— el barco gana la marca de **◆ leyenda**: una **franja plateada permanente en la vela**, visible en selección, en regata (también sobre la vela dorada de campeón y en el pecio) y en el hall. La marca se guarda por barco y no se pierde.
 
 ## Desbloqueo de barcos
 
@@ -117,7 +126,7 @@ Los rivales navegan con la misma física, las mejoras de su barco y distinta per
 
 Cada regata genera un **mapa al azar**: boyas y entre **3 y 5 rocas** con distancia mínima entre ellas y de la salida, para que ningún mapa sea imposible ni regalado. La **semilla** del mapa se ve en la cuenta atrás y al final de la regata: misma semilla, mismo mapa y misma parrilla, con el mismo número de rocas en el mismo sitio.
 
-Para la revancha, escribe los **seis dígitos** en el campo **SEMILLA** de la selección de modo y pulsa **▶ 1P**; quedará aplicada a tu próxima regata de 1 jugador y se consumirá al zarpar. Si dejas el campo vacío, el mapa sale al azar. También puedes abrir directamente un enlace con semilla, por ejemplo `https://kr0n7.github.io/sail/?semilla=832681`: al entrar, la semilla aparece lista en selección de modo para la próxima regata 1P.
+Para la revancha, abre un enlace con semilla, por ejemplo `https://kr0n7.github.io/sail/?semilla=832681`: al entrar, la semilla queda lista para la próxima regata 1P y se consume al zarpar. Sin enlace, el mapa sale al azar.
 
 Al terminar una regata o el campeonato, el botón **Compartir** manda tu puesto, tiempo, **clasificación completa**, semilla y enlace directo de revancha (o lo copia al portapapeles si el navegador no ofrece compartir). No hay historial compartido en un servidor ni cuentas: la clasificación viaja en el texto compartido y el enlace reproduce el mapa en el navegador de quien lo abre.
 
@@ -126,7 +135,7 @@ Al terminar una regata o el campeonato, el botón **Compartir** manda tu puesto,
 **Teclado**
 
 - J1: flechas **◀ ▶** para virar. J2: **A / D**.
-- Menús: **↑ ↓** y **ENTER** en modos; flechas y **ENTER** al elegir barco; **ESC** vuelve.
+- Menús: **↑ ↓** y **ENTER** en modos; flechas y **ENTER** al elegir barco; **H** abre el hall de la fama; **ESC** vuelve.
 - Regata: **P** o **ESC** pausa, **R** reinicia, **I** instrucciones.
 
 **Móvil**

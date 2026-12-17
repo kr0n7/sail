@@ -337,6 +337,12 @@
      el acento propios se conservan sobre el oro. */
   .boat-opt.champion .sail-main { fill: #f7c948; }
   .boat-opt.champion { border-color: #c9a24d; }
+  /* Leyenda: franja plateada sobre la vela, también sobre la dorada
+     de campeón. Se gana con puntos de un barco ya completo. */
+  .boat-opt .legend-stripe { display:none; fill:#e8eef7; stroke:#8fa3bf; stroke-width:.35; }
+  .boat-opt.legend .legend-stripe { display:block; }
+  .boat-opt.legend { box-shadow:0 5px 0 #040a20, inset 0 0 0 2px #c9d6e8; }
+  .legend-mark { color:#e8eef7; }
   /* Desbloqueo de flota: bloqueado se ve, con candado y pista, pero
      no se elige; el secreto va en silueta gris con interrogación. */
   .boat-opt.locked { cursor: not-allowed; border-color: #33415e; background: #081233; }
@@ -2465,6 +2471,107 @@
   html.is-mobile .ctl.turn,
   html.is-mobile.is-landscape .ctl.turn,
   html.is-mobile .ctl.small{bottom:8px}
+
+  /* ---------- hall de la fama + semilla manual oculta 17 dic ----------
+     La semilla manual queda en el código para el futuro, pero fuera
+     de la interfaz: era ruido en selección de modo. El enlace
+     ?semilla= sigue precargando la revancha 1P. */
+  #modeMenu .seed-row{display:none !important}
+  #modeMenu #recordsLine{display:none}
+  #modeMenu .mode-actions{
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+    width:min(640px,100%); gap:8px; container-type:inline-size;
+  }
+  #modeMenu .mode-actions .btn{
+    min-width:0; width:100%; padding-inline:4px; white-space:nowrap;
+    font-size:clamp(6.2px,2.15cqw,11px); letter-spacing:0;
+  }
+  #hall{
+    justify-content:flex-start; overflow-y:auto; overflow-x:hidden;
+    background:#040c26;
+    padding:calc(12px + env(safe-area-inset-top,0px))
+      max(10px,env(safe-area-inset-right,0px)) 10px
+      max(10px,env(safe-area-inset-left,0px));
+  }
+  .hall-wrap{width:min(680px,100%); min-width:0}
+  .hall-wrap h2{margin:0 0 4px; font-size:clamp(17px,5vw,28px); line-height:1.35}
+  .hall-sub{
+    margin:0 0 12px; color:#a9ccff; line-height:1.5;
+    font-family:"Courier New",monospace; font-weight:700;
+    font-size:clamp(11px,3vw,13px);
+  }
+  .hall-grid{
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
+  }
+  .hall-card{
+    min-width:0; padding:9px 8px; background:#0b1e4b;
+    border:3px solid #1d3f8f; box-shadow:0 4px 0 #040a20;
+  }
+  .hall-card .hall-label{
+    display:block; color:#7fb2ff; line-height:1.35;
+    font-family:"Courier New",monospace; font-weight:700;
+    font-size:clamp(10px,2.8vw,12px); overflow-wrap:anywhere;
+  }
+  .hall-card .hall-value{
+    display:block; margin-top:3px; color:#ffd23f; line-height:1.3;
+    font-family:"Courier New",monospace; font-weight:700;
+    font-size:clamp(17px,5vw,23px); overflow-wrap:anywhere;
+  }
+  .hall-card .hall-note{
+    display:block; margin-top:2px; color:#cfe4ff; line-height:1.35;
+    font-family:"Courier New",monospace; font-weight:700;
+    font-size:clamp(10px,2.8vw,12px); overflow-wrap:anywhere;
+  }
+  .hall-section{margin-top:16px; text-align:left}
+  .hall-section h3{
+    margin:0 0 8px; color:#ffd23f; text-align:center;
+    font-size:clamp(10px,3vw,13px); line-height:1.5;
+  }
+  .hall-times,.hall-boats{
+    list-style:none; margin:0; padding:0;
+    font-family:"Courier New",monospace; font-weight:700;
+    font-size:clamp(12px,3.4vw,14px); line-height:1.35;
+  }
+  .hall-times li,.hall-boats li{
+    display:grid; align-items:center; gap:8px; min-width:0;
+    padding:7px 8px; background:#07122e; border:2px solid #1d3f8f;
+  }
+  .hall-times li + li,.hall-boats li + li{border-top:0}
+  .hall-times li{grid-template-columns:34px 64px minmax(0,1fr)}
+  .hall-boats li{grid-template-columns:minmax(0,1fr) 42px 52px 64px}
+  .hall-times .hall-rank{color:#ffd23f}
+  .hall-times .hall-time{color:#fff; white-space:nowrap}
+  .hall-boat-name{min-width:0; color:#fff; overflow-wrap:anywhere}
+  .hall-boat-name .hall-stars{color:#ffd23f}
+  .hall-legend{display:block;color:#e8eef7}
+  .hall-legend-progress{display:block;color:#a9ccff}
+  .hall-boat-state{color:#7ee2a0; white-space:nowrap; text-align:right}
+  .hall-boat-state.locked{color:#ff8a94}
+  .hall-boat-level,.hall-boat-points{color:#cfe4ff; white-space:nowrap; text-align:right}
+  .hall-empty{
+    margin:0; padding:10px 8px; text-align:center; color:#a9ccff;
+    background:#07122e; border:2px solid #1d3f8f;
+    font-family:"Courier New",monospace; font-weight:700;
+    font-size:clamp(11px,3vw,13px); line-height:1.5;
+  }
+  .hall-back{
+    position:sticky; bottom:0; z-index:2; width:min(680px,100%);
+    margin-top:16px; padding:10px 0 calc(4px + env(safe-area-inset-bottom,0px));
+    background:#040c26;
+  }
+  .hall-back .btn{width:100%; min-height:48px}
+  @media (min-width:640px){
+    .hall-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+  html.is-mobile.is-landscape #hall{padding-top:8px}
+  html.is-mobile.is-landscape .hall-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  html.is-mobile.is-landscape .hall-card{padding:7px 6px}
+  html.is-mobile.is-landscape .hall-section{margin-top:11px}
+  @media (max-width:340px){
+    .hall-boats{font-size:11px}
+    .hall-boats li{grid-template-columns:minmax(0,1fr) 36px 44px 54px; gap:5px; padding-inline:6px}
+    .hall-times li{grid-template-columns:30px 58px minmax(0,1fr); gap:5px; padding-inline:6px}
+  }
 </style>
 </head>
 <body>
@@ -2582,7 +2689,7 @@
           <span class="mode-desc">Puntos y mejoras por barco</span>
         </button>
       </div>
-      <form class="seed-row" id="seedForm" autocomplete="off" novalidate>
+      <form class="seed-row" id="seedForm" autocomplete="off" novalidate hidden aria-hidden="true">
         <label for="seedInput">SEMILLA</label>
         <input id="seedInput" name="semilla" type="text" inputmode="numeric"
           pattern="[0-9]{6}" maxlength="6" placeholder="6 DÍGITOS"
@@ -2590,8 +2697,9 @@
         <button class="btn go seed-btn" id="seedBtn" type="submit">▶ 1P</button>
         <p class="seed-status" id="seedStatus" aria-live="polite">Revancha en 1P · vacío = azar</p>
       </form>
-      <div class="btn-row" style="margin-top:14px">
+      <div class="btn-row mode-actions" style="margin-top:14px">
         <button class="btn secondary back" id="modeHomeBtn">◀ VOLVER</button>
+        <button class="btn secondary" id="hallBtn">★ FAMA</button>
         <button class="btn secondary" id="instructionsBtn">INSTRUCCIONES</button>
       </div>
       <p class="records-line" id="recordsLine"></p>
@@ -2604,6 +2712,26 @@
       <div class="taller-cols" id="tallerCols"></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn secondary back" id="tallerBackBtn">◀ VOLVER</button>
+      </div>
+    </div>
+
+
+    <div class="overlay" id="hall" hidden>
+      <div class="hall-wrap">
+        <h2>★ HALL DE LA FAMA</h2>
+        <p class="hall-sub">Récords de este navegador · sin cuentas ni servidor</p>
+        <div class="hall-grid" id="hallSummary"></div>
+        <section class="hall-section" aria-labelledby="hallTimesTitle">
+          <h3 id="hallTimesTitle">MEJORES TIEMPOS</h3>
+          <div id="hallTimes"></div>
+        </section>
+        <section class="hall-section" aria-labelledby="hallBoatsTitle">
+          <h3 id="hallBoatsTitle">CARABELAS Y FLOTA</h3>
+          <div id="hallBoats"></div>
+        </section>
+      </div>
+      <div class="btn-row hall-back">
+        <button class="btn secondary back" id="hallBackBtn">◀ VOLVER</button>
       </div>
     </div>
 
@@ -2688,6 +2816,7 @@
           <li><b>2 jugadores:</b> misma pantalla y mismo viento, ocho rivales. J1 en amarillo, J2 en verde; cada uno elige barco, incluso el mismo, y los puntos van al barco usado.</li>
           <li><b>Trofeo Carabela de Plata:</b> 10 regatas con mapa nuevo en cada una, puntos acumulados y entrega de premios con podio para los tres primeros. Se guarda solo: si cierras a mitad, al volver puedes <b>continuar la Carabela</b> donde la dejaste. El ganador se lleva el trofeo: <b>vela dorada permanente</b>, <b>una estrella ★ por Carabela ganada</b> junto a su nombre y <b>+1 nivel de taller gratis</b>.</li>
           <li><b>Taller:</b> mejora tus barcos con los puntos ganados en regata.</li>
+          <li><b>Hall de la fama:</b> tus mejores tiempos, victorias, puestos, puntos, barcos desbloqueados y Carabelas por barco, guardados en este navegador.</li>
         </ul>
 
         <h3>NAVEGAR: VIENTO Y VELA</h3>
@@ -2711,11 +2840,9 @@
         entre ellas y de la salida. La <b>parrilla</b> se sortea en cada regata: los diez en una
         sola línea, tú incluido, sin sitio fijo. La <b>semilla</b> del mapa se ve en la cuenta
         atrás y al final: misma semilla, mismo mapa y misma parrilla, con el mismo número de
-        rocas en el mismo sitio, por si quieres revancha. Para repetirlo, escribe sus
-        <b>seis dígitos</b> en el campo <b>SEMILLA</b> de la selección de modo y pulsa
-        <b>▶ 1P</b>; también puedes entrar por el enlace compartido
-        (<b>?semilla=832681</b>) y quedará lista para tu próxima regata de 1 jugador.
-        Si dejas el campo vacío, el mapa sale al azar. Las rocas empujan y quitan <b>26 de casco</b>; rodearlas con margen sale más
+        rocas en el mismo sitio, por si quieres revancha. Para repetirlo, entra por el
+        enlace compartido (<b>?semilla=832681</b>) y quedará lista para tu próxima
+        regata de 1 jugador. Sin enlace, el mapa sale al azar. Las rocas empujan y quitan <b>26 de casco</b>; rodearlas con margen sale más
         barato que apurar. Y los barcos ya no se atraviesan: al tocarse hay <b>empujón suave</b>,
         se pierde algo de arrancada y cada barco implicado pierde <b>8 de casco</b>, así que la
         salida amontonada hay que pelearla con espacio. Si un barco llega a <b>0</b>, se hunde con
@@ -2763,6 +2890,11 @@
           <li><b>Timón:</b> gira antes y sale mejor del aproado.</li>
           <li><b>Casco:</b> sube CAS: +25 de integridad máxima y 10 % menos daño por nivel (de serie, CAS 1/2/3 son 75/100/125 de integridad). Se ve la franja dorada.</li>
         </ul>
+        <p>Con el barco ya completo (<b>nivel 12/12</b>, o el barco perfecto), los puntos
+        de taller <b>siguen sumando</b> a su saldo y al hall de la fama. Al reunir
+        <b>100 puntos con el barco a tope</b>, gana la marca de <b>◆ leyenda</b>:
+        una <b>franja plateada permanente en la vela</b>, visible en selección, regata
+        y hall. No se pierde aunque luego gastes o cambies de modo.</p>
         <p>El saldo y las mejoras pertenecen al barco y se conservan igual en 1 jugador, 2 jugadores
         y la Carabela de Plata: cambiar de modo o de barco no los pierde. En 2 jugadores podéis elegir el
         mismo barco; ambos navegáis con sus mejoras y ambos sumáis puntos a ese barco. El taller se abre desde
@@ -2776,13 +2908,16 @@
         <h3>PUNTUACIONES Y RÉCORDS</h3>
         <p>En la Carabela de Plata, los puntos por puesto se acumulan regata a regata; el desempate premia más
         victorias, más podios y mejor puesto en la última. La flota integrada abajo muestra la
-        clasificación en directo con los puntos. Tus <b>récords</b> (mejor tiempo, victorias y nivel
-        máximo de flota) se guardan y se ven en la pantalla de modos.</p>
+        clasificación en directo con los puntos. Tus <b>récords</b> se guardan en este
+        navegador y se ven en el <b>hall de la fama</b>, desde la selección de modo:
+        mejores tiempos, victorias, podios, mejor puesto, puntos, barcos desbloqueados
+        y Carabelas con sus estrellas por barco. Los barcos completos muestran también
+        su camino a <b>◆ leyenda</b> (100 puntos a tope) y su franja plateada.</p>
 
         <h3>CONTROLES</h3>
         <ul>
           <li><b>J1 teclado:</b> flechas ◀ ▶ para virar. <b>J2 teclado:</b> A / D.</li>
-          <li><b>Menús:</b> ↑ ↓ y ENTER en modos; flechas y ENTER al elegir barco; ESC vuelve.</li>
+          <li><b>Menús:</b> ↑ ↓ y ENTER en modos; flechas y ENTER al elegir barco; H abre el hall de la fama; ESC vuelve.</li>
           <li><b>Regata:</b> P o ESC pausa; R reinicia. ENTER sigue al acabar.</li>
           <li><b>Móvil 1P:</b> mantén pulsado ◀ o ▶, o cada mitad del campo, para virar.</li>
           <li><b>Móvil 2P:</b> J2 usa los timones verdes ◀ ▶ de la izquierda y J1 los amarillos de la derecha; también valen los cuartos de pantalla, cada jugador su mitad.</li>
@@ -3156,6 +3291,7 @@
       invalid || seedUrlInvalid ? "true" : "false");
     if (desc) desc.textContent = pendingSeed
       ? "Semilla " + pendingSeed + " lista"
+      : seedUrlInvalid ? "Semilla del enlace no válida"
       : "Una regata contra la flota";
     if (status) {
       status.textContent = message || (pendingSeed
@@ -3181,6 +3317,9 @@
     { key: "casco", stat: "cas", name: "CASCO", desc: "+25 integridad y menos daño por nivel" }
   ];
   var UP_COST = [10, 20, 30];
+  // Leyenda: 100 puntos de taller reunidos con el barco ya completo
+  // (unas 9 victorias o 17 regatas medias a tope). Marca permanente.
+  var LEGEND_POINTS = 100;
   // Puntos de taller por puesto, separados de los del campeonato:
   // ganar da para una mejora inicial y sobran 2; completar un barco
   // cuesta 240 puntos (20 regatas ganando, 40 quedando quinto).
@@ -3205,6 +3344,10 @@
   function emptyUpgrades() { return FLEET.map(function () { return { vela:0, quilla:0, timon:0, casco:0 }; }); }
   function cleanCount(v) { v = Math.floor(Number(v)); return isFinite(v) && v > 0 ? v : 0; }
   function cleanLevel(v) { return Math.min(3, cleanCount(v)); }
+  function cleanPlace(v) {
+    v = Math.floor(Number(v));
+    return isFinite(v) && v >= 1 && v <= 10 ? v : null;
+  }
   function normalizeProfile(raw) {
     var out = { version: 2, boatWallet: FLEET.map(function () { return 0; }),
                 upgrades: emptyUpgrades(),
@@ -3213,6 +3356,10 @@
                 // elegir cuando el campeón fue el jugador.
                 trophies: FLEET.map(function () { return 0; }),
                 pendingTrophyUpgrades: FLEET.map(function () { return 0; }),
+                // Leyenda: puntos reunidos con el barco ya completo y
+                // marca permanente al llegar a LEGEND_POINTS.
+                legendPoints: FLEET.map(function () { return 0; }),
+                legends: FLEET.map(function () { return false; }),
                 // Desbloqueo: barcos elegibles, contadores de logros y
                 // campeonatos ganados por el jugador con cada barco
                 // (los trofeos cuentan también los de rivales; esto no).
@@ -3221,7 +3368,10 @@
                 }),
                 unlockStats: { podiums: 0, wins: 0, champPodiums: 0, champWins: 0 },
                 playerChampWins: FLEET.map(function () { return 0; }),
-                records: { bestTime: null, wins: 0, maxLevel: 0, bestScore: 0 } };
+                records: { bestTime: null, bestTimes: [], wins: 0, podiums: 0,
+                           races: 0, bestPlace: null, champPlayed: 0,
+                           bestChampPlace: null, bestChampPoints: 0,
+                           maxLevel: 0, bestScore: 0 } };
     if (!raw || typeof raw !== "object") return out;
     if (Array.isArray(raw.upgrades)) {
       FLEET.forEach(function (f, i) {
@@ -3253,6 +3403,12 @@
         out.pendingTrophyUpgrades[i] = cleanCount(raw.pendingTrophyUpgrades[i]);
       });
     }
+    if (Array.isArray(raw.legendPoints)) {
+      FLEET.forEach(function (f, i) { out.legendPoints[i] = cleanCount(raw.legendPoints[i]); });
+    }
+    if (Array.isArray(raw.legends)) {
+      FLEET.forEach(function (f, i) { if (raw.legends[i]) out.legends[i] = true; });
+    }
     if (Array.isArray(raw.unlocked)) {
       FLEET.forEach(function (f, i) { if (raw.unlocked[i]) out.unlocked[i] = true; });
     }
@@ -3270,8 +3426,25 @@
       out.records.bestTime = raw.records.bestTime === null || raw.records.bestTime === undefined
         ? null : cleanCount(raw.records.bestTime);
       out.records.wins = cleanCount(raw.records.wins);
+      out.records.podiums = cleanCount(raw.records.podiums);
+      out.records.races = cleanCount(raw.records.races);
+      out.records.bestPlace = cleanPlace(raw.records.bestPlace);
+      out.records.champPlayed = cleanCount(raw.records.champPlayed);
+      out.records.bestChampPlace = cleanPlace(raw.records.bestChampPlace);
+      out.records.bestChampPoints = cleanCount(raw.records.bestChampPoints);
       out.records.maxLevel = cleanCount(raw.records.maxLevel);
       out.records.bestScore = cleanCount(raw.records.bestScore);
+      if (Array.isArray(raw.records.bestTimes)) {
+        out.records.bestTimes = raw.records.bestTimes.map(function (entry) {
+          if (!entry || typeof entry !== "object") return null;
+          var time = cleanCount(entry.time);
+          var boatIdx = Math.floor(Number(entry.boat));
+          if (!time) return null;
+          return { time: time,
+                   boat: isFinite(boatIdx) && boatIdx >= 0 && boatIdx < FLEET.length ? boatIdx : -1,
+                   pos: cleanPlace(entry.pos) };
+        }).filter(Boolean).sort(function (a, b) { return a.time - b.time; }).slice(0, 5);
+      }
     }
     // Progreso anterior al sistema de desbloqueo: barco con mejoras,
     // puntos o trofeos ya era tuyo y sigue siéndolo. Y las victorias
@@ -3284,6 +3457,30 @@
       }
     });
     out.unlockStats.wins = Math.max(out.unlockStats.wins, out.records.wins);
+    // Hall de la fama: perfiles anteriores solo guardaban mejor tiempo,
+    // victorias y logros de desbloqueo. Se siembra lo que se sabe sin
+    // inventar puestos exactos que nunca se registraron.
+    if (!out.records.bestTimes.length && out.records.bestTime) {
+      out.records.bestTimes = [{ time: out.records.bestTime, boat: -1, pos: null }];
+    }
+    if (out.records.bestTimes.length) {
+      out.records.bestTime = out.records.bestTimes[0].time;
+    }
+    out.records.podiums = Math.max(out.records.podiums, out.unlockStats.podiums);
+    out.records.races = Math.max(out.records.races, out.records.wins, out.records.podiums);
+    if (out.records.wins > 0) out.records.bestPlace = 1;
+    out.records.champPlayed = Math.max(out.records.champPlayed,
+      out.unlockStats.champWins, out.unlockStats.champPodiums);
+    if (out.unlockStats.champWins > 0) out.records.bestChampPlace = 1;
+    // Migración leyenda: en un barco completo el saldo ya no se puede
+    // gastar en mejoras, así que esos puntos cuentan para el hall y
+    // para la franja plateada. La marca, una vez ganada, no se pierde.
+    FLEET.forEach(function (f, i) {
+      var u = out.upgrades[i];
+      var maxed = i === SECRET_IDX || u.vela + u.quilla + u.timon + u.casco >= 12;
+      if (maxed) out.legendPoints[i] = Math.max(out.legendPoints[i], out.boatWallet[i]);
+      if (out.legendPoints[i] >= LEGEND_POINTS) out.legends[i] = true;
+    });
     return out;
   }
   var profile = normalizeProfile(null);
@@ -3310,6 +3507,39 @@
   // Una estrella por campeonato ganado, acumulable y permanente.
   function championshipStars(idx) {
     return "★".repeat(trophyCount(idx));
+  }
+  function boatMaxed(idx) {
+    return idx === SECRET_IDX || boatLevel(idx) >= 12;
+  }
+  function legendPoints(idx) { return profile.legendPoints[idx] || 0; }
+  function isLegend(idx) { return !!profile.legends[idx]; }
+  var lastLegends = [];
+  function syncLegend(idx, announce) {
+    if (boatMaxed(idx) && legendPoints(idx) < boatWallet(idx)) {
+      profile.legendPoints[idx] = boatWallet(idx);
+    }
+    if (!profile.legends[idx] && legendPoints(idx) >= LEGEND_POINTS) {
+      profile.legends[idx] = true;
+      if (announce && lastLegends.indexOf(idx) < 0) lastLegends.push(idx);
+      return true;
+    }
+    return false;
+  }
+  // Los puntos de un barco completo no se pierden: siguen en su saldo,
+  // cuentan en el hall y empujan hacia la marca de leyenda.
+  function awardBoatPoints(idx, points) {
+    profile.boatWallet[idx] += points;
+    if (boatMaxed(idx)) profile.legendPoints[idx] = legendPoints(idx) + points;
+    return syncLegend(idx, true);
+  }
+  function legendBannerHtml() {
+    if (!lastLegends.length) return "";
+    var html = lastLegends.map(function (idx) {
+      return '<span class="unlock-banner">◆ ¡LEYENDA! <b>' + FLEET[idx].name +
+        '</b> gana la franja plateada permanente en la vela.</span>';
+    }).join("<br>");
+    lastLegends = [];
+    return "<br>" + html;
   }
   function isUnlocked(idx) { return !!profile.unlocked[idx]; }
   function champWinBoats() {
@@ -3389,6 +3619,7 @@
     if (!u || profile.upgrades[idx][key] >= 3 || FLEET[idx].base[u.stat] >= 6) return false;
     profile.upgrades[idx][key]++;
     profile.records.maxLevel = Math.max(profile.records.maxLevel, boatLevel(idx));
+    syncLegend(idx, true);
     // Las entradas en pantalla comparten el objeto de mejoras del
     // perfil, pero se reasigna por si alguna quedó con una copia.
     if (typeof racers !== "undefined" && racers) {
@@ -4327,28 +4558,43 @@
     // Puntos de taller según puesto, al barco usado en cualquier modo.
     // Si en 2P ambos llevan el mismo, ambos suman a ese barco.
     var taller1 = TALLER_POINTS[myPos - 1];
-    profile.boatWallet[selectedIdx] += taller1;
+    awardBoatPoints(selectedIdx, taller1);
     var taller2 = 0, myPos2 = 0;
     if (boat2) {
       myPos2 = order.indexOf(boat2) + 1;
       taller2 = TALLER_POINTS[myPos2 - 1];
-      profile.boatWallet[selected2Idx] += taller2;
+      awardBoatPoints(selected2Idx, taller2);
     }
-    // Récords guardados
+    // Récords guardados para el hall de la fama (localStorage)
     var rec = profile.records;
+    var humanBest = boat2 ? Math.min(myPos, myPos2) : myPos;
+    rec.races++;
+    if (humanBest <= 3) rec.podiums++;
+    rec.bestPlace = rec.bestPlace === null ? humanBest : Math.min(rec.bestPlace, humanBest);
     if (myPos === 1 || myPos2 === 1) rec.wins++;
-    [boat, boat2].forEach(function (h) {
-      if (h && h.finished && (rec.bestTime === null || h.finishTime < rec.bestTime)) rec.bestTime = Math.round(h.finishTime);
+    [[boat, myPos], [boat2, myPos2]].forEach(function (pair) {
+      var h = pair[0];
+      if (h && h.finished && h.finishTime > 0) {
+        rec.bestTimes.push({ time: Math.round(h.finishTime), boat: h.idx, pos: pair[1] });
+      }
     });
+    rec.bestTimes = rec.bestTimes.sort(function (a, b) { return a.time - b.time; }).slice(0, 5);
+    rec.bestTime = rec.bestTimes.length ? rec.bestTimes[0].time : rec.bestTime;
     rec.maxLevel = Math.max(rec.maxLevel, boatLevel(selectedIdx), boat2 ? boatLevel(selected2Idx) : 0);
     rec.bestScore = Math.max(rec.bestScore, champScore);
+    if (isFinal) {
+      var champPosForRecords = champStandings().indexOf(selectedIdx) + 1;
+      rec.champPlayed++;
+      rec.bestChampPlace = rec.bestChampPlace === null
+        ? champPosForRecords : Math.min(rec.bestChampPlace, champPosForRecords);
+      rec.bestChampPoints = Math.max(rec.bestChampPoints, champPoints[selectedIdx]);
+    }
     // Trofeo Carabela de Plata: se entrega una sola vez, al cerrar la
     // décima regata, al barco primero de la clasificación final.
     var championshipPrize = isFinal ? awardChampionshipPrize(champStandings()[0]) : null;
     // Logros de desbloqueo: podio/victoria de regata (vale cualquiera
     // de los dos jugadores) y, al cerrar campeonato, podio y título
     // del jugador con el barco que llevaba.
-    var humanBest = boat2 ? Math.min(myPos, myPos2) : myPos;
     if (humanBest <= 3) profile.unlockStats.podiums++;
     if (humanBest === 1) profile.unlockStats.wins++;
     if (isFinal) {
@@ -4422,7 +4668,8 @@
       "Semilla del mapa: <b>" + mapSeed + "</b><br>" +
       (gameMode === "champ"
         ? "Siguiente: <b>REGATA " + (raceNumber + 1) + "/" + TOTAL_RACES + " · " + nextVenue.name + "</b>, mapa nuevo al azar"
-        : "Mapa nuevo al azar en la siguiente regata") + unlockBannerHtml();
+        : "Mapa nuevo al azar en la siguiente regata") +
+      unlockBannerHtml() + legendBannerHtml();
     renderEndRanking();
     document.getElementById("againBtn").textContent = gameMode === "champ"
       ? "▶ REGATA " + (raceNumber + 1) + "/" + TOTAL_RACES
@@ -4448,10 +4695,12 @@
         '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' +
         '<rect x="7" y="1" width="2" height="10" fill="#8a5a2b"/>' +
         '<path d="M9 2 L14 10 L9 10 Z" fill="' + (trophyCount(idx) ? "#f7c948" : f.sail) + '"/>' +
+        (isLegend(idx) ? '<path d="M9 7.4 L12.6 10 L9 10 Z" fill="#e8eef7" stroke="#8fa3bf" stroke-width=".35"/>' : '') +
         '<path d="M9 5 L12 10 L9 10 Z" fill="' + f.accent + '"/>' +
         '<path d="M7 4 L3 10 L7 10 Z" fill="' + f.accent + '"/>' +
         '<path d="M2 11 L14 11 L12 14 L4 14 Z" fill="' + f.hull + '"/></svg>' +
-        '<div class="podium-name">' + f.name + (championshipStars(idx) ? " " + championshipStars(idx) : "") + '</div>' +
+        '<div class="podium-name">' + f.name + (championshipStars(idx) ? " " + championshipStars(idx) : "") +
+        (isLegend(idx) ? ' <span class="legend-mark">◆</span>' : '') + '</div>' +
         '<div class="podium-pts">' + champPoints[idx] + ' PTS</div>' +
         '<div class="podium-wins">' + (wins ? wins + (wins === 1 ? " VICTORIA" : " VICTORIAS") : "SIN VICTORIAS") +
         (trophyCount(idx) ? " · " + trophyMark(idx) : "") + '</div>' +
@@ -4469,7 +4718,8 @@
       champPoints[selectedIdx] + " PTS</b><br>" +
       "Puntos de juego totales: <b>" + fmtNum(champScore) + "</b> · Récord: <b>" + fmtNum(best) + "</b><br>" +
       "🔧 Taller de " + boat.fleet.name + ": el barco tiene <b>" + boatWallet(selectedIdx) +
-      " pts</b> · Semilla del último mapa: <b>" + mapSeed + "</b>" + unlockBannerHtml();
+      " pts</b> · Semilla del último mapa: <b>" + mapSeed + "</b>" +
+      unlockBannerHtml() + legendBannerHtml();
     // Anuncio del Trofeo Carabela de Plata y, si ganó el jugador, elección
     // de la mejora gratuita. Si sale del podio sin elegir, el premio
     // queda pendiente y se canjea gratis en el taller de ese barco.
@@ -5383,6 +5633,17 @@
     ctx.beginPath();
     ctx.moveTo(-1, -5); ctx.lineTo(r.sinkSide * 14, 7); ctx.lineTo(r.sinkSide * 5, 10); ctx.lineTo(-4, 7);
     ctx.closePath(); ctx.fill();
+    if (isLegend(r.idx)) {
+      // Franja plateada de leyenda, también en la vela caída
+      ctx.fillStyle = "#e8eef7";
+      ctx.beginPath();
+      ctx.moveTo(-4, 5); ctx.lineTo(r.sinkSide * 15, 8); ctx.lineTo(r.sinkSide * 6, 11); ctx.lineTo(-5, 8);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#8fa3bf";
+      ctx.beginPath();
+      ctx.moveTo(-5, 8); ctx.lineTo(r.sinkSide * 6, 11); ctx.lineTo(r.sinkSide * 5, 11); ctx.lineTo(-6, 8);
+      ctx.closePath(); ctx.fill();
+    }
     ctx.strokeStyle = "#8a5a2b"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(-3, -14); ctx.lineTo(r.sinkSide * 19, 7); ctx.stroke();
     px(-4, -16, 2, 18, "#8a5a2b"); // mástil tumbado
@@ -5465,6 +5726,11 @@
     ctx.beginPath();
     ctx.moveTo(heelShift * 0.6, -13); ctx.lineTo(boom * 0.55, 9); ctx.lineTo(0, 9);
     ctx.closePath(); ctx.fill();
+    if (isLegend(r.idx)) {
+      // Franja plateada de leyenda sobre patrón y vela dorada
+      ctx.fillStyle = "#e8eef7"; ctx.fillRect(-18, 4, 36, 3);
+      ctx.fillStyle = "#8fa3bf"; ctx.fillRect(-18, 7, 36, 1);
+    }
     ctx.restore();
     // borde de la vela latina y su entena, trazo limpio en grande;
     // en el campeón, ribete dorado oscuro
@@ -5512,7 +5778,7 @@
       // Una estrella junto al nombre por campeonato ganado.
       var stars = championshipStars(r.idx);
       var label = (r.isPlayer ? "J1 " : r.isPlayer2 ? "J2 " : "") + r.fleet.label +
-        (stars ? " " + stars : "");
+        (stars ? " " + stars : "") + (isLegend(r.idx) ? " ◆" : "");
       var half = ctx.measureText(label).width / 2;
       var lx = Math.max(half + 2, Math.min(W - half - 2, r.x));
       var ly = r.y + ((r.isPlayer || r.idx % 2 === 0) ? -24 : 27);
@@ -5722,17 +5988,21 @@
            "<br>CAS " + bar(f.base.cas, up.casco) +
            "<br>" + (i === SECRET_IDX ? "NV ★ PERFECTO" : "NV " + boatLevel(i) + "/12") +
            " · 🔧" + boatWallet(i) + "p" +
-           (championshipStars(i) ? " · " + championshipStars(i) : "");
+           (championshipStars(i) ? " · " + championshipStars(i) : "") +
+           (isLegend(i) ? '<br><span class="legend-mark">◆ LEYENDA</span>'
+             : boatMaxed(i) ? "<br>◆ " + Math.min(legendPoints(i), LEGEND_POINTS) + "/" + LEGEND_POINTS : "");
   }
   fleetBoatsEl.innerHTML = FLEET.map(function (f, i) {
     var dots = Math.round((f.skill - 0.7) / 0.3 * 5);
     var skillDots = "●".repeat(dots) + "○".repeat(5 - dots);
     var stats = boatStatsHtml(i);
-    return '<button class="boat-opt' + (trophyCount(i) ? " champion" : "") + '" data-boat="' + i + '" role="radio" aria-checked="false" ' +
+    return '<button class="boat-opt' + (trophyCount(i) ? " champion" : "") +
+      (isLegend(i) ? " legend" : "") + '" data-boat="' + i + '" role="radio" aria-checked="false" ' +
       'aria-label="' + f.name + (f.year ? " (" + f.year + ")" : "") + '">' +
       '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' +
       '<rect x="7" y="1" width="2" height="10" fill="#8a5a2b"/>' +
       '<path class="sail-main" d="M9 2 L14 10 L9 10 Z" fill="' + f.sail + '"/>' +
+      '<path class="legend-stripe" d="M9 7.4 L12.6 10 L9 10 Z"/>' +
       '<path d="M9 5 L12 10 L9 10 Z" fill="' + f.accent + '"/>' +
       '<path d="M7 4 L3 10 L7 10 Z" fill="' + f.accent + '"/>' +
       '<path d="M2 11 L14 11 L12 14 L4 14 Z" fill="' + f.hull + '"/></svg>' +
@@ -5781,13 +6051,17 @@
       var starsEl = el.querySelector(".boat-stars");
       if (starsEl) starsEl.textContent = championshipStars(i) ? " " + championshipStars(i) : "";
       el.classList.toggle("champion", trophyCount(i) > 0);
+      el.classList.toggle("legend", isLegend(i));
       el.setAttribute("aria-label", secretLocked
         ? "Barco secreto bloqueado. " + unlockHintText(i).replace(/<br>/g, " ")
         : FLEET[i].name + (locked ? ", bloqueado. " + unlockHintText(i).replace(/<br>/g, " ") :
           ", nivel " + boatLevel(i) + " de 12, " + boatWallet(i) +
           " puntos de taller del barco") +
           (trophyCount(i) ? ", vela dorada, " + trophyCount(i) +
-            (trophyCount(i) === 1 ? " campeonato ganado" : " campeonatos ganados") : ""));
+            (trophyCount(i) === 1 ? " campeonato ganado" : " campeonatos ganados") : "") +
+          (isLegend(i) ? ", leyenda con franja plateada en la vela"
+            : boatMaxed(i) ? ", leyenda " + Math.min(legendPoints(i), LEGEND_POINTS) +
+              " de " + LEGEND_POINTS + " puntos" : ""));
     });
   }
   function refreshBoatSelection() {
@@ -5799,7 +6073,7 @@
     document.getElementById("pickLabel").innerHTML = gameMode === "duo"
       ? (pickFor === 1 ? "JUGADOR 1: ELIGE BARCO <span class=\"blink\">◀ ▶</span>"
                        : "JUGADOR 2: ELIGE BARCO <span class=\"blink\">A D</span>")
-      : "ELIGE TU BARCO <span class=\"blink\">◀ ▶</span> · LAS OTRAS, RIVALES";
+      : "ELIGE TU BARCO <span class=\"blink\">◀ ▶</span>";
     var startBtn = document.getElementById("startBtn");
     var longStart = (gameMode === "duo" && pickFor === 1) || gameMode === "champ";
     startBtn.classList.toggle("long-label", longStart);
@@ -5877,8 +6151,82 @@
           profile.trophies.reduce(function (a, b) { return a + b; }, 0) +
           "</b> · una ★ y vela dorada por Carabela ganada" : "");
   }
+
+  function hallCard(label, value, note) {
+    return '<div class="hall-card"><span class="hall-label">' + label +
+      '</span><span class="hall-value">' + value + '</span>' +
+      (note ? '<span class="hall-note">' + note + '</span>' : '') + '</div>';
+  }
+  function renderHall() {
+    var rec = profile.records;
+    var unlockedCount = profile.unlocked.filter(Boolean).length;
+    var fleetTrophies = profile.trophies.reduce(function (a, b) { return a + b; }, 0);
+    var workshopPoints = profile.boatWallet.reduce(function (a, b) { return a + b; }, 0);
+    FLEET.forEach(function (f, idx) { syncLegend(idx, false); });
+    var legendCount = profile.legends.filter(Boolean).length;
+    var bestChamp = rec.bestChampPlace
+      ? rec.bestChampPlace + 'º' + (rec.bestChampPoints ? ' · ' + rec.bestChampPoints + ' PTS' : '')
+      : profile.unlockStats.champPodiums ? 'PODIO' : '—';
+    document.getElementById("hallSummary").innerHTML =
+      hallCard("VICTORIAS", rec.wins, rec.races ? rec.races + " regatas" : "aún sin regatas") +
+      hallCard("PODIOS", rec.podiums, "mejor puesto " + (rec.bestPlace ? rec.bestPlace + "º" : "—")) +
+      hallCard("CARABELAS", profile.unlockStats.champWins,
+        rec.champPlayed ? rec.champPlayed + (rec.champPlayed === 1 ? " jugada" : " jugadas") : "aún sin jugar") +
+      hallCard("MEJOR CARABELA", bestChamp, fleetTrophies + " trofeos en la flota") +
+      hallCard("BARCOS", unlockedCount + "/" + FLEET.length, "desbloqueados") +
+      hallCard("LEYENDAS", legendCount, "nivel máx. " + rec.maxLevel) +
+      hallCard("RÉCORD PUNTOS", fmtNum(rec.bestScore), "puntos de juego") +
+      hallCard("TALLER FLOTA", fmtNum(workshopPoints), "pts entre barcos");
+    var timesEl = document.getElementById("hallTimes");
+    timesEl.innerHTML = rec.bestTimes.length
+      ? '<ol class="hall-times">' + rec.bestTimes.map(function (entry, i) {
+          var boatName = entry.boat >= 0
+            ? (entry.boat === SECRET_IDX && !isUnlocked(entry.boat) ? "?" : FLEET[entry.boat].label)
+            : "FLOTA";
+          return '<li><span class="hall-rank">' + (i + 1) + 'º</span>' +
+            '<span class="hall-time">' + fmtTime(entry.time) + '</span>' +
+            '<span class="hall-boat-name">' + boatName +
+            (entry.pos ? ' · ' + entry.pos + 'º' : '') + '</span></li>';
+        }).join("") + '</ol>'
+      : '<p class="hall-empty">Aún sin tiempos. Termina una regata y entra en el hall.</p>';
+    document.getElementById("hallBoats").innerHTML =
+      '<ol class="hall-boats">' + boatDisplayOrder().map(function (idx) {
+        var locked = !isUnlocked(idx);
+        var secretLocked = locked && idx === SECRET_IDX;
+        var stars = championshipStars(idx);
+        return '<li><span class="hall-boat-name">' +
+          (secretLocked ? "?" : FLEET[idx].label) +
+          (stars ? ' <span class="hall-stars">' + stars + '</span>' : '') +
+          (trophyCount(idx) ? ' 🏆×' + trophyCount(idx) : '') +
+          (isLegend(idx) ? '<span class="hall-legend">◆ LEYENDA · franja plateada</span>'
+            : boatMaxed(idx) && !secretLocked
+              ? '<span class="hall-legend-progress">◆ Leyenda ' +
+                Math.min(legendPoints(idx), LEGEND_POINTS) + '/' + LEGEND_POINTS + '</span>' : '') +
+          '</span>' +
+          '<span class="hall-boat-state' + (locked ? ' locked' : '') + '" title="' +
+          (locked ? 'Bloqueado' : 'Desbloqueado') + '" aria-label="' +
+          (locked ? 'Bloqueado' : 'Desbloqueado') + '">' +
+          (locked ? '🔒' : '✓') + '</span>' +
+          '<span class="hall-boat-level">' +
+          (secretLocked ? 'NV —' : idx === SECRET_IDX ? 'PERFECTO' : 'NV ' + boatLevel(idx) + '/12') +
+          '</span><span class="hall-boat-points">' +
+          (secretLocked ? '— PTS' : boatWallet(idx) + ' PTS') + '</span></li>';
+      }).join("") + '</ol>';
+  }
+  function openHall() {
+    document.getElementById("modeMenu").hidden = true;
+    var el = document.getElementById("hall");
+    renderHall();
+    el.hidden = false; el.scrollTop = 0;
+    state = "hall";
+    clearInput(); updateHud();
+  }
+  function closeHall() {
+    document.getElementById("hall").hidden = true;
+    showModeMenu();
+  }
   function showModeMenu() {
-    ["menu", "end", "podium", "pause", "taller", "splash", "instructions"].forEach(function (id) {
+    ["menu", "end", "podium", "pause", "taller", "splash", "instructions", "hall"].forEach(function (id) {
       document.getElementById(id).hidden = true;
     });
     document.getElementById("modeMenu").hidden = false;
@@ -5897,7 +6245,7 @@
     clearInput(); updateHud();
   }
   function showSplash() {
-    ["menu", "end", "podium", "pause", "taller", "modeMenu", "instructions"].forEach(function (id) {
+    ["menu", "end", "podium", "pause", "taller", "modeMenu", "instructions", "hall"].forEach(function (id) {
       document.getElementById(id).hidden = true;
     });
     document.getElementById("splash").hidden = false;
@@ -5906,6 +6254,12 @@
   }
   document.getElementById("modeHomeBtn").addEventListener("click", function (e) {
     e.currentTarget.blur(); showSplash();
+  });
+  document.getElementById("hallBtn").addEventListener("click", function (e) {
+    e.currentTarget.blur(); openHall();
+  });
+  document.getElementById("hallBackBtn").addEventListener("click", function (e) {
+    e.currentTarget.blur(); closeHall();
   });
   function dismissSplash() {
     if (state !== "splash") return;
@@ -6097,6 +6451,7 @@
           return '<button class="taller-boat-chip' + (i === tallerBoatIdx ? " active" : "") +
             '" data-taller-boat="' + i + '">' + f.label +
             (championshipStars(i) ? " " + championshipStars(i) : "") +
+            (isLegend(i) ? " ◆" : "") +
             '<br>' + (i === SECRET_IDX ? "PERFECTO" : "NIVEL " + boatLevel(i)) +
             ' · 🔧 ' + boatWallet(i) + '</button>';
         }).join("") + '</div>';
@@ -6126,10 +6481,14 @@
         ? (selected2Idx === selectedIdx ? "J1+J2 · " : (idx === selectedIdx ? "J1 · " : "J2 · ")) : "";
       return '<div class="taller-col"><h3>' + who + f.name +
         (championshipStars(idx) ? " " + championshipStars(idx) : "") +
+        (isLegend(idx) ? ' <span class="legend-mark">◆</span>' : "") +
         ' · NIVEL ' + boatLevel(idx) + '/12</h3>' +
         '<div class="taller-wallet">🔧 ' + boatWallet(idx) + ' puntos de taller de ' + f.name +
         (trophyCount(idx) ? '<br>🏆 Trofeo Carabela de Plata ×' + trophyCount(idx) +
           ' · vela dorada ' + championshipStars(idx) : "") +
+        (isLegend(idx) ? '<br><span class="legend-mark">◆ Leyenda:</span> franja plateada permanente en la vela.'
+          : boatMaxed(idx) ? '<br>◆ Leyenda: ' + Math.min(legendPoints(idx), LEGEND_POINTS) +
+            '/' + LEGEND_POINTS + ' puntos con el barco completo; los puntos siguen contando.' : "") +
         (freePrize ? '<br>🏆 Mejora gratuita de trofeo pendiente: elige una, no cuesta puntos.' : "") +
         '</div>' + rows + '</div>';
     }).join("");
@@ -6438,12 +6797,17 @@
       else if (k === "3") { setModeSelection(visibleModeBtns().indexOf(document.getElementById("modeChampBtn"))); chooseMode("champ"); }
       else if (k === "t" || k === "T") { setModeSelection(visibleModeBtns().indexOf(document.getElementById("modeTallerBtn"))); openTaller("mode"); }
       else if (k === "i" || k === "I") openInstructions("mode");
+      else if (k === "h" || k === "H") openHall();
       else if (k === "Escape") showSplash();
       else if (k === "Enter" || k === " ") activateModeSelection();
       return;
     }
     if (state === "instructions") {
       if (k === "Escape" || k === "Enter") closeInstructions();
+      return;
+    }
+    if (state === "hall") {
+      if (k === "Escape" || k === "Enter") closeHall();
       return;
     }
     if (state === "taller") {
@@ -6490,7 +6854,7 @@
   function frame(now) {
     var dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    if (state === "splash" || state === "menu" || state === "mode" || state === "taller" || state === "instructions" || state === "ended" || state === "podium") tGlobal += dt; // mar vivo tras los menús
+    if (state === "splash" || state === "menu" || state === "mode" || state === "taller" || state === "instructions" || state === "hall" || state === "ended" || state === "podium") tGlobal += dt; // mar vivo tras los menús
     update(dt);
     updateCompass();
     draw();
@@ -6516,12 +6880,14 @@
     get selected2Idx() { return selected2Idx; },
     get pickFor() { return pickFor; },
     openInstructions: openInstructions, closeInstructions: closeInstructions,
+    openHall: openHall, closeHall: closeHall, renderHall: renderHall,
     damageHull: damageHull, rankingOrder: rankingOrder, update: update,
     resolveBoatCollisions: resolveBoatCollisions, driftWreck: driftWreck,
     get timeLeft() { return timeLeft; }, get elapsed() { return elapsed; },
     get sinkEndTimer() { return sinkEndTimer; },
     showModeMenu: showModeMenu, modeLabelText: modeLabelText,
     isUnlocked: isUnlocked, checkUnlocks: checkUnlocks,
+    isLegend: isLegend, legendPoints: legendPoints, boatMaxed: boatMaxed,
     get fleet() { return FLEET; },
     get modeSelIdx() { return modeSelIdx; }
   };
