@@ -3080,7 +3080,8 @@
         se hunde, queda a la deriva y sigue estorbando. Si te hundes tú, la flota termina
         la regata sin ti: tu puesto es el que quede al final, no el que llevabas. En
         2 jugadores, si solo se hunde uno, el otro sigue navegando; si os hundís los dos,
-        la flota la termina igual.</p>
+        la flota la termina igual. Ojo: la flota tiene memoria. Si abordas fuerte a un
+        rival, o hundes a alguien delante de los demás, te guardarán distancia un rato.</p>
 
         <h3>BARCOS Y DESBLOQUEO</h3>
         <p>Cada barco tiene <b>VEL</b> (velocidad), <b>CEN</b> (ceñida), <b>MAN</b> (maniobra)
@@ -4755,6 +4756,10 @@
         errorPhase: Math.random() * 6.283,
         mistakeTimer: 4 + Math.random() * 14, mistake: 0,
         bumpCooldown: 0, hullDamageCooldown: 0,
+        // Memoria de esta regata: a quién guardar distancia tras un
+        // abordaje fuerte o un hundimiento presenciado, y hueco propio
+        // de salida para no converger todos al mismo punto.
+        grudgeTarget: null, grudgeLevel: 0, grudgeTimer: 0, laneBias: 0,
         // Carácter del rival en esta regata: pericia de la flota con
         // una variación pequeña, y despistes según su maniobra de serie.
         skillEff: human ? 1 : Math.max(0.68, Math.min(0.98,
@@ -4764,6 +4769,14 @@
     });
     boat = racers[0];
     boat2 = gameMode === "duo" ? racers[1] : null;
+    // Cada rival busca su hueco: sesgo lateral según su sitio en la
+    // línea, de un extremo a otro, para abrir la flota en la salida
+    // en vez de amontonarse todos sobre la misma línea a la boya.
+    racers.filter(function (r) { return !isHuman(r); })
+      .sort(function (a, b) { return a.x - b.x; })
+      .forEach(function (r, n, arr) {
+        r.laneBias = arr.length > 1 ? (n / (arr.length - 1) - 0.5) * 64 : 0;
+      });
     score2 = 0;
     // Viento como el real, en tres capas:
     //  - media sostenida (meanFrom/meanKnots): deriva despacio, con tendencia;
@@ -5453,8 +5466,30 @@
   // el recorrido; la clave es coger arrancada en la amura actual antes de
   // virar y comprometerse con la virada una vez lanzado, porque a poca
   // velocidad el timón no vence la caída de proa de la zona muerta.
+  // Memoria por regata: un abordaje fuerte deja marca y el rival
+  // guarda distancia a ese barco un rato; si alguien se hunde, los
+  // testigos aprenden quién es el peligroso y también se apartan.
+  function rememberThreat(victim, culprit, amount) {
+    if (!victim || !culprit || victim === culprit ||
+        isHuman(victim) || victim.sunk) return;
+    if (victim.grudgeTarget !== culprit) {
+      victim.grudgeTarget = culprit; victim.grudgeLevel = 0;
+    }
+    victim.grudgeLevel = Math.min(1, victim.grudgeLevel + amount);
+    victim.grudgeTimer = 40;
+  }
+  function witnessSinking(victim, culprit) {
+    racers.forEach(function (r) {
+      if (r !== victim) rememberThreat(r, culprit, 0.75);
+    });
+  }
+
   function rivalRudder(r, dt) {
     var skill = typeof r.skillEff === "number" ? r.skillEff : r.fleet.skill;
+    if (r.grudgeTimer > 0) {
+      r.grudgeTimer -= dt;
+      if (r.grudgeTimer <= 0) { r.grudgeTarget = null; r.grudgeLevel = 0; }
+    }
     var desired;
     if (r.finished) {
       desired = wind.from + 150; // ya llegó: se aleja de largo, sin estorbar
@@ -5586,6 +5621,16 @@
           Math.abs(relHeadNow) < 80 && Math.abs(relDesired) < 80) {
         desired = wind.from + (relHeadNow >= 0 ? 1 : -1) * 78;
       }
+      /* Hueco propio: en rumbos directos cada rival apunta a un
+         punto desplazado de la boya según su sitio de salida. El
+         sesgo se apaga al acercarse, para pasar la boya de verdad,
+         y manda más en la salida, que es donde se amontonaba todo. */
+      if (!upwind && r.recoverTimer <= 0 && distBuoy > 55) {
+        var laneFade = Math.min(1, (distBuoy - 55) / 110);
+        var laneBoost = (elapsed < 10 && r.buoyIdx === 0) ? 1.35 : 1;
+        desired = norm360(desired + Math.atan2(r.laneBias * laneBoost,
+          Math.max(60, distBuoy)) * 180 / Math.PI * laneFade);
+      }
       /* Evitación de rocas y de la flota: cuidado sin navegar en
          conserva. Rangos cortos y corrección lateral limitada, solo
          con arrancada y nunca a la zona muerta: antes guardaban
@@ -5593,10 +5638,10 @@
          frenaban unos a otros y no se formaban montoneras. Ahora
          pelean la posición y a veces se amontonan, que es parte del
          juego; el daño de abordaje ya pone el precio. */
-      if (r.speed >= 16 && r.recoverTimer <= 0) {
-        var adj = 0;
+      if (r.speed >= 9 && r.recoverTimer <= 0) {
+        var adj = 0, adjCap = 38;
         var headRad = r.heading * Math.PI / 180;
-        for (var i = 0; i < ROCKS.length; i++) {
+        for (var i = 0; r.speed >= 16 && i < ROCKS.length; i++) {
           var rock = ROCKS[i];
           var dx = r.x - rock[0], dy = r.y - rock[1];
           var dist = Math.hypot(dx, dy);
@@ -5607,19 +5652,34 @@
             adj += signedDiff(away, desired) * 0.68 * (1 - dist / range);
           }
         }
+        // Montonera: con tres o más barcos encima se abre antes.
+        var crowd = 0;
+        racers.forEach(function (o) {
+          if (o !== r && Math.hypot(r.x - o.x, r.y - o.y) < 46) crowd++;
+        });
+        var atStart = elapsed < 10 && r.buoyIdx === 0;
         for (var j = 0; j < racers.length; j++) {
           var o = racers[j];
           if (o === r) continue;
           var ox = r.x - o.x, oy = r.y - o.y;
           var od = Math.hypot(ox, oy);
           var oAhead = -(ox * Math.sin(headRad) - oy * Math.cos(headRad));
-          var oRange = 29 + skill * 9;
-          if (od < oRange && od > 0 && oAhead > -2) {
+          // Al barco recordado se le guarda mucha más distancia, y
+          // en la salida todo el mundo busca hueco desde más lejos.
+          var isGrudge = r.grudgeTarget === o && r.grudgeTimer > 0;
+          var oRange = isGrudge ? 88 : atStart ? 62 + skill * 10
+                     : crowd >= 3 ? 48 : 29 + skill * 9;
+          var oWeight = isGrudge ? 0.55 + 0.5 * r.grudgeLevel
+                      : atStart ? 0.52 : crowd >= 3 ? 0.45 : 0.33;
+          if (isGrudge || atStart) adjCap = 50;
+          if (od < oRange && od > 0 && (oAhead > -2 || isGrudge || atStart)) {
             var oAway = norm360(Math.atan2(ox, -oy) * 180 / Math.PI);
-            adj += signedDiff(oAway, desired) * 0.33 * (1 - od / oRange);
+            // Apartarse de lado, nunca dar media vuelta huyendo.
+            var oDiff = Math.max(-60, Math.min(60, signedDiff(oAway, desired)));
+            adj += oDiff * oWeight * (1 - od / oRange);
           }
         }
-        adj = Math.max(-38, Math.min(38, adj));
+        adj = Math.max(-adjCap, Math.min(adjCap, adj));
         desired = norm360(desired + adj);
         var relDesired2 = signedDiff(desired, wind.from);
         if (Math.abs(relDesired2) < 50) {
@@ -5810,11 +5870,21 @@
         var impact = Math.max(0.4, Math.min(1.25,
           Math.hypot(avx - bvx, avy - bvy) / 36));
         var damaged = false;
+        var aWasSunk = a.sunk, bWasSunk = b.sunk;
         [a, b].forEach(function (r) {
           if (r.sunk || r.hullDamageCooldown > 0) return;
           r.hullDamageCooldown = 2.7;
           if (damageHull(r, BOAT_DAMAGE * impact, "boat") > 0) damaged = true;
         });
+        // Memoria: abordaje fuerte, marca para los dos; hundimiento,
+        // lección para toda la flota que lo ha visto.
+        if (impact >= 0.72) {
+          var grudgeAmt = (impact - 0.55) * 0.9;
+          rememberThreat(a, b, grudgeAmt);
+          rememberThreat(b, a, grudgeAmt);
+        }
+        if (!aWasSunk && a.sunk) witnessSinking(a, b);
+        if (!bWasSunk && b.sunk) witnessSinking(b, a);
         if (isHuman(a) || isHuman(b) || a.sunk || b.sunk) {
           burst((a.x + b.x) / 2, (a.y + b.y) / 2, damaged ? "#ffb3ba" : "#dff2ff", 9);
           beep(damaged ? 196 : 140, 0.14, 0, "triangle");
