@@ -1770,6 +1770,75 @@
     .mode-btn:hover:not(:active)::before{color:transparent; animation:none}
     .mode-btn:hover:not(:active) .mode-desc{color:#a9ccff}
   }
+
+  /* ---------- 17 dic (11): vuelta a modos limpia + indicador de modo ----------
+     Refuerzo del bloque (10): no basta neutralizar el color si la clase
+     mode-selected se reaplica al volver (showModeMenu la refrescaba) o si
+     la detección is-mobile no entra. En táctil/sin hover ningún estado
+     salvo :active puede parecer seleccionado, y el JS además retira la
+     clase y el foco al entrar en el menú de modos. */
+  html.is-touch #modeMenu .mode-btn.mode-selected:not(:active),
+  html.is-touch #modeMenu .mode-btn:hover:not(:active),
+  html.is-touch #modeMenu .mode-btn:focus:not(:active),
+  html.is-touch #modeMenu .mode-btn:focus-visible:not(:active){
+    background:#0b1e4b; border-color:#1d3f8f; outline:none;
+    box-shadow:0 6px 0 #040a20; transform:none;
+  }
+  html.is-touch #modeMenu .mode-btn.mode-selected:not(:active)::before,
+  html.is-touch #modeMenu .mode-btn:hover:not(:active)::before,
+  html.is-touch #modeMenu .mode-btn:focus:not(:active)::before,
+  html.is-touch #modeMenu .mode-btn:focus-visible:not(:active)::before{
+    color:transparent; animation:none;
+  }
+  html.is-touch #modeMenu .mode-btn.mode-selected:not(:active) .mode-desc,
+  html.is-touch #modeMenu .mode-btn:hover:not(:active) .mode-desc,
+  html.is-touch #modeMenu .mode-btn:focus:not(:active) .mode-desc,
+  html.is-touch #modeMenu .mode-btn:focus-visible:not(:active) .mode-desc{color:#a9ccff}
+  @media (hover:none){
+    #modeMenu .mode-btn.mode-selected:not(:active),
+    #modeMenu .mode-btn:focus:not(:active),
+    #modeMenu .mode-btn:focus-visible:not(:active){
+      background:#0b1e4b; border-color:#1d3f8f; outline:none;
+      box-shadow:0 6px 0 #040a20; transform:none;
+    }
+    #modeMenu .mode-btn.mode-selected:not(:active)::before,
+    #modeMenu .mode-btn:focus:not(:active)::before,
+    #modeMenu .mode-btn:focus-visible:not(:active)::before{
+      color:transparent; animation:none;
+    }
+    #modeMenu .mode-btn.mode-selected:not(:active) .mode-desc,
+    #modeMenu .mode-btn:focus:not(:active) .mode-desc,
+    #modeMenu .mode-btn:focus-visible:not(:active) .mode-desc{color:#a9ccff}
+  }
+  /* Indicador de modo en elección de barco: chip amarillo arriba, bajo
+     el título y sobre ELIGE TU BARCO, sin robar sitio a la flota. */
+  #menu .mode-indicator{
+    flex:0 0 auto; align-self:center; margin:0 0 8px; padding:6px 12px;
+    font-size:11px; letter-spacing:1px; color:#07122e; background:#ffd23f;
+    border:3px solid #040a20; box-shadow:0 4px 0 #040a20; white-space:nowrap;
+  }
+  html.is-mobile #menu .mode-indicator{font-size:10px; padding:5px 10px; margin-bottom:6px}
+  /* Indicador de modo en regata: el rótulo de la segunda celda del HUD.
+     En vertical estaba oculto (bloque franja única) y no se sabía el
+     modo; ahora va sobre BOYA dentro de la misma franja, compacto y
+     sin tapar el resto de instrumentos. */
+  html.is-mobile #hudRaceLabel{
+    display:block !important; color:#ffd23f; font-size:10px; line-height:1.15;
+  }
+  html.is-mobile.is-portrait .hud .cell:nth-child(2){
+    flex-direction:column !important; align-items:center; gap:0;
+  }
+  html.is-mobile.is-landscape .hud .cell:nth-child(2){gap:5px}
+  /* Excepción: cursor movido con flechas de teclado sí se ve, también
+     en pantalla táctil/compacta; el toque nunca activa esta clase. */
+  #modeMenu.keyboard-cursor .mode-btn.mode-selected{
+    background:#e63946; border-color:#ffd23f; outline:none;
+    box-shadow:0 6px 0 #7d1620, 0 0 0 3px #040a20; transform:translateX(6px);
+  }
+  #modeMenu.keyboard-cursor .mode-btn.mode-selected::before{
+    color:#ffd23f; animation:blink 1s steps(2) infinite;
+  }
+  #modeMenu.keyboard-cursor .mode-btn.mode-selected .mode-desc{color:#fff}
 </style>
 </head>
 <body>
@@ -1777,7 +1846,7 @@
   <section class="hud" aria-label="Marcador">
     <div class="cell"><div class="label">TIEMPO</div><div class="value" id="hudTime">--</div></div>
     <div class="cell"><div class="label" id="hudRaceLabel">REGATA 1/10</div><div class="value" id="hudBuoy">BOYA -/8</div><div class="hud-sub" id="hudVenue">—</div></div>
-    <div class="cell"><div class="label">CAMPEONATO</div><div class="value" id="hudScore">0 PTS</div><div class="hud-sub" id="hudScoreSub">JUEGO 0</div></div>
+    <div class="cell"><div class="label" id="hudScoreLabel">CAMPEONATO</div><div class="value" id="hudScore">0 PTS</div><div class="hud-sub" id="hudScoreSub">JUEGO 0</div></div>
     <div class="cell"><div class="label">VIENTO DE</div><div class="value"><span id="windArrow" title="La flecha apunta hacia dónde sopla; el nombre es de dónde viene">➤</span> <span id="hudWind">—</span></div><div class="wind-forecast" id="windForecast" title="Rolada prevista en los próximos 20 segundos; ▲▼ indica si la fuerza media sube o baja">PREVISIÓN —</div></div>
     <div class="cell"><div class="label">NAVEGACIÓN</div><div class="value" id="sailPoint">—</div></div>
   </section>
@@ -1906,9 +1975,10 @@
     <div class="overlay" id="menu" hidden>
       <h1>SAILMANIAC</h1>
       <p class="tagline">VELA LATINA DE 21 PALMOS · CN SANTA LUCÍA</p>
+      <p class="mode-indicator" id="menuModeIndicator">MODO · CAMPEONATO · REGATA 1/10</p>
       <p class="pick" id="pickLabel">ELIGE TU BARCO <span class="blink">◀ ▶</span></p>
       <div class="boats" id="fleetBoats" role="radiogroup" aria-label="Barco de la flota de vela latina de 21 palmos del CN Santa Lucía"></div>
-      <p class="howto">
+      <p class="howto" id="menuHowto">
         Campeonato de <b>10 regatas</b>: cada pantalla trae un <b>mapa nuevo al azar</b>
         (boyas y rocas). Pasa las <b>8 boyas en orden</b>; cada boya suma <b>+6 segundos</b>
         y las rocas, <b>-3</b>. Según tu puesto sumas <b>25-18-15-12-10-8-6-4-2-1</b> puntos
@@ -2335,6 +2405,14 @@
     return u.vela + u.quilla + u.timon + u.casco;
   }
   function totalRaces() { return gameMode === "champ" ? TOTAL_RACES : 1; }
+  // Nombre del modo en curso, para el indicador de barco/regata/pausa.
+  function modeLabelText(short) {
+    if (gameMode === "duo") return "2 JUGADORES";
+    if (gameMode === "champ") return short
+      ? "CAMP. R" + raceNumber + "/" + TOTAL_RACES
+      : "CAMPEONATO · REGATA " + raceNumber + "/" + TOTAL_RACES;
+    return "1 JUGADOR";
+  }
 
   /* Campeonato en curso guardado: cerrar a mitad y seguir después.
      Se guarda la regata que toca navegar (al zarpar, la actual; al
@@ -3955,7 +4033,7 @@
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillStyle = "#ffffff";
     ctx.font = "15px 'Press Start 2P', monospace";
-    ctx.fillText(gameMode === "champ" ? "REGATA " + raceNumber + "/" + TOTAL_RACES : gameMode === "duo" ? "2 JUGADORES" : "REGATA", W / 2, countdownTitleY);
+    ctx.fillText(modeLabelText(false), W / 2, countdownTitleY);
     ctx.fillStyle = "#a9ccff";
     ctx.font = "10px 'Press Start 2P', monospace";
     ctx.fillText(currentVenue.name + " · SEMILLA " + mapSeed, W / 2, countdownTitleY + 24);
@@ -4006,7 +4084,9 @@
     var mob = document.documentElement.classList.contains("is-mobile");
     hudTime.textContent = inMenu ? "--" : fmtTime(timeLeft);
     hudTime.className = "value" + (state === "playing" && timeLeft < 10 ? " danger" : state === "playing" && timeLeft < 25 ? " warn" : "");
-    hudRaceLabel.textContent = mob ? (gameMode === "champ" ? "R" + raceNumber + "/" + TOTAL_RACES : (gameMode === "duo" ? "2J" : "R")) : (gameMode === "champ" ? "REGATA " + raceNumber + "/" + TOTAL_RACES : (gameMode === "duo" ? "2 JUGADORES" : "REGATA"));
+    hudRaceLabel.textContent = modeLabelText(mob);
+    var hudScoreLabel = document.getElementById("hudScoreLabel");
+    if (hudScoreLabel) hudScoreLabel.textContent = gameMode === "champ" ? "CAMPEONATO" : (gameMode === "duo" ? "PUNTOS J1" : "PUNTOS");
     hudBuoy.textContent = (mob ? "B" : "BOYA ") + Math.min(buoyIdx + 1, 8) + "/8";
     hudVenue.textContent = currentVenue.short;
     hudScore.textContent = champPoints[selectedIdx] + (mob ? "p" : " PTS");
@@ -4133,7 +4213,22 @@
       : "ELIGE TU BARCO <span class=\"blink\">◀ ▶</span> · LAS OTRAS, RIVALES";
     document.getElementById("startBtn").textContent = gameMode === "duo" && pickFor === 1
       ? "▶ SIGUIENTE: JUGADOR 2"
-      : gameMode === "champ" ? "▶ ZARPAR · REGATA 1/10" : "▶ ZARPAR";
+      : gameMode === "champ" ? "▶ ZARPAR · REGATA " + raceNumber + "/" + TOTAL_RACES : "▶ ZARPAR";
+    var modeIndicator = document.getElementById("menuModeIndicator");
+    if (modeIndicator) modeIndicator.textContent = "MODO · " + modeLabelText(false);
+    var menuHowto = document.getElementById("menuHowto");
+    if (menuHowto) menuHowto.innerHTML = gameMode === "champ"
+      ? "Campeonato de <b>10 regatas</b>: cada pantalla trae un <b>mapa nuevo al azar</b> " +
+        "(boyas y rocas). Pasa las <b>8 boyas en orden</b>; cada boya suma <b>+6 segundos</b> " +
+        "y las rocas, <b>-3</b>. Según tu puesto sumas <b>25-18-15-12-10-8-6-4-2-1</b> puntos " +
+        "y se acumulan: al final, <b>podio para los tres primeros</b>."
+      : gameMode === "duo"
+      ? "<b>2 jugadores</b>, misma pantalla y mismo viento: cada uno elige barco y pasa las " +
+        "<b>8 boyas en orden</b> contra ocho rivales. Cada boya suma <b>+6 segundos</b>, " +
+        "las rocas restan <b>3</b> y chocar con otro barco, <b>1</b>."
+      : "<b>1 jugador</b>: una regata contra los otros nueve barcos. Pasa las " +
+        "<b>8 boyas en orden</b>; cada boya suma <b>+6 segundos</b>, las rocas restan <b>3</b> " +
+        "y chocar con otro barco, <b>1</b>.";
   }
   function selectBoat(i) {
     i = (i + FLEET.length) % FLEET.length;
@@ -4170,11 +4265,15 @@
     });
     document.getElementById("modeMenu").hidden = false;
     state = "mode";
-    // Sin foco heredado: en táctil el botón tocado no debe reaparecer
-    // marcado al volver al menú.
+    // Vuelta limpia: sin foco heredado y, en táctil/sin hover, sin
+    // ningún modo marcado. Vale viniendo de barco, taller, fin de
+    // regata, podio, pausa (vía barco/instrucciones) o splash, porque
+    // todos pasan por aquí. En escritorio con ratón/teclado se conserva
+    // el cursor de selección, que es navegación, no estado pillado.
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     refreshContinueChamp();
-    if (typeof refreshModeSelection === "function") refreshModeSelection();
+    if (typeof clearModeSelectionIfTouch === "function") clearModeSelectionIfTouch();
+    else if (typeof refreshModeSelection === "function") refreshModeSelection();
     renderRecords();
     clearInput(); updateHud();
   }
@@ -4215,14 +4314,42 @@
   // Por defecto, campeonato, como antes con ENTER.
   var modeBtnEls = ["modeSingleBtn", "modeDuoBtn", "continueChampBtn", "modeChampBtn", "modeTallerBtn"]
     .map(function (id) { return document.getElementById(id); });
-  var modeSelIdx = 3; // campeonato, como antes con ENTER
+  var modeSelIdx = 3; // campeonato, como antes con ENTER (solo escritorio)
+  var finePointerMq = window.matchMedia("(hover: hover) and (pointer: fine)");
+  var modeKeyboardCursor = false;
+  function modeCursorAllowed() {
+    // Cursor de selección solo con ratón fino o teclado (flechas).
+    // En táctil, sin hover o en móvil no hay modo "seleccionado":
+    // tocar entra y volver limpia.
+    return modeKeyboardCursor || (finePointerMq.matches &&
+      !document.documentElement.classList.contains("is-mobile") &&
+      !document.documentElement.classList.contains("is-touch"));
+  }
   function visibleModeBtns() {
     return modeBtnEls.filter(function (el) { return el && !el.hidden; });
   }
+  function clearModeSelection() {
+    modeSelIdx = -1; modeKeyboardCursor = false;
+    document.getElementById("modeMenu").classList.remove("keyboard-cursor");
+    modeBtnEls.forEach(function (el) {
+      el.classList.remove("mode-selected");
+      el.setAttribute("aria-current", "false");
+      if (document.activeElement === el) el.blur();
+    });
+  }
+  function clearModeSelectionIfTouch() {
+    if (modeCursorAllowed()) {
+      if (modeSelIdx < 0) modeSelIdx = visibleModeBtns().indexOf(document.getElementById("modeChampBtn"));
+      refreshModeSelection();
+    } else clearModeSelection();
+  }
   function refreshModeSelection() {
+    if (!modeCursorAllowed()) { clearModeSelection(); return; }
     var vis = visibleModeBtns();
+    if (modeSelIdx < 0) modeSelIdx = vis.indexOf(document.getElementById("modeChampBtn"));
     if (modeSelIdx >= vis.length) modeSelIdx = vis.length - 1;
-    modeBtnEls.forEach(function (el, j) {
+    document.getElementById("modeMenu").classList.toggle("keyboard-cursor", modeKeyboardCursor);
+    modeBtnEls.forEach(function (el) {
       var selected = vis[modeSelIdx] === el;
       el.classList.toggle("mode-selected", selected);
       el.setAttribute("aria-current", selected ? "true" : "false");
@@ -4230,7 +4357,10 @@
   }
   function setModeSelection(i) {
     var vis = visibleModeBtns();
-    modeSelIdx = ((i % vis.length) + vis.length) % vis.length;
+    if (!vis.length) return;
+    // Desde "ninguno" (-1), bajar entra por el primero y subir por el último.
+    if (modeSelIdx < 0) modeSelIdx = i < 0 ? vis.length - 1 : 0;
+    else modeSelIdx = ((i % vis.length) + vis.length) % vis.length;
     refreshModeSelection();
   }
   function activateModeEl(el) {
@@ -4240,12 +4370,14 @@
     else chooseMode({ modeSingleBtn: "single", modeDuoBtn: "duo", modeChampBtn: "champ" }[el.id]);
   }
   function activateModeSelection() {
-    activateModeEl(visibleModeBtns()[modeSelIdx]);
+    var vis = visibleModeBtns();
+    // Sin cursor (táctil), ENTER/ESPACIO no activa un modo fantasma.
+    if (modeSelIdx < 0 || modeSelIdx >= vis.length) return;
+    activateModeEl(vis[modeSelIdx]);
   }
   // El cursor de selección es de ratón/teclado. En táctil, tocar un
   // botón disparaba mouseenter+focus y dejaba mode-selected pegado
   // en rojo al volver al menú: ahí solo se activa el botón tocado.
-  var finePointerMq = window.matchMedia("(hover: hover) and (pointer: fine)");
   modeBtnEls.forEach(function (el) {
     function selectThis() {
       var vis = visibleModeBtns();
@@ -4253,16 +4385,17 @@
       if (i >= 0) setModeSelection(i);
     }
     el.addEventListener("mouseenter", function () {
-      if (finePointerMq.matches) selectThis();
+      if (modeCursorAllowed()) selectThis();
     });
     el.addEventListener("focus", function () {
       // Foco de teclado (Tab) sí mueve el cursor; el foco que deja
       // un toque no es :focus-visible y no debe marcar selección.
-      if (finePointerMq.matches || el.matches(":focus-visible")) selectThis();
+      if (modeCursorAllowed() && el.matches(":focus-visible")) selectThis();
+      else if (!modeCursorAllowed()) clearModeSelection();
     });
     el.addEventListener("click", function (e) {
       e.currentTarget.blur();
-      if (finePointerMq.matches) selectThis();
+      if (modeCursorAllowed()) selectThis(); else clearModeSelection();
       activateModeEl(el);
     });
   });
@@ -4433,7 +4566,7 @@
     if (state === "playing") {
       state = "paused";
       document.getElementById("pauseText").textContent =
-        "REGATA " + raceNumber + "/" + TOTAL_RACES + " · " + currentVenue.name +
+        modeLabelText(false) + " · " + currentVenue.name +
         " · Llevas " + champPoints[selectedIdx] + " PTS" + (boat2 ? " · J2 " + champPoints[selected2Idx] + " PTS" : "") + " · Navegación: " + document.getElementById("sailPoint").textContent + ". El viento te espera. Más o menos.";
       document.getElementById("pause").hidden = false; clearInput(); stopMusic();
     }
@@ -4598,8 +4731,8 @@
       return;
     }
     if (state === "mode") {
-      if (k === "ArrowDown" || k === "s" || k === "S") { setModeSelection(modeSelIdx + 1); beep(440 + modeSelIdx * 55, 0.06); }
-      else if (k === "ArrowUp" || k === "w" || k === "W") { setModeSelection(modeSelIdx - 1); beep(440 + modeSelIdx * 55, 0.06); }
+      if (k === "ArrowDown" || k === "s" || k === "S") { modeKeyboardCursor = true; setModeSelection(modeSelIdx + 1); beep(440 + modeSelIdx * 55, 0.06); }
+      else if (k === "ArrowUp" || k === "w" || k === "W") { modeKeyboardCursor = true; setModeSelection(modeSelIdx - 1); beep(440 + modeSelIdx * 55, 0.06); }
       else if (k === "1") { setModeSelection(0); chooseMode("single"); }
       else if (k === "2") { setModeSelection(1); chooseMode("duo"); }
       else if (k === "3") { setModeSelection(visibleModeBtns().indexOf(document.getElementById("modeChampBtn"))); chooseMode("champ"); }
@@ -4679,7 +4812,9 @@
     get selectedIdx() { return selectedIdx; },
     get selected2Idx() { return selected2Idx; },
     get pickFor() { return pickFor; },
-    openInstructions: openInstructions, closeInstructions: closeInstructions
+    openInstructions: openInstructions, closeInstructions: closeInstructions,
+    showModeMenu: showModeMenu, modeLabelText: modeLabelText,
+    get modeSelIdx() { return modeSelIdx; }
   };
 })();
 </script>
