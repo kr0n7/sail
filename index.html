@@ -337,6 +337,31 @@
     font-size: clamp(9px, 2vw, 12px); line-height: 1.8;
   }
   .podium-prize b { color: #ffd23f; }
+  /* Ceremonia final: el trofeo cae, sube 3º, luego 2º y el campeón
+     el último, con el resto de la flota y los botones al final.
+     Solo la primera vez que se abre el podio de esa Carabela. */
+  .podium.ceremony .trophy { animation: ceremony-trophy 1s steps(8) both; }
+  @keyframes ceremony-trophy {
+    0% { transform: translateY(-46px) scale(.6); opacity: 0; }
+    70% { transform: translateY(4px) scale(1.12); opacity: 1; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  .podium.ceremony .podium-col { animation-duration: .8s; }
+  .podium.ceremony .podium-col.place3 { animation-delay: .35s; }
+  .podium.ceremony .podium-col.place2 { animation-delay: .95s; }
+  .podium.ceremony .podium-col.place1 { animation-delay: 1.6s; }
+  .podium.ceremony .podium-col.place1 .medal { animation: ceremony-medal .5s steps(4) 2.2s both; }
+  @keyframes ceremony-medal { 0% { transform: scale(1); } 50% { transform: scale(1.45); } 100% { transform: scale(1.18); } }
+  .podium.ceremony .podium-rest, .podium.ceremony .podium-prize,
+  .podium.ceremony .result, .podium.ceremony .podium-rest-title {
+    animation: ceremony-in .6s steps(6) 2.15s both;
+  }
+  .podium.ceremony .btn-row { animation: ceremony-btn .5s steps(5) 2.55s both; }
+  @keyframes ceremony-in { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes ceremony-btn {
+    0%, 99% { opacity: 0; pointer-events: none; }
+    100% { opacity: 1; pointer-events: auto; }
+  }
   .podium-prize .prize-title { display: block; color: #ffd23f; margin-bottom: 4px; }
   .prize-choices {
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -386,7 +411,10 @@
     to { transform: translateY(560px) rotate(560deg); opacity: .25; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .podium .trophy, .podium-col, .confetti span { animation: none; }
+    .podium .trophy, .podium-col, .confetti span,
+    .podium.ceremony .podium-rest, .podium.ceremony .podium-prize,
+    .podium.ceremony .result, .podium.ceremony .btn-row,
+    .podium.ceremony .podium-rest-title { animation: none; }
     .confetti { display: none; }
   }
   /* Controls */
@@ -3019,7 +3047,7 @@
         <rect x="10" y="39" width="28" height="5" fill="#8a5a2b"/>
       </svg>
       <h2 id="podiumTitle">ENTREGA DE PREMIOS</h2>
-      <p class="podium-sub">TROFEO CARABELA DE PLATA · 10 REGATAS</p>
+      <p class="podium-sub" id="podiumSub">TROFEO CARABELA DE PLATA · 10 REGATAS</p>
       <div class="podium-cols" id="podiumCols" aria-label="Podio final: los tres primeros de la Carabela de Plata"></div>
       <p class="podium-rest-title">RESTO DE LA FLOTA</p>
       <ol class="podium-rest" id="podiumRest" start="4" aria-label="Clasificación final, del cuarto al décimo"></ol>
@@ -3069,7 +3097,7 @@
           <li>Con viento por detrás vuelas. Contra el viento, avanza en zigzag.</li>
           <li>De <b>proa al viento</b> te paras. Si quedas <b>aproado</b>, deja caer la proa a un lado hasta coger viento.</li>
           <li>Vira con velocidad y no apures demasiado el ángulo: ceñir de más frena.</li>
-          <li>El viento cambia despacio y entra a rachas. El panel avisa de la rolada que viene.</li>
+          <li>El viento cambia despacio y entra a rachas. Las <b>manchas oscuras</b> que cruzan el agua son la racha: dentro corres más, pero también escoras más. El panel avisa de la rolada que viene y marca ⚡ cuando la racha aprieta.</li>
         </ul>
         <p>En la rosa, la <b>flecha amarilla</b> marca hacia dónde sopla el viento y el
         <b>círculo</b>, de dónde viene. La marca blanca es tu rumbo.</p>
@@ -3082,7 +3110,7 @@
         llevabas, y un hundido nunca queda por delante de un barco que llega a meta. En
         2 jugadores, si solo se hunde uno, el otro sigue navegando; si os hundís los dos,
         la flota la termina igual. Ojo: la flota tiene memoria. Si abordas fuerte a un
-        rival, o hundes a alguien delante de los demás, te guardarán distancia un rato.</p>
+        rival, o hundes a alguien delante de los demás, te guardarán distancia un rato. Y cada barco tiene su <b>pareja de pique</b> en la regata: se cubren, pelean más cerca y no se perdonan un abordaje en toda la manga (⚔ junto al nombre cuando el pique va caliente).</p>
 
         <h3>BARCOS Y DESBLOQUEO</h3>
         <p>Cada barco tiene <b>VEL</b> (velocidad), <b>CEN</b> (ceñida), <b>MAN</b> (maniobra)
@@ -4106,6 +4134,7 @@
   var raceNumber = 1, venueOrder = VENUES.slice();
   var champPoints = [], champWins = [], champPodiums = [], champLastPos = [];
   var champSinks = []; // hundimientos por barco en esta Carabela
+  var podiumCeremonyPlayed = false; // la ceremonia, una vez por Carabela
   var lastRacePoints = [], champScore = 0;
   var currentVenue = VENUES[0], currentTheme = THEMES[0], lastThemeIdx = 0;
   var currentMapLength = 1450;
@@ -4148,6 +4177,10 @@
   // posicion = tGlobal * direccion, girar el viento movia las rachas
   // cientos de pixeles de golpe y cambiar la fuerza las hacia retroceder).
   var seaX = 0, seaY = 0, windStreaks = [];
+  // Frentes de racha: manchas oscuras que entran por barlovento y
+  // cruzan el campo a favor de viento. Dentro de una, el barco corre
+  // y escora más: se ven venir y se pueden buscar o evitar.
+  var gustPatches = [], gustTimer = 3;
   var gull = null; // visita con cada racha o rolada; no toca nada
   var gullCooldown = 0, gullGustArmed = true, gullRefFrom = null;
 
@@ -4761,6 +4794,10 @@
         // abordaje fuerte o un hundimiento presenciado, y hueco propio
         // de salida para no converger todos al mismo punto.
         grudgeTarget: null, grudgeLevel: 0, grudgeTimer: 0, laneBias: 0,
+        // Pareja de pique de esta regata (se asigna abajo): rivalidad
+        // concreta que dura toda la manga, no se enfría como el rencor.
+        rivalRef: null, rivalHeat: 0, rivalHits: 0, piqueShown: false,
+        gustBoost: 0,
         // Carácter del rival en esta regata: pericia de la flota con
         // una variación pequeña, y despistes según su maniobra de serie.
         skillEff: human ? 1 : Math.max(0.68, Math.min(0.98,
@@ -4778,6 +4815,26 @@
       .forEach(function (r, n, arr) {
         r.laneBias = arr.length > 1 ? (n / (arr.length - 1) - 0.5) * 64 : 0;
       });
+    // Parejas de pique: Pinto y Cala se buscan siempre que coinciden
+    // (rivalidad histórica); el resto se empareja por cercanía en la
+    // escalera de la flota, así cada regata tiene sus duelos concretos
+    // y nadie navega sin alguien a quien vigilar.
+    (function pairRivals() {
+      var pool = racers.slice();
+      function pairUp(a, b) {
+        a.rivalRef = b; b.rivalRef = a;
+        pool.splice(pool.indexOf(a), 1); pool.splice(pool.indexOf(b), 1);
+      }
+      var pinto = pool.filter(function (r) { return r.idx === 2; })[0];
+      var cala = pool.filter(function (r) { return r.idx === SECRET_IDX; })[0];
+      if (pinto && cala) pairUp(pinto, cala);
+      pool.sort(function (a, b) {
+        var la = a.idx === SECRET_IDX ? 99 : UNLOCK_LADDER.indexOf(a.idx);
+        var lb = b.idx === SECRET_IDX ? 99 : UNLOCK_LADDER.indexOf(b.idx);
+        return la - lb;
+      });
+      while (pool.length >= 2) pairUp(pool[0], pool[1]);
+    })();
     score2 = 0;
     // Viento como el real, en tres capas:
     //  - media sostenida (meanFrom/meanKnots): deriva despacio, con tendencia;
@@ -4838,6 +4895,12 @@
     particles = []; wake = []; flash = 0; ironsTimer = 0; bumpNotices = []; sinkEndTimer = null;
     gull = null; gullCooldown = 5; gullGustArmed = true; gullRefFrom = null;
     windStreaks = [];
+    gustPatches = []; gustTimer = 4 + Math.random() * 3;
+    for (var gi = 0; gi < 2; gi++) {
+      gustPatches.push({ x: Math.random() * W, y: Math.random() * H,
+        rx: 55 + Math.random() * 40, ry: 22 + Math.random() * 16,
+        strength: 0.7 + Math.random() * 0.3 });
+    }
     for (var wi = 0; wi < 26; wi++) {
       windStreaks.push({ x: Math.random() * W, y: Math.random() * H,
                          f: 0.7 + Math.random() * 0.6 });
@@ -5040,6 +5103,7 @@
     updateHud();
     if (isFinal) {
       if (best === null || champScore > best) best = champScore;
+      podiumCeremonyPlayed = false; // ceremonia completa al abrir
       renderPodium();
       document.getElementById("podium").hidden = false;
       jingle([523, 659, 784, 1047, 784, 1047, 1319, 1047], 0.15);
@@ -5086,6 +5150,13 @@
   // confeti con los colores de la flota y el resto de la clasificación.
   function renderPodium() {
     var standings = champStandings();
+    var podiumEl = document.getElementById("podium");
+    var ceremony = !podiumCeremonyPlayed;
+    podiumEl.classList.toggle("ceremony", ceremony);
+    podiumCeremonyPlayed = true;
+    var subEl = document.getElementById("podiumSub");
+    if (subEl) subEl.textContent = "TROFEO CARABELA DE PLATA · CAMPEÓN: " +
+      FLEET[standings[0]].name;
     var myChampPos = standings.indexOf(selectedIdx) + 1;
     document.getElementById("podiumTitle").textContent =
       myChampPos === 1 ? "¡CAMPEÓN DEL MAR MENOR!" : "ENTREGA DE PREMIOS";
@@ -5172,7 +5243,7 @@
       });
     }
     var confetti = "";
-    for (var ci = 0; ci < 42; ci++) {
+    for (var ci = 0; ci < (ceremony ? 80 : 42); ci++) {
       confetti += '<span style="left:' + (Math.random() * 100).toFixed(1) + "%" +
         ";background:" + FLEET[ci % FLEET.length].hull +
         ";animation-delay:" + (Math.random() * 3.2).toFixed(2) + "s" +
@@ -5338,6 +5409,8 @@
     var gust = Math.sin(wind.clock * 0.38 + wind.gustPhase) * 1.5 +
                Math.sin(wind.clock * 0.19 + wind.phase1) * 0.9;
     wind.knots = Math.max(5, wind.meanKnots + gust);
+    wind.gust = gust;
+    wind.gustLevel = Math.max(0, Math.min(1, gust / 2.4));
 
     // Nombre y fuerza del marcador: solo cambian cuando la media sostenida
     // entra de verdad en otro sector (histéresis de 6° / 0,9 kn), no con
@@ -5377,6 +5450,42 @@
       if (s.x < -24) s.x += W + 48; else if (s.x > W + 24) s.x -= W + 48;
       if (s.y < -24) s.y += H + 48; else if (s.y > H + 24) s.y -= H + 48;
     });
+    // Frentes de racha: nacen a barlovento (más a menudo cuando la
+    // fuerza instantánea aprieta) y cruzan el campo sin envolver:
+    // al salir por sotavento desaparecen y entra otro cuando toca.
+    gustTimer -= dt;
+    if (gustTimer <= 0) {
+      gustTimer = (wind.gust > 0.3 ? 3.5 : 6) + Math.random() * 3.5;
+      if (gustPatches.length < 4) {
+        var sEdge = Infinity;
+        if (Math.abs(wv.x) > 0.01) sEdge = Math.min(sEdge, (W / 2 + 70) / Math.abs(wv.x));
+        if (Math.abs(wv.y) > 0.01) sEdge = Math.min(sEdge, (H / 2 + 70) / Math.abs(wv.y));
+        var off = (Math.random() - 0.5) * Math.min(W, H) * 0.8;
+        gustPatches.push({
+          x: W / 2 - wv.x * sEdge - wv.y * off,
+          y: H / 2 - wv.y * sEdge + wv.x * off,
+          rx: 55 + Math.random() * 45, ry: 22 + Math.random() * 18,
+          strength: 0.7 + Math.random() * 0.45
+        });
+      }
+    }
+    gustPatches = gustPatches.filter(function (g) {
+      g.x += wv.x * gustSpeed * 0.82 * dt;
+      g.y += wv.y * gustSpeed * 0.82 * dt;
+      return g.x > -150 && g.x < W + 150 && g.y > -150 && g.y < H + 150;
+    });
+  }
+  // Empuje local de racha en un punto: 0 fuera de las manchas,
+  // hasta ~+0,18 de velocidad en el centro de la más fuerte.
+  function gustBoostAt(x, y) {
+    var best = 0;
+    for (var i = 0; i < gustPatches.length; i++) {
+      var g = gustPatches[i];
+      var dx = (x - g.x) / g.rx, dy = (y - g.y) / g.ry;
+      var d = dx * dx + dy * dy;
+      if (d < 1) best = Math.max(best, g.strength * (1 - d) * 0.18);
+    }
+    return best;
   }
 
   // Física común a toda la flota: mismo viento, misma polar, misma
@@ -5409,7 +5518,10 @@
     }
 
     // Escora y freno por exceso de trapo en la racha.
-    var heelTarget = Math.max(0, Math.min(1.35, (wind.knots - 9) / 6)) * heelFactor(rel);
+    r.gustBoost = gustBoostAt(r.x, r.y);
+    var heelTarget = Math.min(1.5,
+      Math.max(0, Math.min(1.35, (wind.knots - 9) / 6)) * heelFactor(rel) +
+      r.gustBoost * 1.5 * heelFactor(rel));
     r.heel += (heelTarget - r.heel) * (1 - Math.exp(-dt / 0.8));
     var overpowered = r.heel > 0.85;
     var eff = efficiency(rel);
@@ -5418,7 +5530,7 @@
     if (r.heel > 0.7) eff *= 1 - 0.28 * Math.min(1, (r.heel - 0.7) / 0.5);
 
     // Inercia de barco: acelera y frena con constantes de tiempo largas.
-    var targetSpeed = wind.knots * eff * 4.4 * trim;
+    var targetSpeed = wind.knots * eff * 4.4 * trim * (1 + r.gustBoost);
     var tau = targetSpeed > r.speed ? 1.9 : (rel < 40 ? 1.8 : 3.0);
     r.speed += (targetSpeed - r.speed) * (1 - Math.exp(-dt / tau));
     r.speed *= Math.exp(-0.16 * Math.abs(r.rudder) * authority * dt);
@@ -5646,6 +5758,24 @@
         desired = norm360(desired + Math.atan2(r.laneBias * laneBoost,
           Math.max(60, distBuoy)) * 180 / Math.PI * laneFade);
       }
+      /* Pique: con su pareja cerca y a la misma boya, el rival se
+         cubre: sesga el rumbo hacia el punto entre su rival y la
+         boya para no regalarle el interior. Suave de serie y más
+         marcado cuanto más caliente va el pique; nunca a la zona
+         muerta (el suelo de 47° de abajo lo garantiza). */
+      var nem = r.rivalRef;
+      if (nem && !nem.sunk && !nem.finished && nem.buoyIdx === r.buoyIdx &&
+          r.recoverTimer <= 0 && distBuoy > 45) {
+        var nemDist = Math.hypot(nem.x - r.x, nem.y - r.y);
+        if (nemDist < 115) {
+          var coverX = nem.x + (b[0] - nem.x) * 0.45;
+          var coverY = nem.y + (b[1] - nem.y) * 0.45;
+          var coverCourse = norm360(Math.atan2(coverX - r.x, -(coverY - r.y)) * 180 / Math.PI);
+          var pique = 0.10 + 0.22 * Math.min(1, r.rivalHeat);
+          desired = norm360(desired + signedDiff(coverCourse, desired) * pique *
+            (1 - nemDist / 115));
+        }
+      }
       /* Evitación de rocas y de la flota: cuidado sin navegar en
          conserva. Rangos cortos y corrección lateral limitada, solo
          con arrancada y nunca a la zona muerta: antes guardaban
@@ -5686,6 +5816,12 @@
                      : crowd >= 3 ? 48 : 29 + skill * 9;
           var oWeight = isGrudge ? 0.55 + 0.5 * r.grudgeLevel
                       : atStart ? 0.52 : crowd >= 3 ? 0.45 : 0.33;
+          // Contra su pareja de pique no se aparta tanto: pelea la
+          // posición más cerca, y más cuanto más caliente el duelo.
+          if (!isGrudge && o === r.rivalRef) {
+            var piqueClose = 1 - 0.38 * (0.35 + 0.65 * Math.min(1, r.rivalHeat));
+            oRange *= piqueClose; oWeight *= piqueClose;
+          }
           if (isGrudge || atStart) adjCap = 50;
           if (od < oRange && od > 0 && (oAhead > -2 || isGrudge || atStart)) {
             var oAway = norm360(Math.atan2(ox, -oy) * 180 / Math.PI);
@@ -5818,6 +5954,16 @@
       var trim = Math.min(0.98, 0.83 + 0.15 * skillEff +
         (r.fleet.base.vel - 2) * 0.008 + (r.fleet.base.cen - 2) * 0.006) *
         (r.finished ? 0.55 : 1);
+      // Pique: con su pareja delante y a tiro, aprieta el trimado.
+      var nem2 = r.rivalRef;
+      if (nem2 && !r.finished && !nem2.sunk &&
+          Math.hypot(nem2.x - r.x, nem2.y - r.y) < 95 &&
+          (nem2.buoyIdx > r.buoyIdx ||
+           (nem2.buoyIdx === r.buoyIdx && BUOYS[r.buoyIdx] &&
+            Math.hypot(nem2.x - BUOYS[r.buoyIdx][0], nem2.y - BUOYS[r.buoyIdx][1]) <
+            Math.hypot(r.x - BUOYS[r.buoyIdx][0], r.y - BUOYS[r.buoyIdx][1])))) {
+        trim *= 1.018;
+      }
       stepBoat(r, rivalRudder(r, dt), dt, trim);
       if (r.rockCooldown > 0) r.rockCooldown -= dt;
       for (var i = 0; i < ROCKS.length; i++) {
@@ -5903,6 +6049,19 @@
           var grudgeAmt = (impact - 0.55) * 0.9;
           rememberThreat(a, b, grudgeAmt);
           rememberThreat(b, a, grudgeAmt);
+        }
+        // Pique entre parejas: cada abordaje calienta el duelo para
+        // toda la regata y el primero se anuncia en el agua.
+        if (a.rivalRef === b && impact >= 0.55) {
+          a.rivalHeat = Math.min(1, a.rivalHeat + 0.35);
+          b.rivalHeat = Math.min(1, b.rivalHeat + 0.35);
+          a.rivalHits++; b.rivalHits++;
+          if (!a.piqueShown && !simulatingRaceEnd) {
+            a.piqueShown = b.piqueShown = true;
+            bumpNotices.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 40,
+              life: 2.2, color: "#ffd23f",
+              text: "⚔ " + a.fleet.label + " × " + b.fleet.label });
+          }
         }
         if (!aWasSunk && a.sunk) witnessSinking(a, b);
         if (!bWasSunk && b.sunk) witnessSinking(b, a);
@@ -6152,11 +6311,30 @@
         ctx.restore();
       }
     }
+    // Frentes de racha: mancha oscura sobre el agua, como en el mar
+    // de verdad, con crestas blancas dentro. Se ve venir de
+    // barlovento y dentro se corre (y se escora) más.
+    gustPatches.forEach(function (g) {
+      ctx.save();
+      ctx.translate(Math.round(g.x), Math.round(g.y));
+      ctx.rotate(seaAng);
+      ctx.fillStyle = "rgba(3,25,70,0.30)";
+      ctx.beginPath(); ctx.ellipse(0, 0, g.rx, g.ry, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = "rgba(3,25,70,0.22)";
+      ctx.beginPath(); ctx.ellipse(0, 0, g.rx * 0.62, g.ry * 0.62, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.35)";
+      for (var ci2 = -2; ci2 <= 2; ci2++) {
+        var cx2 = ci2 * g.rx * 0.32;
+        var cw = g.ry * (1 - Math.abs(ci2) * 0.18);
+        ctx.fillRect(Math.round(cx2), Math.round(-cw / 2), 3, Math.round(cw));
+      }
+      ctx.restore();
+    });
     // Rachas de viento: estelas con la cabeza a sotavento y la cola
     // desvaneciendose a barlovento, mas largas con mas nudos. Se mueven
     // con el mismo vector que la flecha de la rosa.
     windStreaks.forEach(function (s) {
-      var len = (9 + wind.knots * 1.15) * s.f;
+      var len = (9 + wind.knots * 1.15) * s.f * (1 + 0.55 * (wind.gustLevel || 0));
       ctx.save();
       ctx.translate(Math.round(s.x), Math.round(s.y));
       ctx.rotate(seaAng);
@@ -6164,7 +6342,7 @@
       ctx.fillRect(-len, -1, len, 2);
       ctx.fillStyle = "rgba(255,255,255,0.28)";
       ctx.fillRect(-len * 0.55, -1, len * 0.55, 2);
-      ctx.fillStyle = "rgba(255,255,255,0.5)";
+      ctx.fillStyle = "rgba(255,255,255," + (0.5 + 0.4 * (wind.gustLevel || 0)).toFixed(2) + ")";
       ctx.fillRect(-4, -1.5, 4, 3); // cabeza: hacia donde sopla
       ctx.restore();
     });
@@ -6437,7 +6615,8 @@
       var stars = championshipStars(r.idx);
       var label = (r.isPlayer ? "J1 " : r.isPlayer2 ? "J2 " : "") + r.fleet.label +
         (stars ? " " + stars : "") +
-        (isLegend(r.idx) ? " ◆" + legendNotchMarks(r.idx) : "");
+        (isLegend(r.idx) ? " ◆" + legendNotchMarks(r.idx) : "") +
+        (r.rivalHeat >= 0.5 ? " ⚔" : "");
       var half = ctx.measureText(label).width / 2;
       var lx = Math.max(half + 2, Math.min(W - half - 2, r.x));
       var ly = r.y + ((r.isPlayer || r.idx % 2 === 0) ? -24 : 27);
@@ -6479,7 +6658,7 @@
       ctx.lineWidth = 3; ctx.strokeStyle = "#040a20";
       var ny = Math.max(hudBottomY + 8, n.y);
       ctx.strokeText(n.text, n.x, ny);
-      ctx.fillStyle = "#ff5964";
+      ctx.fillStyle = n.color || "#ff5964";
       ctx.fillText(n.text, n.x, ny);
       ctx.globalAlpha = 1;
     });
@@ -6564,7 +6743,8 @@
         " · B" + Math.min(boat2.buoyIdx + 1, 8)
       : "CASCO " + Math.ceil(boat.hull) + "/" + boat.maxHull + " · JUEGO " + fmtNum(champScore + score);
     // nombre y fuerza de la media sostenida (con histéresis), no del instante
-    hudWind.textContent = (mob ? WINDS_SHORT[wind.nameIdx] : WINDS[wind.nameIdx]) + " " + wind.displayKnots + "kn";
+    hudWind.textContent = (mob ? WINDS_SHORT[wind.nameIdx] : WINDS[wind.nameIdx]) + " " + wind.displayKnots + "kn" +
+      (!inMenu && (wind.gustLevel || 0) > 0.45 ? " ⚡" : "");
     windArrow.style.transform = "rotate(" + (norm360(wind.from + 180) - 90) + "deg)";
     // previsión: rolada esperada en los próximos 20 s según la tendencia,
     // más ▲/▼ si la fuerza media está subiendo o bajando
@@ -8202,6 +8382,8 @@
     get modeSelIdx() { return modeSelIdx; },
     get gull() { return gull; }, get champSinks() { return champSinks; },
     get wind() { return wind; }, updateGull: updateGull,
+    get gustPatches() { return gustPatches; }, gustBoostAt: gustBoostAt,
+    renderPodium: renderPodium,
     isDiver: isDiver, bellSound: bellSound, pollGamepads: pollGamepads,
     gpAction: gpAction, gpRead: gpRead, gpLayout: gpLayout,
     gpCalStart: gpCalStart, get gpCalibrating() { return gpCalibrating; },
