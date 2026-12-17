@@ -2063,6 +2063,20 @@
   html.is-mobile.is-portrait .compass{
     top:calc(82px + env(safe-area-inset-top,0px));
   }
+
+  /* ---------- menús estandarizados 17 dic ----------
+     Un color por función en todas las pantallas: verde = acción
+     principal que avanza (ZARPAR, SIGUIENTE REGATA, NUEVO
+     CAMPEONATO, SEGUIR); azul = VOLVER atrás a la selección o
+     menú anterior y acciones secundarias (INSTRUCCIONES, TALLER,
+     CAMBIAR BARCO, COMPARTIR). No hay botón MODO: volver se
+     llama VOLVER en selección de barco, taller, fin y podio, y
+     la pantalla de modos vuelve con VOLVER al inicio. Orden fijo
+     en la barra: principal primero, VOLVER e INSTRUCCIONES
+     después, columnas iguales en móvil. */
+  .btn.go{background:#2ec45e; color:#07122e; box-shadow:0 6px 0 #14532d}
+  .btn.go:active{box-shadow:0 2px 0 #14532d}
+  .btn.back{background:#1d3f8f; color:#fff; box-shadow:0 6px 0 #040a20}
 </style>
 </head>
 <body>
@@ -2180,7 +2194,7 @@
         </button>
       </div>
       <div class="btn-row" style="margin-top:14px">
-        <button class="btn secondary" id="modeHomeBtn">◀ INICIO</button>
+        <button class="btn secondary back" id="modeHomeBtn">◀ VOLVER</button>
         <button class="btn secondary" id="instructionsBtn">INSTRUCCIONES</button>
       </div>
       <p class="records-line" id="recordsLine"></p>
@@ -2192,7 +2206,7 @@
       se mantienen en 1 jugador, 2 jugadores y campeonato, y se ven en la vela y el casco.</p>
       <div class="taller-cols" id="tallerCols"></div>
       <div class="btn-row" style="margin-top:14px">
-        <button class="btn" id="tallerBackBtn">▶ VOLVER</button>
+        <button class="btn secondary back" id="tallerBackBtn">◀ VOLVER</button>
       </div>
     </div>
 
@@ -2205,11 +2219,11 @@
       <p class="howto" id="menuHowto">
         Campeonato de <b>10 regatas</b>: cada pantalla trae un <b>mapa nuevo al azar</b>
         (boyas y rocas). Pasa las <b>8 boyas en orden</b>; cada boya suma <b>+6 segundos</b>.
-        Los choques dañan el <b>casco</b>: roca <b>-34</b>, barco <b>-12</b>, y a 0 te hundes.
+        Los choques dañan el <b>casco</b>: roca <b>-20</b>, barco <b>-6</b>, y a 0 te hundes.
         Según tu puesto sumas <b>25-18-15-12-10-8-6-4-2-1</b> puntos
         y se acumulan: al final, <b>podio para los tres primeros</b>.
       </p>
-      <div class="btn-row"><button class="btn" id="startBtn">▶ ZARPAR</button><button class="btn secondary" id="menuModeBtn">MODO</button><button class="btn secondary" id="menuInstructionsBtn">INSTRUCCIONES</button></div>
+      <div class="btn-row"><button class="btn go" id="startBtn">▶ ZARPAR</button><button class="btn secondary back" id="menuModeBtn">◀ VOLVER</button><button class="btn secondary" id="menuInstructionsBtn">INSTRUCCIONES</button></div>
     </div>
 
     <div class="overlay" id="end" hidden>
@@ -2217,8 +2231,8 @@
       <p class="result" id="endText"></p>
       <ol class="end-ranking" id="endRanking" aria-label="Clasificación final de la flota"></ol>
       <div class="btn-row">
-        <button class="btn" id="againBtn">▶ SIGUIENTE REGATA</button>
-        <button class="btn secondary" id="endTallerBtn">🔧 TALLER</button><button class="btn secondary" id="menuBtn">CAMBIAR BARCO</button><button class="btn secondary" id="endModeBtn">MODO</button><button class="btn secondary" id="endShareBtn">COMPARTIR</button>
+        <button class="btn go" id="againBtn">▶ SIGUIENTE REGATA</button>
+        <button class="btn secondary" id="endTallerBtn">🔧 TALLER</button><button class="btn secondary" id="menuBtn">CAMBIAR BARCO</button><button class="btn secondary back" id="endModeBtn">◀ VOLVER</button><button class="btn secondary" id="endShareBtn">COMPARTIR</button>
       </div>
       <p class="howto" id="endShareFeedback" aria-live="polite"></p>
     </div>
@@ -2239,8 +2253,8 @@
       <ol class="podium-rest" id="podiumRest" start="4" aria-label="Clasificación final, del cuarto al décimo"></ol>
       <p class="result" id="podiumText"></p>
       <div class="btn-row">
-        <button class="btn" id="podiumAgainBtn">↻ NUEVO CAMPEONATO</button>
-        <button class="btn secondary" id="podiumTallerBtn">🔧 TALLER</button><button class="btn secondary" id="podiumMenuBtn">CAMBIAR BARCO</button><button class="btn secondary" id="podiumModeBtn">MODO</button><button class="btn secondary" id="podiumShareBtn">COMPARTIR</button>
+        <button class="btn go" id="podiumAgainBtn">↻ NUEVO CAMPEONATO</button>
+        <button class="btn secondary" id="podiumTallerBtn">🔧 TALLER</button><button class="btn secondary" id="podiumMenuBtn">CAMBIAR BARCO</button><button class="btn secondary back" id="podiumModeBtn">◀ VOLVER</button><button class="btn secondary" id="podiumShareBtn">COMPARTIR</button>
       </div>
       <p class="howto" id="podiumShareFeedback" aria-live="polite"></p>
     </div>
@@ -2249,7 +2263,7 @@
       <h2>PAUSA</h2>
       <p class="howto" id="pauseText">El viento te espera. Más o menos.</p>
       <div class="btn-row">
-        <button class="btn" id="resumeBtn">▶ SEGUIR</button>
+        <button class="btn go" id="resumeBtn">▶ SEGUIR</button>
         <button class="btn secondary" id="restartBtn">↻ REINICIAR CAMPEONATO</button>
         <button class="btn secondary" id="pauseMenuBtn">CAMBIAR BARCO</button>
         <button class="btn secondary" id="pauseInstructionsBtn">INSTRUCCIONES</button>
@@ -2264,8 +2278,8 @@
         <p>Guía tu vela latina de 21 palmos del CN Santa Lucía por las <b>8 boyas en orden</b>
         contra el resto de la flota. La boya que toca parpadea. Cada boya suma <b>+6 segundos</b>
         al reloj. Ya no hay penalización de tiempo por chocar: cada barco tiene
-        <b>integridad de casco</b> (100 de serie). Una roca quita <b>34</b> y abordar a otro
-        barco, <b>12</b> a cada implicado. A <b>0</b>, el barco se hunde. Gana quien complete el recorrido
+        <b>integridad de casco</b> (100 de serie). Una roca quita <b>20</b> y abordar a otro
+        barco, <b>6</b> a cada implicado. A <b>0</b>, el barco se hunde. Gana quien complete el recorrido
         en mejor puesto; el tiempo, el casco y la clasificación en directo van integrados en la pantalla.</p>
 
         <h3>MODOS DE JUEGO</h3>
@@ -2296,9 +2310,9 @@
         <p>Cada regata genera un <b>mapa al azar</b>: boyas y entre <b>3 y 5 rocas</b> con distancia mínima
         entre ellas y de la salida. La <b>semilla</b> del mapa se ve en la cuenta atrás y al final:
         misma semilla, mismo mapa, con el mismo número de rocas en el mismo sitio, por si quieres
-        revancha. Las rocas empujan y quitan <b>34 de casco</b>; rodearlas con margen sale más
+        revancha. Las rocas empujan y quitan <b>20 de casco</b>; rodearlas con margen sale más
         barato que apurar. Y los barcos ya no se atraviesan: al tocarse hay <b>empujón suave</b>,
-        se pierde algo de arrancada y cada barco implicado pierde <b>12 de casco</b>, así que la
+        se pierde algo de arrancada y cada barco implicado pierde <b>6 de casco</b>, así que la
         salida amontonada hay que pelearla con espacio. Si un barco llega a <b>0</b>, se hunde con
         su vela caída, queda <b>a la deriva del viento</b> y sigue siendo un obstáculo que se mueve
         al chocar. Vale para toda la flota. Si te hundes tú, se ve el hundimiento un momento y la
@@ -2351,7 +2365,7 @@
           <li><b>Utilidades:</b> pausa, sonido y pantalla completa, integradas abajo en el centro.</li>
         </ul>
 
-        <div class="manual-back"><button class="btn" id="instructionsBackBtn">▶ VOLVER</button></div>
+        <div class="manual-back"><button class="btn secondary back" id="instructionsBackBtn">◀ VOLVER</button></div>
       </div>
     </div>
   </section>
@@ -2622,10 +2636,11 @@
   var TALLER_POINTS = [12, 10, 8, 7, 6, 5, 4, 3, 2, 1];
   /* Integridad de casco: sustituye a las penalizaciones de tiempo.
      Base 100; cada nivel de casco suma 25 de máximo y reduce el daño
-     un 10 %. Roca 34 y barco 12 antes de esa reducción: tres rocas
-     hunden un barco de serie, los abordajes desgastan más despacio. */
+     un 10 %. Roca 20 y barco 6 antes de esa reducción: hacen falta
+     cinco rocas o muchos abordajes para hundir un barco de serie;
+     hundirse es posible, pero no lo habitual en una regata normal. */
   var HULL_BASE = 100, HULL_PER_LEVEL = 25;
-  var ROCK_DAMAGE = 34, BOAT_DAMAGE = 12;
+  var ROCK_DAMAGE = 20, BOAT_DAMAGE = 6;
   function maxHullFor(up) { return HULL_BASE + HULL_PER_LEVEL * ((up && up.casco) || 0); }
   function hullDamageFor(r, amount) {
     return Math.max(1, Math.round(amount * (1 - 0.10 * ((r.up && r.up.casco) || 0))));
@@ -3940,11 +3955,11 @@
           var rock = ROCKS[i];
           var dx = r.x - rock[0], dy = r.y - rock[1];
           var dist = Math.hypot(dx, dy);
-          var range = rock[2] + 22 + skill * 16;
+          var range = rock[2] + 42 + skill * 26;
           var ahead = -(dx * Math.sin(headRad) - dy * Math.cos(headRad));
           if (dist < range && dist > 0 && ahead > 0) {
             var away = norm360(Math.atan2(dx, -dy) * 180 / Math.PI);
-            adj += signedDiff(away, desired) * 0.5 * (1 - dist / range);
+            adj += signedDiff(away, desired) * 0.8 * (1 - dist / range);
           }
         }
         for (var j = 0; j < racers.length; j++) {
@@ -3953,12 +3968,13 @@
           var ox = r.x - o.x, oy = r.y - o.y;
           var od = Math.hypot(ox, oy);
           var oAhead = -(ox * Math.sin(headRad) - oy * Math.cos(headRad));
-          if (od < 20 && od > 0 && oAhead > 0) {
+          var oRange = 38 + skill * 14;
+          if (od < oRange && od > 0 && oAhead > -8) {
             var oAway = norm360(Math.atan2(ox, -oy) * 180 / Math.PI);
-            adj += signedDiff(oAway, desired) * 0.18 * (1 - od / 20);
+            adj += signedDiff(oAway, desired) * 0.42 * (1 - od / oRange);
           }
         }
-        adj = Math.max(-35, Math.min(35, adj));
+        adj = Math.max(-50, Math.min(50, adj));
         desired = norm360(desired + adj);
         var relDesired2 = signedDiff(desired, wind.from);
         if (Math.abs(relDesired2) < 50) {
@@ -3987,7 +4003,7 @@
     r.x = rock[0] + dx / dist * (rock[2] + 9);
     r.y = rock[1] + dy / dist * (rock[2] + 9);
     if (r.rockCooldown > 0) return false;
-    r.rockCooldown = 1.2;
+    r.rockCooldown = 2.6;
     var headRad = r.heading * Math.PI / 180;
     var into = Math.sin(headRad) * (-dx / dist) - Math.cos(headRad) * (-dy / dist);
     if (into > 0.1) {
@@ -4085,7 +4101,7 @@
   }
 
   /* Choques entre barcos: empujón que separa los cascos, pérdida de
-     arrancada y daño de casco a ambos (12, frente a 34 de la roca).
+     arrancada y daño de casco a ambos (6, frente a 20 de la roca).
      Un enfriamiento de daño por barco evita hundir a nadie en cadena
      en la salida amontonada. Un pecio hundido sigue siendo obstáculo:
      se mueve al chocar y daña al barco a flote que lo aborda. */
@@ -4119,7 +4135,7 @@
         var damaged = false;
         [a, b].forEach(function (r) {
           if (r.sunk || r.hullDamageCooldown > 0) return;
-          r.hullDamageCooldown = 1.6;
+          r.hullDamageCooldown = 3.0;
           if (damageHull(r, BOAT_DAMAGE, "boat") > 0) damaged = true;
         });
         if (isHuman(a) || isHuman(b) || a.sunk || b.sunk) {
@@ -4762,15 +4778,15 @@
     if (menuHowto) menuHowto.innerHTML = gameMode === "champ"
       ? "Campeonato de <b>10 regatas</b>: cada pantalla trae un <b>mapa nuevo al azar</b> " +
         "(boyas y rocas). Pasa las <b>8 boyas en orden</b>; cada boya suma <b>+6 segundos</b>. " +
-        "Choques al casco: roca <b>-34</b>, barco <b>-12</b>, a 0 te hundes. Según tu puesto sumas <b>25-18-15-12-10-8-6-4-2-1</b> puntos " +
+        "Choques al casco: roca <b>-20</b>, barco <b>-6</b>, a 0 te hundes. Según tu puesto sumas <b>25-18-15-12-10-8-6-4-2-1</b> puntos " +
         "y se acumulan: al final, <b>podio para los tres primeros</b>."
       : gameMode === "duo"
       ? "<b>2 jugadores</b>, misma pantalla y mismo viento: cada uno elige barco y pasa las " +
         "<b>8 boyas en orden</b> contra ocho rivales. Cada boya suma <b>+6 segundos</b>; " +
-        "los choques dañan el casco (roca <b>-34</b>, barco <b>-12</b>) y a 0 os hundís."
+        "los choques dañan el casco (roca <b>-20</b>, barco <b>-6</b>) y a 0 os hundís."
       : "<b>1 jugador</b>: una regata contra los otros nueve barcos. Pasa las " +
         "<b>8 boyas en orden</b>; cada boya suma <b>+6 segundos</b>. Los choques dañan el " +
-        "casco (roca <b>-34</b>, barco <b>-12</b>) y a 0 te hundes.";
+        "casco (roca <b>-20</b>, barco <b>-6</b>) y a 0 te hundes.";
   }
   function selectBoat(i) {
     i = (i + FLEET.length) % FLEET.length;

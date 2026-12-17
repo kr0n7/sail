@@ -16,7 +16,7 @@ Encima de eso hay un juego completo: modos para uno y dos jugadores, campeonato 
 
 ## Cómo se juega
 
-Guía tu barco por las **8 boyas en orden** contra el resto de la flota. La boya que toca parpadea y una flecha marca el rumbo hacia ella. Cada boya suma **+6 segundos** al reloj. Los choques ya no restan tiempo: dañan la **integridad de casco**, 100 de serie. Una roca quita **34** y te empuja; abordar a otro barco quita **12** a cada implicado, con empujón suave y pérdida de arrancada, así que la salida amontonada hay que pelearla con espacio. La integridad se ve sobre tu barco y en el panel; los rivales muestran barra cuando están dañados.
+Guía tu barco por las **8 boyas en orden** contra el resto de la flota. La boya que toca parpadea y una flecha marca el rumbo hacia ella. Cada boya suma **+6 segundos** al reloj. Los choques ya no restan tiempo: dañan la **integridad de casco**, 100 de serie. Una roca quita **20** y te empuja; abordar a otro barco quita **6** a cada implicado, con empujón suave y pérdida de arrancada. Los rivales guardan más distancia entre ellos y de las rocas, así que hundirse es posible pero no lo habitual: en una regata normal acaba a flote la mayoría de la flota. La integridad se ve sobre tu barco y en el panel; los rivales muestran barra cuando están dañados.
 
 A **0 de casco**, el barco se hunde: vela caída, sonido de agua 8-bit y pecio a la deriva del viento, que sigue siendo un obstáculo y se mueve cuando lo chocas. Vale para toda la flota. Si te hundes tú, se ve el hundimiento un momento y la regata termina en el puesto que lleves por boyas y progreso; a igual progreso, un barco a flote va delante de uno hundido. En 2 jugadores, si se hunde uno el otro sigue navegando; si se hunden los dos, termina la regata.
 
@@ -54,7 +54,7 @@ Cada regata da puntos de taller según el puesto (12-10-8-7-6-5-4-3-2-1, distint
 - **Vela**: más velocidad en largos y popa. Se ve más grande.
 - **Quilla**: mejor ceñida y menos abatimiento.
 - **Timón**: gira antes y sale mejor del aproado.
-- **Casco**: +25 de integridad máxima y 10 % menos daño por nivel (100 → 175 y roca de 34 → 24 en nivel 3). Se ve la franja dorada.
+- **Casco**: +25 de integridad máxima y 10 % menos daño por nivel (100 → 175; en nivel 3, roca de 20 → 14 y abordaje de 6 → 4). Se ve la franja dorada.
 
 ## La flota
 
