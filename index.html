@@ -2776,6 +2776,39 @@
   html:not(.is-mobile) #modeMenu,
   html:not(.is-mobile) #pause,
   html:not(.is-mobile) #instructions{overflow-y:auto; overflow-x:hidden}
+
+  /* ---------- instrucciones en TV (Fire TV/Silk) ----------
+     El scroll vivía en #instructions pero el mando desplazaba
+     .manual, que no es contenedor de scroll: no se movía nada y
+     el botón de calibrar, al final del manual, era inalcanzable.
+     Ahora CALIBRAR y VOLVER van en una barra pegada arriba,
+     visible sin bajar y siempre a la vista al desplazar, y el
+     foco de mando/teclado se ve en amarillo. */
+  #instructions{
+    overflow-y:auto; overflow-x:hidden;
+    overscroll-behavior:contain; scroll-padding-top:86px;
+    scrollbar-width:thin;
+  }
+  .manual .manual-actions{
+    position:sticky; top:0; z-index:10;
+    display:flex; gap:10px; justify-content:center; flex-wrap:wrap;
+    margin:0 0 8px; padding:10px 6px;
+    background:#040c26; border-bottom:3px solid #1d3f8f;
+    box-shadow:0 10px 22px rgba(0,0,0,.55);
+  }
+  .manual .manual-actions .btn{
+    flex:1 1 0; min-width:0; max-width:320px;
+    min-height:48px; padding:10px 14px; font-size:clamp(9px,2.6vw,11px);
+    display:flex; align-items:center; justify-content:center;
+    text-align:center; line-height:1.3;
+  }
+  #instructions .btn.gp-focus{
+    outline:4px solid #ffd23f; outline-offset:3px;
+  }
+  .manual .manual-scroll-hint{
+    text-align:center; color:#a9ccff; margin:0 0 14px;
+    font-size:clamp(12px,2.2vw,14px);
+  }
 </style>
 </head>
 <body>
@@ -3013,6 +3046,11 @@
     <div class="overlay" id="instructions" hidden>
       <div class="manual">
         <h2>INSTRUCCIONES</h2>
+        <div class="manual-actions">
+          <button class="btn secondary" id="padCalibrateTopBtn" type="button">🎮 CALIBRAR MANDO</button>
+          <button class="btn secondary back" id="instructionsBackTopBtn" type="button">◀ VOLVER</button>
+        </div>
+        <p class="manual-scroll-hint">▲▼ desplaza el texto · ◀▶ elige botón · A/✕ o ENTER confirma · B/○ o ESC vuelve</p>
 
         <h3>EL OBJETIVO</h3>
         <p>Pasa las <b>8 boyas en orden</b> antes que el resto de la flota. La boya que toca
@@ -3083,7 +3121,7 @@
           <li><b>Móvil 1P:</b> mantén pulsado ◀ o ▶, o cada mitad del campo.</li>
           <li><b>Móvil 2P:</b> J2, timones verdes a la izquierda; J1, amarillos a la derecha.</li>
           <li><b>Mando:</b> cruceta o stick izquierdo, timón y menús; <b>A / ✕</b> confirmar/zarpar, <b>B / ○</b> volver, <b>Start / Options</b> pausa. L1/R1 también viran. En 2P, el segundo mando es J2.</li>
-          <li><b>¿El mando hace cosas raras?</b> Algunos navegadores de TV lo entregan sin mapear y los botones salen desplazados. Pulsa un botón del mando y mira aquí abajo qué detecta el juego; si no cuadra, calibra una vez y queda guardado en este navegador. La calibración también captura botones que el navegador entregue como teclas, y se puede lanzar desde cualquier pantalla con la tecla C.
+          <li><b>¿El mando hace cosas raras?</b> Algunos navegadores de TV lo entregan sin mapear y los botones salen desplazados. No hace falta bajar hasta aquí: el botón <b>🎮 CALIBRAR MANDO</b> está arriba del todo de esta pantalla, siempre visible. Calibra una vez y queda guardado en este navegador; la calibración también captura botones que el navegador entregue como teclas. Aquí abajo ves qué detecta el juego al pulsar un botón.
             <span class="pad-diag" id="padDiag">Mando: pulsa un botón para detectarlo.</span>
             <button class="btn secondary pad-calibrate" id="padCalibrateBtn" type="button">🎮 CALIBRAR MANDO</button>
           </li>
@@ -7129,6 +7167,44 @@
   /* Instrucciones: manual completo con vuelta a la pantalla de origen
      (modos, elección de barco o pausa), sin perder la regata en pausa. */
   var instructionsReturn = "mode";
+  /* Botones de la barra superior de instrucciones: CALIBRAR y
+     VOLVER, visibles sin hacer scroll. El foco (gp-focus) empieza
+     en CALIBRAR para que en TV baste A/✕ o ENTER del mando. */
+  function instructionsButtons() {
+    return [document.getElementById("padCalibrateTopBtn"),
+            document.getElementById("instructionsBackTopBtn")];
+  }
+  function setInstructionsFocus(idx) {
+    var btns = instructionsButtons();
+    var i = ((idx % btns.length) + btns.length) % btns.length;
+    btns.forEach(function (el, j) {
+      el.classList.toggle("gp-focus", j === i);
+    });
+    return i;
+  }
+  function instructionsFocusIdx() {
+    var btns = instructionsButtons();
+    for (var i = 0; i < btns.length; i++)
+      if (btns[i].classList.contains("gp-focus")) return i;
+    return 0;
+  }
+  function moveInstructionsFocus(step) {
+    setInstructionsFocus(instructionsFocusIdx() + step);
+    beep(440 + instructionsFocusIdx() * 55, 0.05);
+  }
+  function activateInstructionsFocus() {
+    instructionsButtons()[instructionsFocusIdx()].click();
+  }
+  /* El contenedor con scroll es #instructions (el overlay), no
+     .manual: desplazar .manual no movía nada en Fire TV. */
+  function scrollInstructions(delta) {
+    var el = document.getElementById("instructions");
+    el.scrollTop += delta;
+  }
+  function instructionsPage() {
+    var el = document.getElementById("instructions");
+    return Math.max(140, Math.round(el.clientHeight * 0.8));
+  }
   function openInstructions(from) {
     instructionsReturn = from;
     ["modeMenu", "menu", "pause"].forEach(function (id) {
@@ -7136,11 +7212,15 @@
     });
     var el = document.getElementById("instructions");
     el.hidden = false; el.scrollTop = 0;
+    setInstructionsFocus(0);
     state = "instructions";
     clearInput(); startMusic();
   }
   function closeInstructions() {
     if (typeof gpCalibrating !== "undefined" && gpCalibrating) gpCalStart();
+    instructionsButtons().forEach(function (el) {
+      el.classList.remove("gp-focus");
+    });
     document.getElementById("instructions").hidden = true;
     if (instructionsReturn === "menu") { document.getElementById("menu").hidden = false; state = "menu"; }
     else if (instructionsReturn === "pause") { document.getElementById("pause").hidden = false; state = "paused"; }
@@ -7151,7 +7231,9 @@
   document.getElementById("menuInstructionsBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openInstructions("menu"); });
   document.getElementById("pauseInstructionsBtn").addEventListener("click", function (e) { e.currentTarget.blur(); openInstructions("pause"); });
   document.getElementById("instructionsBackBtn").addEventListener("click", function (e) { e.currentTarget.blur(); closeInstructions(); });
+  document.getElementById("instructionsBackTopBtn").addEventListener("click", function (e) { e.currentTarget.blur(); closeInstructions(); });
   document.getElementById("padCalibrateBtn").addEventListener("click", function (e) { e.currentTarget.blur(); gpCalStart(); });
+  document.getElementById("padCalibrateTopBtn").addEventListener("click", function (e) { e.currentTarget.blur(); gpCalStart(); });
 
   // blur() tras cada click: si el botón conserva el foco, ESPACIO/ENTER
   // durante la regata lo reactivaría (pausa o reinicio fantasma).
@@ -7440,12 +7522,36 @@
       return;
     }
     if (state === "instructions") {
-      if (k === "Escape" && gpCalibrating) { gpCalStart(); return; }
-      if (k === "Escape" || k === "Enter") closeInstructions();
+      // Cruceta del mando de la TV / flechas: ▲▼ desplaza el
+      // manual, ◀▶ elige entre CALIBRAR y VOLVER (barra superior
+      // siempre visible), ENTER confirma y ESC vuelve. La
+      // repetición al mantener ▲▼ sigue desplazando.
+      if (k === "Escape") closeInstructions();
+      else if (k === "ArrowDown" || k === "s" || k === "S")
+        scrollInstructions(Math.max(140, instructionsPage() / 2));
+      else if (k === "ArrowUp" || k === "w" || k === "W")
+        scrollInstructions(-Math.max(140, instructionsPage() / 2));
+      else if (k === "PageDown") { e.preventDefault(); scrollInstructions(instructionsPage()); }
+      else if (k === "PageUp") { e.preventDefault(); scrollInstructions(-instructionsPage()); }
+      else if (k === "Home") { e.preventDefault(); document.getElementById("instructions").scrollTop = 0; }
+      else if (k === "End") {
+        e.preventDefault();
+        var insEl = document.getElementById("instructions");
+        insEl.scrollTop = insEl.scrollHeight;
+      }
+      else if (k === "ArrowRight" || k === "d" || k === "D") moveInstructionsFocus(1);
+      else if (k === "ArrowLeft" || k === "a" || k === "A") moveInstructionsFocus(-1);
+      else if (k === "Tab") { e.preventDefault(); moveInstructionsFocus(e.shiftKey ? -1 : 1); }
+      else if (k === "Enter" || k === " ") activateInstructionsFocus();
       return;
     }
     if (state === "hall") {
+      var hallWrap = document.querySelector("#hall .hall-wrap");
       if (k === "Escape" || k === "Enter") closeHall();
+      else if ((k === "ArrowDown" || k === "s" || k === "S") && hallWrap) hallWrap.scrollTop += 160;
+      else if ((k === "ArrowUp" || k === "w" || k === "W") && hallWrap) hallWrap.scrollTop -= 160;
+      else if (k === "PageDown" && hallWrap) { e.preventDefault(); hallWrap.scrollTop += hallWrap.clientHeight * 0.8; }
+      else if (k === "PageUp" && hallWrap) { e.preventDefault(); hallWrap.scrollTop -= hallWrap.clientHeight * 0.8; }
       return;
     }
     if (state === "taller") {
@@ -7794,14 +7900,26 @@
       }
       return;
     }
-    if (state === "instructions" || state === "hall") {
+    if (state === "instructions") {
       if (player !== 1) return;
-      var el = document.getElementById(state === "hall" ? "hall" : "instructions");
-      var sc = el.querySelector(".hall-wrap, .manual") || el;
-      if (action === "down") sc.scrollTop += 140;
-      else if (action === "up") sc.scrollTop -= 140;
-      else if (action === "a" || action === "b")
-        (state === "hall" ? closeHall : closeInstructions)();
+      // ▲▼ desplaza #instructions (el overlay con scroll, no
+      // .manual); ◀▶ elige CALIBRAR/VOLVER en la barra superior;
+      // A activa el botón marcado y B vuelve.
+      if (action === "down") scrollInstructions(Math.max(140, instructionsPage() / 2));
+      else if (action === "up") scrollInstructions(-Math.max(140, instructionsPage() / 2));
+      else if (action === "right") moveInstructionsFocus(1);
+      else if (action === "left") moveInstructionsFocus(-1);
+      else if (action === "a") activateInstructionsFocus();
+      else if (action === "b") closeInstructions();
+      return;
+    }
+    if (state === "hall") {
+      if (player !== 1) return;
+      var hallSc = document.querySelector("#hall .hall-wrap") ||
+        document.getElementById("hall");
+      if (action === "down") hallSc.scrollTop += 160;
+      else if (action === "up") hallSc.scrollTop -= 160;
+      else if (action === "a" || action === "b") closeHall();
       return;
     }
     if (state === "playing" || state === "countdown") {
