@@ -279,6 +279,7 @@
   .end-ranking li.me { color: #ffd23f; text-decoration: underline; text-underline-offset: 3px; }
   /* Hundidos en rojo, también si es el jugador (conserva el subrayado). */
   .end-ranking li.sunk { color: #ff6b6b; }
+  .end-ranking-title { font-size: 8px; letter-spacing: 1px; color: #7fb2ff; margin: 0 0 4px; }
   /* ---------- entrega de premios: podio final ---------- */
   .overlay.podium { background: rgba(4, 12, 38, .94); overflow: hidden; overflow-y: auto; }
   .podium .trophy { width: 44px; height: 44px; margin-bottom: 2px; animation: trophy-bob 1.6s steps(2) infinite; }
@@ -2932,6 +2933,7 @@
     <div class="overlay" id="end" hidden>
       <h2 id="endTitle">¡REGATA COMPLETADA!</h2>
       <p class="result" id="endText"></p>
+      <p class="end-ranking-title" id="endRankingTitle">CLASIFICACIÓN</p>
       <ol class="end-ranking" id="endRanking" aria-label="Clasificación final de la flota"></ol>
       <div class="btn-row">
         <button class="btn go" id="againBtn">▶ SIGUIENTE REGATA</button>
@@ -5174,6 +5176,8 @@
     return racers.some(function (r) { return r.idx === idx && r.sunk; });
   }
   function renderEndRanking() {
+    document.getElementById("endRankingTitle").textContent =
+      gameMode === "champ" ? "GENERAL" : "CLASIFICACIÓN";
     document.getElementById("endRanking").innerHTML = champStandings().map(function (idx, i) {
       var cls = (i < 3 ? "top" + (i + 1) : "") + (idx === selectedIdx ? " me" : "") +
         (isSunkIdx(idx) ? " sunk" : "");
