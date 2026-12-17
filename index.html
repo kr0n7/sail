@@ -2078,16 +2078,112 @@
   /* ---------- menús estandarizados 17 dic ----------
      Un color por función en todas las pantallas: verde = acción
      principal que avanza (ZARPAR, SIGUIENTE REGATA, NUEVO
-     CAMPEONATO, SEGUIR); azul = VOLVER atrás a la selección o
-     menú anterior y acciones secundarias (INSTRUCCIONES, TALLER,
-     CAMBIAR BARCO, COMPARTIR). No hay botón MODO: volver se
+     CAMPEONATO, SEGUIR); rojo = VOLVER atrás a la selección o
+     menú anterior; azul = acciones secundarias (INSTRUCCIONES,
+     TALLER, CAMBIAR BARCO, COMPARTIR). No hay botón MODO: volver se
      llama VOLVER en selección de barco, taller, fin y podio, y
      la pantalla de modos vuelve con VOLVER al inicio. Orden fijo
      en la barra: principal primero, VOLVER e INSTRUCCIONES
      después, columnas iguales en móvil. */
   .btn.go{background:#2ec45e; color:#07122e; box-shadow:0 6px 0 #14532d}
   .btn.go:active{box-shadow:0 2px 0 #14532d}
-  .btn.back{background:#1d3f8f; color:#fff; box-shadow:0 6px 0 #040a20}
+  .btn.back{background:#e63946; color:#fff; box-shadow:0 6px 0 #7d1620}
+  .btn.back:active{box-shadow:0 2px 0 #7d1620}
+
+  /* ---------- CAS en la tarjeta de selección ---------- */
+  #menu .boat-opt{min-height:160px}
+  html.is-mobile.is-portrait #menu .boat-opt{min-height:152px}
+  html.is-mobile.is-portrait .boat-stats{font-size:13px;line-height:1.32}
+  html.is-mobile.is-portrait .boat-stats .bar{font-size:14px}
+  html.is-mobile.is-landscape #menu .boat-opt{min-height:122px;padding-top:6px;padding-bottom:6px}
+  html.is-mobile.is-landscape #menu .boat-opt svg{width:24px;height:24px}
+  html.is-mobile.is-landscape .boat-stats{font-size:11px;line-height:1.28}
+  html.is-mobile.is-landscape .boat-stats .bar{font-size:12px}
+
+  /* ---------- móvil 17 dic (13): letra de botón que cabe ----------
+     Press Start 2P avanza 1em por carácter: INSTRUCCIONES son
+     13em y a 10px pedía 130px en una columna de unos 110px, por
+     eso se salía en la captura. La letra de cada barra escala con
+     el ancho real de la barra (cqw), sin ellipsis: a 390px la de
+     tres columnas queda en unos 7,6px y el texto entero entra con
+     margen; en pantallas mayores crece hasta su tope. Las
+     etiquetas largas de ZARPAR (campeonato y 2P) van en dos
+     líneas en móvil, con la segunda línea como límite. */
+  html.is-mobile .btn-row,
+  html.is-mobile .manual-back{container-type:inline-size}
+  html.is-mobile .btn-row .btn,
+  html.is-mobile .manual-back .btn{
+    letter-spacing:0; text-overflow:clip;
+  }
+  /* Tres columnas: elección de barco. */
+  html.is-mobile #menu .btn-row .btn{
+    font-size:clamp(6px,2.25cqw,10px); padding-inline:2px;
+    white-space:nowrap;
+  }
+  html.is-mobile #menu #menuModeBtn,
+  html.is-mobile #menu #menuInstructionsBtn{
+    font-size:clamp(6px,2.25cqw,10px); padding-inline:2px;
+  }
+  html.is-mobile #menu #startBtn{font-size:clamp(8px,3.2cqw,12px)}
+  html.is-mobile #menu #startBtn.long-label{
+    font-size:clamp(6px,2.45cqw,10px); line-height:1.35;
+    white-space:normal;
+  }
+  html.is-mobile #menu #startBtn .start-line{display:block}
+  /* Dos columnas: modos, fin, podio y pausa. La etiqueta más
+     larga en una línea es INSTRUCCIONES/CAMBIAR BARCO (13em);
+     REINICIAR CAMPEONATO parte por el espacio en dos líneas. */
+  html.is-mobile #modeMenu .btn-row .btn,
+  html.is-mobile #end .btn-row .btn,
+  html.is-mobile #podium .btn-row .btn,
+  html.is-mobile #pause .btn-row .btn{
+    font-size:clamp(8px,3cqw,11px); padding-inline:4px;
+    white-space:nowrap;
+  }
+  html.is-mobile #pause #restartBtn{white-space:normal; line-height:1.35}
+  /* Una columna: taller e instrucciones, solo VOLVER. */
+  html.is-mobile #taller .btn-row .btn,
+  html.is-mobile #taller #tallerBackBtn,
+  html.is-mobile .manual-back .btn{
+    font-size:clamp(10px,3.4cqw,12px); white-space:nowrap;
+  }
+  /* Botones de modo: el título más largo, CAMPEONATO · 10
+     REGATAS, son 23em; escala con el ancho del propio botón y
+     deja de recortarse con ellipsis. */
+  html.is-mobile #modeMenu .mode-btn{container-type:inline-size}
+  html.is-mobile #modeMenu .mode-btn .mode-title{
+    font-size:clamp(9px,3.35cqw,14px); letter-spacing:0;
+    text-overflow:clip;
+  }
+  html.is-mobile #modeMenu .mode-btn .mode-desc{
+    font-size:clamp(10px,3.6cqw,12px); text-overflow:clip;
+  }
+  /* Taller: SIN PUNTOS son 10em y el coste lleva emoji; letra
+     menor y botón algo más ancho para que entre entero. Los
+     chips de barco escalan con la rejilla del selector. */
+  html.is-mobile #taller .up-buy{
+    font-size:10px; padding-inline:8px; min-width:118px;
+    white-space:nowrap;
+  }
+  html.is-mobile #taller .up-buy .up-cost{font-size:12px}
+  html.is-mobile #taller .taller-boat-picker{container-type:inline-size}
+  html.is-mobile #taller .taller-boat-chip{
+    font-size:clamp(9px,3.1cqw,11px); text-overflow:clip;
+  }
+  /* Tarjetas de barco: nombre y stats escalan con la rejilla,
+     para que QUESOS P. DÍAZ y la fila NV entren también en
+     pantallas estrechas. */
+  html.is-mobile #menu .boats{container-type:inline-size}
+  html.is-mobile #menu .boat-name{
+    font-size:clamp(8px,3cqw,11px); white-space:nowrap;
+    overflow-wrap:normal;
+  }
+  html.is-mobile.is-portrait .boat-stats{
+    font-size:clamp(10px,4cqw,13px);
+  }
+  html.is-mobile.is-portrait .boat-stats .bar{
+    font-size:clamp(11px,4.3cqw,14px);
+  }
 </style>
 </head>
 <body>
@@ -2231,7 +2327,7 @@
       <p class="howto" id="menuHowto">
         Campeonato de <b>10 regatas</b>: cada pantalla trae un <b>mapa nuevo al azar</b>
         (boyas y rocas). Pasa las <b>8 boyas en orden</b>; cada boya suma <b>+6 segundos</b>.
-        Los choques dañan el <b>casco</b>: roca <b>-20</b>, barco <b>-6</b>, y a 0 te hundes.
+        Los choques dañan el <b>casco</b>: roca <b>-26</b>, barco <b>-8</b>, y a 0 te hundes.
         Según tu puesto sumas <b>25-18-15-12-10-8-6-4-2-1</b> puntos
         y se acumulan: al final, <b>podio para los tres primeros</b>.
       </p>
@@ -2290,8 +2386,10 @@
         <p>Guía tu vela latina de 21 palmos del CN Santa Lucía por las <b>8 boyas en orden</b>
         contra el resto de la flota. La boya que toca parpadea. Cada boya suma <b>+6 segundos</b>
         al reloj. Ya no hay penalización de tiempo por chocar: cada barco tiene
-        <b>integridad de casco</b> (100 de serie). Una roca quita <b>20</b> y abordar a otro
-        barco, <b>6</b> a cada implicado. A <b>0</b>, el barco se hunde. Gana quien complete el recorrido
+        <b>integridad de casco</b> según su estadística <b>CAS</b> de serie (75, 100 o 125).
+        Una roca quita hasta <b>26</b> y abordar a otro barco hasta <b>8</b> a cada
+        implicado, según la velocidad del golpe: rozarse en una montonera daña poco,
+        estrellarse de frente, mucho. A <b>0</b>, el barco se hunde. Gana quien complete el recorrido
         en mejor puesto; el tiempo, el casco y la clasificación en directo van integrados en la pantalla.</p>
 
         <h3>MODOS DE JUEGO</h3>
@@ -2322,9 +2420,9 @@
         <p>Cada regata genera un <b>mapa al azar</b>: boyas y entre <b>3 y 5 rocas</b> con distancia mínima
         entre ellas y de la salida. La <b>semilla</b> del mapa se ve en la cuenta atrás y al final:
         misma semilla, mismo mapa, con el mismo número de rocas en el mismo sitio, por si quieres
-        revancha. Las rocas empujan y quitan <b>20 de casco</b>; rodearlas con margen sale más
+        revancha. Las rocas empujan y quitan <b>26 de casco</b>; rodearlas con margen sale más
         barato que apurar. Y los barcos ya no se atraviesan: al tocarse hay <b>empujón suave</b>,
-        se pierde algo de arrancada y cada barco implicado pierde <b>6 de casco</b>, así que la
+        se pierde algo de arrancada y cada barco implicado pierde <b>8 de casco</b>, así que la
         salida amontonada hay que pelearla con espacio. Si un barco llega a <b>0</b>, se hunde con
         su vela caída, queda <b>a la deriva del viento</b> y sigue siendo un obstáculo que se mueve
         al chocar. Vale para toda la flota. Si te hundes tú, se ve el hundimiento un momento y la
@@ -2335,13 +2433,15 @@
         <h3>LA FLOTA Y LOS BARCOS</h3>
         <p>Diez barcos de la flota de Santa Lucía: Flecha, Perla Negra, Pinto, Temporal, Gitano, Gavira,
         Tramontana, Taka-Tak, Sígame y Quesos Pedro Díaz. Cada uno se elige con sus estadísticas
-        <b>VEL</b> (velocidad), <b>CEN</b> (ceñida) y <b>MAN</b> (maniobra) de serie,
-        bajas y distintas en cada barco (1 a 3, fijas entre sesiones), más la mejora
+        <b>VEL</b> (velocidad), <b>CEN</b> (ceñida), <b>MAN</b> (maniobra) y
+        <b>CAS</b> (casco) de serie, bajas y distintas en cada barco (1 a 3, fijas
+        entre sesiones), más la mejora
         del taller en verde hasta un máximo de 6, junto a su nivel y sus puntos guardados.
         Ningún barco nace con todo al máximo: el crecimiento viene del taller.
         Los rivales navegan con la misma física, sus stats de serie y distinta pericia:
         unos ciñen finos, otros viran tarde o llevan el rumbo imperfecto y se despistan
-        de vez en cuando. Al terminar una regata o el campeonato puedes <b>compartir tu
+        de vez en cuando, pero si quedan aproados dejan caer la proa, recuperan
+        arrancada y vuelven a la pelea; y pelean la posición de cerca, con montoneras. Al terminar una regata o el campeonato puedes <b>compartir tu
         resultado</b> con puesto, tiempo y semilla del mapa.</p>
 
         <h3>TALLER RPG Y MEJORAS</h3>
@@ -2354,7 +2454,7 @@
           <li><b>Vela:</b> más velocidad en largos y popa. Se ve más grande.</li>
           <li><b>Quilla:</b> mejor ceñida y menos abatimiento.</li>
           <li><b>Timón:</b> gira antes y sale mejor del aproado.</li>
-          <li><b>Casco:</b> +25 de integridad máxima y 10 % menos daño por nivel. Se ve la franja dorada.</li>
+          <li><b>Casco:</b> sube CAS: +25 de integridad máxima y 10 % menos daño por nivel (de serie, CAS 1/2/3 son 75/100/125 de integridad). Se ve la franja dorada.</li>
         </ul>
         <p>El saldo y las mejoras pertenecen al barco y se conservan igual en 1 jugador, 2 jugadores
         y campeonato: cambiar de modo o de barco no los pierde. En 2 jugadores podéis elegir el
@@ -2419,23 +2519,24 @@
 
   // Flota de vela latina de 21 palmos del CN Santa Lucía. Cada barco con
   // su color de casco y vela distintivos. base son sus stats de serie,
-  // repartidos al azar una vez y fijos entre sesiones: 1-3 por stat y
-  // suma 6-7, para que ninguno nazca dominante ni inútil. El crecimiento
+  // repartidos al azar una vez y fijos entre sesiones: 1-3 por stat
+  // (VEL/CEN/MAN/CAS) y suma 7-9, para que ninguno nazca dominante ni
+  // inútil. CAS manda en la integridad de serie: 75/100/125. El crecimiento
   // viene del taller: cada mejora suma +1, máximo 6 por stat.
   // skill es la pericia del rival
   // en el juego (ángulo de ceñida, error de rumbo, trimado y reacción),
   // no una valoración de la tripulación real.
   var FLEET = [
-    { name: "FLECHA", label: "FLECHA", year: "1958", hull: "#e63946", dark: "#9e1b28", sail: "#ffffff", accent: "#e63946", pattern: "stripe", base:{vel:3,cen:2,man:2}, skill: 0.92 },
-    { name: "PERLA NEGRA", label: "PERLA NEGRA", year: "1954", hull: "#22242a", dark: "#0d0e12", sail: "#2b2f3a", accent: "#c9d6e8", pattern: "band", base:{vel:2,cen:1,man:3}, skill: 0.88 },
-    { name: "PINTO", label: "PINTO", year: "1940", hull: "#8a5a2b", dark: "#5d3a17", sail: "#f4e3c1", accent: "#8a5a2b", pattern: "spots", base:{vel:1,cen:3,man:2}, skill: 0.84 },
-    { name: "TEMPORAL", label: "TEMPORAL", year: "", hull: "#3a86ff", dark: "#1c4fa3", sail: "#dfe9ff", accent: "#ffd23f", pattern: "diagonal", base:{vel:3,cen:2,man:1}, skill: 0.96 },
-    { name: "GITANO", label: "GITANO", year: "1958", hull: "#7b2d8b", dark: "#4c1a57", sail: "#ffe9a8", accent: "#7b2d8b", pattern: "cross", base:{vel:2,cen:3,man:2}, skill: 0.90 },
-    { name: "GAVIRA", label: "GAVIRA", year: "", hull: "#2ec45e", dark: "#17753a", sail: "#ffffff", accent: "#17753a", pattern: "stripe", base:{vel:1,cen:2,man:3}, skill: 0.80 },
-    { name: "TRAMONTANA", label: "TRAMONTANA", year: "", hull: "#00a6a6", dark: "#006b6b", sail: "#e0ffff", accent: "#e63946", pattern: "diagonal", base:{vel:3,cen:3,man:1}, skill: 0.94 },
-    { name: "TAKA-TAK", label: "TAKA-TAK", year: "", hull: "#ff8c1a", dark: "#b35c08", sail: "#fff3d6", accent: "#1d3f8f", pattern: "spots", base:{vel:3,cen:1,man:2}, skill: 0.76 },
-    { name: "SÍGAME", label: "SÍGAME", year: "", hull: "#ff5d8f", dark: "#b52e5c", sail: "#ffffff", accent: "#ff5d8f", pattern: "band", base:{vel:2,cen:2,man:3}, skill: 0.86 },
-    { name: "QUESOS PEDRO DÍAZ", label: "QUESOS P. DÍAZ", year: "", hull: "#ffd23f", dark: "#c9a24d", sail: "#fff8dc", accent: "#b33a3a", pattern: "cross", base:{vel:1,cen:3,man:3}, skill: 0.93 }
+    { name: "FLECHA", label: "FLECHA", year: "1958", hull: "#e63946", dark: "#9e1b28", sail: "#ffffff", accent: "#e63946", pattern: "stripe", base:{vel:3,cen:2,man:2,cas:2}, skill: 0.92 },
+    { name: "PERLA NEGRA", label: "PERLA NEGRA", year: "1954", hull: "#22242a", dark: "#0d0e12", sail: "#2b2f3a", accent: "#c9d6e8", pattern: "band", base:{vel:2,cen:1,man:3,cas:3}, skill: 0.88 },
+    { name: "PINTO", label: "PINTO", year: "1940", hull: "#8a5a2b", dark: "#5d3a17", sail: "#f4e3c1", accent: "#8a5a2b", pattern: "spots", base:{vel:1,cen:3,man:2,cas:3}, skill: 0.84 },
+    { name: "TEMPORAL", label: "TEMPORAL", year: "", hull: "#3a86ff", dark: "#1c4fa3", sail: "#dfe9ff", accent: "#ffd23f", pattern: "diagonal", base:{vel:3,cen:2,man:1,cas:1}, skill: 0.96 },
+    { name: "GITANO", label: "GITANO", year: "1958", hull: "#7b2d8b", dark: "#4c1a57", sail: "#ffe9a8", accent: "#7b2d8b", pattern: "cross", base:{vel:2,cen:3,man:2,cas:2}, skill: 0.90 },
+    { name: "GAVIRA", label: "GAVIRA", year: "", hull: "#2ec45e", dark: "#17753a", sail: "#ffffff", accent: "#17753a", pattern: "stripe", base:{vel:1,cen:2,man:3,cas:3}, skill: 0.80 },
+    { name: "TRAMONTANA", label: "TRAMONTANA", year: "", hull: "#00a6a6", dark: "#006b6b", sail: "#e0ffff", accent: "#e63946", pattern: "diagonal", base:{vel:3,cen:3,man:1,cas:1}, skill: 0.94 },
+    { name: "TAKA-TAK", label: "TAKA-TAK", year: "", hull: "#ff8c1a", dark: "#b35c08", sail: "#fff3d6", accent: "#1d3f8f", pattern: "spots", base:{vel:3,cen:1,man:2,cas:2}, skill: 0.76 },
+    { name: "SÍGAME", label: "SÍGAME", year: "", hull: "#ff5d8f", dark: "#b52e5c", sail: "#ffffff", accent: "#ff5d8f", pattern: "band", base:{vel:2,cen:2,man:3,cas:1}, skill: 0.86 },
+    { name: "QUESOS PEDRO DÍAZ", label: "QUESOS P. DÍAZ", year: "", hull: "#ffd23f", dark: "#c9a24d", sail: "#fff8dc", accent: "#b33a3a", pattern: "cross", base:{vel:1,cen:3,man:3,cas:2}, skill: 0.93 }
   ];
   // Vientos del Mediterráneo con su nombre local en el Mar Menor,
   // Cartagena y Levante, por sector de procedencia cada 45° desde el N:
@@ -2641,7 +2742,7 @@
     { key: "vela", stat: "vel", name: "VELA", desc: "más velocidad en largos y popa" },
     { key: "quilla", stat: "cen", name: "QUILLA", desc: "mejor ceñida, menos abatimiento" },
     { key: "timon", stat: "man", name: "TIMÓN", desc: "gira antes y sale del aproado" },
-    { key: "casco", name: "CASCO", desc: "+25 integridad y menos daño por nivel" }
+    { key: "casco", stat: "cas", name: "CASCO", desc: "+25 integridad y menos daño por nivel" }
   ];
   var UP_COST = [10, 20, 30];
   // Puntos de taller por puesto, separados de los del campeonato:
@@ -2649,13 +2750,19 @@
   // cuesta 240 puntos (20 regatas ganando, 40 quedando quinto).
   var TALLER_POINTS = [12, 10, 8, 7, 6, 5, 4, 3, 2, 1];
   /* Integridad de casco: sustituye a las penalizaciones de tiempo.
-     Base 100; cada nivel de casco suma 25 de máximo y reduce el daño
-     un 10 %. Roca 20 y barco 6 antes de esa reducción: hacen falta
-     cinco rocas o muchos abordajes para hundir un barco de serie;
-     hundirse es posible, pero no lo habitual en una regata normal. */
-  var HULL_BASE = 100, HULL_PER_LEVEL = 25;
-  var ROCK_DAMAGE = 20, BOAT_DAMAGE = 6;
-  function maxHullFor(up) { return HULL_BASE + HULL_PER_LEVEL * ((up && up.casco) || 0); }
+     La manda CAS, cuarto stat de serie (1-3): 75/100/125 de integridad,
+     y cada nivel de casco del taller suma 25 de máximo y reduce el
+     daño un 10 %. Roca 26 y barco 8 antes de esa reducción, entre el
+     castigo original (34/12, se hundía media flota) y el suave (20/6,
+     casi nadie se hundía): un CAS 1 aguanta tres rocas o nueve
+     abordajes, un CAS 3 cinco rocas o quince abordajes. Hundirse es
+     un riesgo real en las montoneras, no el destino normal. */
+  var HULL_PER_CAS = 25;
+  var ROCK_DAMAGE = 26, BOAT_DAMAGE = 8;
+  function maxHullFor(fleet, up) {
+    var cas = (fleet && fleet.base && fleet.base.cas) || 2;
+    return 50 + HULL_PER_CAS * (cas + ((up && up.casco) || 0));
+  }
   function hullDamageFor(r, amount) {
     return Math.max(1, Math.round(amount * (1 - 0.10 * ((r.up && r.up.casco) || 0))));
   }
@@ -3366,7 +3473,7 @@
     racers = entries.map(function (e) {
       var human = e.isPlayer || e.isPlayer2;
       var up = human ? profile.upgrades[e.idx] : { vela:0, quilla:0, timon:0, casco:0 };
-      var maxHull = maxHullFor(up);
+      var maxHull = maxHullFor(FLEET[e.idx], up);
       return {
         idx: e.idx, fleet: FLEET[e.idx], isPlayer: e.isPlayer, isPlayer2: e.isPlayer2,
         up: up,
@@ -3375,7 +3482,7 @@
         hull: maxHull, maxHull: maxHull, sunk: false, sinkTime: 0, sinkAnim: 0,
         driftVx: 0, driftVy: 0, sinkSide: e.idx % 2 ? 1 : -1,
         tackSide: Math.random() < 0.5 ? -1 : 1, tacking: false,
-        tackTimer: 0, stallTimer: 0, recoverTimer: 0,
+        tackTimer: 0, stallTimer: 0, recoverTimer: 0, recoverSide: 1,
         errorPhase: Math.random() * 6.283,
         mistakeTimer: 4 + Math.random() * 14, mistake: 0,
         bumpCooldown: 0, hullDamageCooldown: 0,
@@ -3383,7 +3490,7 @@
         // una variación pequeña, y despistes según su maniobra de serie.
         skillEff: human ? 1 : Math.max(0.68, Math.min(0.98,
           FLEET[e.idx].skill + (Math.random() - 0.5) * 0.07)),
-        errorAmp: human ? 0 : (1 - FLEET[e.idx].skill) * 22 + (3 - FLEET[e.idx].base.man) * 2.5
+        errorAmp: human ? 0 : (1 - FLEET[e.idx].skill) * 19 + (3 - FLEET[e.idx].base.man) * 2.2
       };
     });
     boat = racers[0];
@@ -3819,7 +3926,7 @@
     // viento no se avanza; hay que dejar caer la proa y arribar.
     if (rel < 55 && r.speed < 22) {
       var fallSide = relSigned > 0 ? 1 : relSigned < 0 ? -1 : (r.rudder < 0 ? -1 : 1);
-      var fallRate = 15 * (1 + (r.fleet.base.man - 2) * 0.10 + 0.25 * r.up.timon) * (1 - r.speed / 22) * Math.min(1, (55 - rel) / 18);
+      var fallRate = 17 * (1 + (r.fleet.base.man - 2) * 0.10 + 0.25 * r.up.timon) * (1 - r.speed / 22) * Math.min(1, (55 - rel) / 18);
       r.heading = norm360(r.heading + fallSide * fallRate * dt);
       relSigned = signedDiff(r.heading, wind.from);
       rel = Math.abs(relSigned);
@@ -3870,10 +3977,15 @@
         ? [pressY < 0 ? 180 : 0, pressX > 0 ? 270 : 90]
         : pressX ? [0, 180] : [90, 270];
       var target = candidates[0], bestScore = Infinity;
+      // Aproado y sin arrancada contra el borde: el paralelo más
+      // cercano puede ser de proa al viento y el barco queda clavado
+      // derivando por el borde (sin velocidad no hay timón para salir).
+      // Ahí se desliza hacia el paralelo de popa, coge viento y sale.
+      var ironsAtEdge = rel < 52 && r.speed < 14;
       candidates.forEach(function (c) {
         var d = signedDiff(c, r.heading);
-        var score = Math.abs(d);
-        if (Math.abs(r.rudder) > 0.25 && Math.sign(d) !== Math.sign(r.rudder)) score += 360;
+        var score = ironsAtEdge ? -angDiff(c, wind.from) : Math.abs(d);
+        if (!ironsAtEdge && Math.abs(r.rudder) > 0.25 && Math.sign(d) !== Math.sign(r.rudder)) score += 360;
         if (score < bestScore - 0.001 ||
             (Math.abs(score - bestScore) <= 0.001 && d > 0)) {
           bestScore = score; target = c;
@@ -3917,32 +4029,87 @@
           r.mistakeTimer = 8 + Math.random() * 14;
         }
       }
-      var tackAngle = 58 - 10 * skill + r.mistake;
-      var upwind = Math.abs(relDesired) < tackAngle && distBuoy >= 30;
+      // Ángulo de ceñida con suelo: un despiste puede pinchar un poco,
+      // nunca meter la proa en la zona muerta (antes el error sumaba
+      // hasta dejar el rumbo deseado a ~40° y el barco se clavaba).
+      var tackAngle = Math.max(47, Math.min(56, 57 - 9 * skill + r.mistake * 0.7));
+      // Boya a barlovento: se borda hasta casi tocarla. Antes, a menos
+      // de 30 de la boya, el patrón apuntaba directo a ella de proa al
+      // viento y se quedaba aproado a un paso de pasarla.
+      var upwind = Math.abs(relDesired) < tackAngle && distBuoy >= 20;
       if (upwind) {
         var relHeading = signedDiff(r.heading, wind.from);
         var headSide = relHeading > 0 ? 1 : relHeading < 0 ? -1 : r.tackSide;
-        if (headSide === r.tackSide && Math.abs(relHeading) > 30) r.tacking = false;
-        if (headSide !== r.tackSide && r.speed >= 14) r.tacking = true;
+        if (headSide === r.tackSide && Math.abs(relHeading) > 35) r.tacking = false;
+        if (headSide !== r.tackSide && r.speed >= 15) r.tacking = true;
+        // Sin arrancada no se ciñe: primero arribar a 64° y coger
+        // velocidad, luego ya se aprieta al ángulo de ceñida.
+        var sailAngle = r.speed < 16 ? 64 : tackAngle;
         if (headSide !== r.tackSide && !r.tacking) {
-          desired = wind.from + headSide * 62; // coger arrancada antes de virar
+          desired = wind.from + headSide * 64; // coger arrancada antes de virar
         } else {
-          desired = wind.from + r.tackSide * (r.speed < 12 && !r.tacking ? 62 : tackAngle);
+          desired = wind.from + r.tackSide * sailAngle;
         }
       } else {
         desired = desiredCourse;
         r.tackSide = relDesired >= 0 ? 1 : -1;
         r.tacking = false;
       }
-      // Parado pinchando: arribar a un largo en la amura actual y salir.
-      if (r.speed < 7 && Math.abs(signedDiff(r.heading, wind.from)) < 48) r.stallTimer += dt;
-      else r.stallTimer = 0;
-      if (r.stallTimer > 6) { r.recoverTimer = 2.5; r.stallTimer = 0; }
+      /* Aproado: salir con decisión, como un patrón. Detección pronto
+         (proa a menos de 52° del viento y poca arrancada, no solo
+         parado del todo: antes hacían falta 6 s clavado y en una zona
+         difícil se quedaba toda la flota parada). Se elige la banda
+         con más sitio y mejor salida hacia la boya, se deja caer la
+         proa a un través (84°) y se mantiene hasta recuperar
+         arrancada de verdad, sin despistes ni evitación de por medio. */
+      var relHead = signedDiff(r.heading, wind.from);
+      if (Math.abs(relHead) < 52 && r.speed < 11) {
+        r.stallTimer += dt * (r.speed < 7 ? 1.6 : 1);
+      } else if (r.speed >= 16 || Math.abs(relHead) >= 58) {
+        r.stallTimer = 0;
+      } else {
+        r.stallTimer = Math.max(0, r.stallTimer - dt * 0.5);
+      }
+      if (r.stallTimer > 2.6 - 1.2 * skill && r.recoverTimer <= 0) {
+        /* La salida es por la banda a la que cae la proa: sin arrancada
+           el timón no puede cruzar la proa por el viento a la otra
+           banda, y pedirlo deja el barco pinchando en equilibrio
+           (rel ~40°, velocidad ~7) hasta derivar contra un borde.
+           Solo de proa casi exacto al viento se elige banda por sitio
+           libre y salida hacia la boya. Con arrancada recuperada, la
+           lógica de bordos ya vira si toca. */
+        var bestSide = relHead >= 0 ? 1 : -1, bestScore = -Infinity;
+        if (Math.abs(relHead) >= 8) {
+          r.recoverSide = bestSide;
+          r.recoverTimer = 4;
+          r.stallTimer = 0;
+        } else {
+        [-1, 1].forEach(function (side) {
+          var cand = wind.from + side * 84, rad = cand * Math.PI / 180;
+          var px2 = r.x + Math.sin(rad) * 95, py2 = r.y - Math.cos(rad) * 95;
+          var room = Math.min(px2, W - px2, py2, H - py2); // sitio libre en esa banda
+          var align = Math.cos(signedDiff(cand, desiredCourse) * Math.PI / 180);
+          var scoreSide = room + align * 42 + (side === bestSide ? 6 : 0);
+          racers.forEach(function (o) {
+            if (o !== r && Math.hypot(o.x - px2, o.y - py2) < 42) scoreSide -= 26;
+          });
+          ROCKS.forEach(function (rock) {
+            if (Math.hypot(rock[0] - px2, rock[1] - py2) < rock[2] + 30) scoreSide -= 34;
+          });
+          if (scoreSide > bestScore) { bestScore = scoreSide; bestSide = side; }
+        });
+        r.recoverSide = bestSide;
+        r.recoverTimer = 4;
+        r.stallTimer = 0;
+        }
+      }
       if (r.recoverTimer > 0) {
         r.recoverTimer -= dt;
-        r.tackSide = signedDiff(r.heading, wind.from) >= 0 ? 1 : -1;
+        r.tackSide = r.recoverSide;
         r.tacking = false;
-        desired = wind.from + r.tackSide * 75;
+        r.mistake = 0;
+        desired = wind.from + r.recoverSide * 84;
+        if (r.speed >= 19 && Math.abs(relHead) >= 62) r.recoverTimer = 0; // ya salió
       }
       // Borde del campo: ciñendo se vira (con arrancada), no se gira a la
       // zona muerta; en otros rumbos se apunta al centro.
@@ -3960,20 +4127,36 @@
           r.tackTimer = 3;
         }
       }
-      // Evitación de rocas y de la flota: limitada, solo con arrancada y
-      // nunca empujando el rumbo deseado a la zona muerta.
-      if (r.speed >= 14) {
+      /* Virada a la otra amura: si la boya queda al otro lado del
+         viento y no hay arrancada, no se intenta cruzar la proa así:
+         primero arribar en la amura actual hasta coger velocidad y
+         virar con inercia. Sin esto, el patrón se quedaba pinchando
+         contra un borde en tren con la flota, sin poder virar. */
+      var relHeadNow = signedDiff(r.heading, wind.from);
+      if (r.recoverTimer <= 0 && r.speed < 14 &&
+          relHeadNow * relDesired < 0 &&
+          Math.abs(relHeadNow) < 80 && Math.abs(relDesired) < 80) {
+        desired = wind.from + (relHeadNow >= 0 ? 1 : -1) * 78;
+      }
+      /* Evitación de rocas y de la flota: cuidado sin navegar en
+         conserva. Rangos cortos y corrección lateral limitada, solo
+         con arrancada y nunca a la zona muerta: antes guardaban
+         distancia desde ~50 px con correcciones de hasta 50°, se
+         frenaban unos a otros y no se formaban montoneras. Ahora
+         pelean la posición y a veces se amontonan, que es parte del
+         juego; el daño de abordaje ya pone el precio. */
+      if (r.speed >= 16 && r.recoverTimer <= 0) {
         var adj = 0;
         var headRad = r.heading * Math.PI / 180;
         for (var i = 0; i < ROCKS.length; i++) {
           var rock = ROCKS[i];
           var dx = r.x - rock[0], dy = r.y - rock[1];
           var dist = Math.hypot(dx, dy);
-          var range = rock[2] + 42 + skill * 26;
+          var range = rock[2] + 34 + skill * 18;
           var ahead = -(dx * Math.sin(headRad) - dy * Math.cos(headRad));
           if (dist < range && dist > 0 && ahead > 0) {
             var away = norm360(Math.atan2(dx, -dy) * 180 / Math.PI);
-            adj += signedDiff(away, desired) * 0.8 * (1 - dist / range);
+            adj += signedDiff(away, desired) * 0.68 * (1 - dist / range);
           }
         }
         for (var j = 0; j < racers.length; j++) {
@@ -3982,13 +4165,13 @@
           var ox = r.x - o.x, oy = r.y - o.y;
           var od = Math.hypot(ox, oy);
           var oAhead = -(ox * Math.sin(headRad) - oy * Math.cos(headRad));
-          var oRange = 38 + skill * 14;
-          if (od < oRange && od > 0 && oAhead > -8) {
+          var oRange = 29 + skill * 9;
+          if (od < oRange && od > 0 && oAhead > -2) {
             var oAway = norm360(Math.atan2(ox, -oy) * 180 / Math.PI);
-            adj += signedDiff(oAway, desired) * 0.42 * (1 - od / oRange);
+            adj += signedDiff(oAway, desired) * 0.33 * (1 - od / oRange);
           }
         }
-        adj = Math.max(-50, Math.min(50, adj));
+        adj = Math.max(-38, Math.min(38, adj));
         desired = norm360(desired + adj);
         var relDesired2 = signedDiff(desired, wind.from);
         if (Math.abs(relDesired2) < 50) {
@@ -3996,9 +4179,18 @@
         }
       }
     }
-    // error de rumbo del patrón, menor cuanto más pericia
-    desired += Math.sin(tGlobal * (0.5 + skill) + r.errorPhase) *
-      (typeof r.errorAmp === "number" ? r.errorAmp : (1 - skill) * 22);
+    // Error de rumbo del patrón, menor cuanto más pericia y casi nulo
+    // saliendo del aproado o sin arrancada: ahí manda la maniobra, no
+    // el despiste. Y el rumbo deseado nunca entra en la zona muerta.
+    if (!r.finished) {
+      var errScale = r.recoverTimer > 0 ? 0 : Math.min(1, 0.3 + r.speed / 30);
+      desired += Math.sin(tGlobal * (0.5 + skill) + r.errorPhase) *
+        (typeof r.errorAmp === "number" ? r.errorAmp : (1 - skill) * 19) * errScale;
+      var relFinal = signedDiff(desired, wind.from);
+      if (Math.abs(relFinal) < 47) {
+        desired = wind.from + (relFinal !== 0 ? (relFinal > 0 ? 1 : -1) : r.tackSide) * 47;
+      }
+    }
     var err = signedDiff(desired, r.heading);
     if (Math.abs(err) < 2) return 0;
     return Math.max(-1, Math.min(1, err / 22));
@@ -4017,7 +4209,9 @@
     r.x = rock[0] + dx / dist * (rock[2] + 9);
     r.y = rock[1] + dy / dist * (rock[2] + 9);
     if (r.rockCooldown > 0) return false;
-    r.rockCooldown = 2.6;
+    r.rockCooldown = 2.2;
+    // Golpe según velocidad: rozar la roca despacio no es estrellarse.
+    r.lastRockImpact = Math.max(0.5, Math.min(1.15, r.speed / 36));
     var headRad = r.heading * Math.PI / 180;
     var into = Math.sin(headRad) * (-dx / dist) - Math.cos(headRad) * (-dy / dist);
     if (into > 0.1) {
@@ -4086,8 +4280,9 @@
       if (r.sunk) { driftWreck(r, dt); return; }
       var skillEff = typeof r.skillEff === "number" ? r.skillEff : r.fleet.skill;
       // trimado según pericia y stats de serie: VEL/CEN altos ayudan un
-      // poco, con techo para que ningún rival sea inalcanzable
-      var trim = Math.min(0.95, 0.78 + 0.15 * skillEff +
+      // poco, con techo para que ningún rival sea inalcanzable; más
+      // cerca del jugador que antes, que ganaba fácil
+      var trim = Math.min(0.98, 0.83 + 0.15 * skillEff +
         (r.fleet.base.vel - 2) * 0.008 + (r.fleet.base.cen - 2) * 0.006) *
         (r.finished ? 0.55 : 1);
       stepBoat(r, rivalRudder(r, dt), dt, trim);
@@ -4095,7 +4290,7 @@
       for (var i = 0; i < ROCKS.length; i++) {
         if (rockContact(r, ROCKS[i])) {
           burst(r.x, r.y, "#c9d6e8", 10);
-          damageHull(r, ROCK_DAMAGE, "rock");
+          damageHull(r, ROCK_DAMAGE * (r.lastRockImpact || 1), "rock");
           if (r.sunk) break;
         }
       }
@@ -4115,7 +4310,7 @@
   }
 
   /* Choques entre barcos: empujón que separa los cascos, pérdida de
-     arrancada y daño de casco a ambos (6, frente a 20 de la roca).
+     arrancada y daño de casco a ambos (8, frente a 26 de la roca).
      Un enfriamiento de daño por barco evita hundir a nadie en cadena
      en la salida amontonada. Un pecio hundido sigue siendo obstáculo:
      se mueve al chocar y daña al barco a flote que lo aborda. */
@@ -4146,11 +4341,21 @@
         if (!a.sunk) a.speed *= 0.92;
         if (!b.sunk) b.speed *= 0.92;
         a.bumpCooldown = 0.6; b.bumpCooldown = 0.6;
+        /* Daño según el golpe: en una montonera, rozarse navegando en
+           la misma dirección apenas daña; abordar de frente o contra
+           un pecio a velocidad, sí. Sin esto, amontonarse molía el
+           casco en cadena y se hundía media flota. */
+        var avx = a.sunk ? a.driftVx : Math.sin(a.heading * Math.PI / 180) * a.speed;
+        var avy = a.sunk ? a.driftVy : -Math.cos(a.heading * Math.PI / 180) * a.speed;
+        var bvx = b.sunk ? b.driftVx : Math.sin(b.heading * Math.PI / 180) * b.speed;
+        var bvy = b.sunk ? b.driftVy : -Math.cos(b.heading * Math.PI / 180) * b.speed;
+        var impact = Math.max(0.4, Math.min(1.25,
+          Math.hypot(avx - bvx, avy - bvy) / 36));
         var damaged = false;
         [a, b].forEach(function (r) {
           if (r.sunk || r.hullDamageCooldown > 0) return;
-          r.hullDamageCooldown = 3.0;
-          if (damageHull(r, BOAT_DAMAGE, "boat") > 0) damaged = true;
+          r.hullDamageCooldown = 2.7;
+          if (damageHull(r, BOAT_DAMAGE * impact, "boat") > 0) damaged = true;
         });
         if (isHuman(a) || isHuman(b) || a.sunk || b.sunk) {
           burst((a.x + b.x) / 2, (a.y + b.y) / 2, damaged ? "#ffb3ba" : "#dff2ff", 9);
@@ -4213,7 +4418,7 @@
         if (rockContact(boat2, ROCKS[ri])) {
           burst(boat2.x, boat2.y, "#c9d6e8", 12);
           beep(98, 0.25, 0, "sawtooth");
-          damageHull(boat2, ROCK_DAMAGE, "rock");
+          damageHull(boat2, ROCK_DAMAGE * (boat2.lastRockImpact || 1), "rock");
           if (boat2.sunk) break;
         }
       }
@@ -4251,7 +4456,7 @@
         if (rockContact(boat, ROCKS[i])) {
           burst(boat.x, boat.y, "#c9d6e8", 12);
           beep(110, 0.25, 0, "sawtooth");
-          damageHull(boat, ROCK_DAMAGE, "rock");
+          damageHull(boat, ROCK_DAMAGE * (boat.lastRockImpact || 1), "rock");
           if (boat.sunk) break;
         }
       }
@@ -4744,6 +4949,7 @@
     return "VEL " + bar(f.base.vel, up.vela) +
            "<br>CEN " + bar(f.base.cen, up.quilla) +
            "<br>MAN " + bar(f.base.man, up.timon) +
+           "<br>CAS " + bar(f.base.cas, up.casco) +
            "<br>NV " + boatLevel(i) + "/12 · 🔧" + boatWallet(i) + "p";
   }
   fleetBoatsEl.innerHTML = FLEET.map(function (f, i) {
@@ -4783,24 +4989,30 @@
       ? (pickFor === 1 ? "JUGADOR 1: ELIGE BARCO <span class=\"blink\">◀ ▶</span>"
                        : "JUGADOR 2: ELIGE BARCO <span class=\"blink\">A D</span>")
       : "ELIGE TU BARCO <span class=\"blink\">◀ ▶</span> · LAS OTRAS, RIVALES";
-    document.getElementById("startBtn").textContent = gameMode === "duo" && pickFor === 1
-      ? "▶ SIGUIENTE: JUGADOR 2"
-      : gameMode === "champ" ? "▶ ZARPAR · REGATA " + raceNumber + "/" + TOTAL_RACES : "▶ ZARPAR";
+    var startBtn = document.getElementById("startBtn");
+    var longStart = (gameMode === "duo" && pickFor === 1) || gameMode === "champ";
+    startBtn.classList.toggle("long-label", longStart);
+    startBtn.innerHTML = gameMode === "duo" && pickFor === 1
+      ? '<span class="start-line">▶ SIGUIENTE:</span> <span class="start-line">JUGADOR 2</span>'
+      : gameMode === "champ"
+        ? '<span class="start-line">▶ ZARPAR</span> <span class="start-line">REGATA ' +
+          raceNumber + "/" + TOTAL_RACES + "</span>"
+        : "▶ ZARPAR";
     var modeIndicator = document.getElementById("menuModeIndicator");
     if (modeIndicator) modeIndicator.textContent = "MODO · " + modeLabelText(false);
     var menuHowto = document.getElementById("menuHowto");
     if (menuHowto) menuHowto.innerHTML = gameMode === "champ"
       ? "Campeonato de <b>10 regatas</b>: cada pantalla trae un <b>mapa nuevo al azar</b> " +
         "(boyas y rocas). Pasa las <b>8 boyas en orden</b>; cada boya suma <b>+6 segundos</b>. " +
-        "Choques al casco: roca <b>-20</b>, barco <b>-6</b>, a 0 te hundes. Según tu puesto sumas <b>25-18-15-12-10-8-6-4-2-1</b> puntos " +
+        "Choques al casco: roca <b>-26</b>, barco <b>-8</b>, a 0 te hundes. Según tu puesto sumas <b>25-18-15-12-10-8-6-4-2-1</b> puntos " +
         "y se acumulan: al final, <b>podio para los tres primeros</b>."
       : gameMode === "duo"
       ? "<b>2 jugadores</b>, misma pantalla y mismo viento: cada uno elige barco y pasa las " +
         "<b>8 boyas en orden</b> contra ocho rivales. Cada boya suma <b>+6 segundos</b>; " +
-        "los choques dañan el casco (roca <b>-20</b>, barco <b>-6</b>) y a 0 os hundís."
+        "los choques dañan el casco (roca <b>-26</b>, barco <b>-8</b>) y a 0 os hundís."
       : "<b>1 jugador</b>: una regata contra los otros nueve barcos. Pasa las " +
         "<b>8 boyas en orden</b>; cada boya suma <b>+6 segundos</b>. Los choques dañan el " +
-        "casco (roca <b>-20</b>, barco <b>-6</b>) y a 0 te hundes.";
+        "casco (roca <b>-26</b>, barco <b>-8</b>) y a 0 te hundes.";
   }
   function selectBoat(i) {
     i = (i + FLEET.length) % FLEET.length;
@@ -5022,7 +5234,8 @@
         return '<div class="up-row"><div class="up-info"><b>' + u.name + '</b>' +
           '<span class="up-pips" aria-label="Nivel ' + lvl + ' de 3">' +
           "●".repeat(lvl) + "○".repeat(3 - lvl) + '</span>' +
-           '<span class="up-desc">' + u.desc + (u.stat ? ' · ' + u.stat.toUpperCase() + ' ' + f.base[u.stat] + '+' + lvl + '/6' : '') + '</span></div>' +
+           '<span class="up-desc">' + u.desc + (u.stat ? ' · ' + u.stat.toUpperCase() + ' ' + f.base[u.stat] + '+' + lvl + '/6' : '') +
+           (u.key === "casco" ? ' · integridad ' + maxHullFor(f, up) : '') + '</span></div>' +
           '<button class="up-buy" data-boat="' + idx + '" data-up="' + u.key + '"' +
           (afford ? "" : " disabled") + '>' +
           (maxed ? 'MÁXIMO<span class="up-cost">●●●</span>'

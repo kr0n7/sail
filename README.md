@@ -17,9 +17,9 @@ La 1.0 incluye:
 - **Física de vela de verdad**: velocidad por ángulo al viento, viradas que cuestan arrancada, zona muerta de proa al viento y quedarse aproado como problema real. El viento rola despacio, entra a rachas, lleva sus nombres mediterráneos y se anuncia con previsión de rolada.
 - **La flota de Santa Lucía**: los diez barcos de vela latina de 21 palmos, cada uno con su casco, su vela, sus estadísticas de serie y su carácter; los rivales navegan con la misma física y distinta pericia.
 - **Modos completos**: 1 jugador, 2 jugadores en pantalla compartida con timones propios en móvil, y campeonato de 10 regatas con podio que se guarda solo para continuar donde lo dejaste.
-- **Taller RPG por barco**: puntos y mejoras pertenecen al barco, no al patrón, y se conservan entre modos. Vela, quilla, timón y casco en niveles 0 a 3, con estadísticas base bajas que solo crecen en el taller.
+- **Taller RPG por barco**: puntos y mejoras pertenecen al barco, no al patrón, y se conservan entre modos. Vela, quilla, timón y casco en niveles 0 a 3, con estadísticas base bajas (VEL, CEN, MAN y CAS) que solo crecen en el taller.
 - **Mapas con semilla**: boyas y entre 3 y 5 rocas al azar en cada regata; misma semilla, mismo mapa, para la revancha. El resultado se puede compartir con puesto, tiempo y semilla.
-- **Integridad de casco y hundimientos**: los choques dañan el casco en vez de restar tiempo. A 0, el barco se hunde con su vela caída, sonido de agua 8-bit y pecio a la deriva del viento que sigue siendo un obstáculo, para toda la flota.
+- **Integridad de casco y hundimientos**: cada barco tiene su estadística CAS de serie (75, 100 o 125 de integridad) y los choques dañan el casco en vez de restar tiempo, según la velocidad del golpe. A 0, el barco se hunde con su vela caída, sonido de agua 8-bit y pecio a la deriva del viento que sigue siendo un obstáculo, para toda la flota.
 - **Presentación 8-bit**: pixel art dibujado por código a resolución real de la pantalla, chiptune marinera generada con WebAudio, versión móvil a pantalla completa con instrumentos compactos e icono para instalarlo como aplicación web.
 
 ## Qué es
@@ -30,7 +30,7 @@ Encima de eso hay un juego completo: modos para uno y dos jugadores, campeonato 
 
 ## Cómo se juega
 
-Guía tu barco por las **8 boyas en orden** contra el resto de la flota. La boya que toca parpadea y una flecha marca el rumbo hacia ella. Cada boya suma **+6 segundos** al reloj. Los choques ya no restan tiempo: dañan la **integridad de casco**, 100 de serie. Una roca quita **20** y te empuja; abordar a otro barco quita **6** a cada implicado, con empujón suave y pérdida de arrancada. Los rivales guardan más distancia entre ellos y de las rocas, así que hundirse es posible pero no lo habitual: en una regata normal acaba a flote la mayoría de la flota. La integridad se ve sobre tu barco y en el panel; los rivales muestran barra cuando están dañados.
+Guía tu barco por las **8 boyas en orden** contra el resto de la flota. La boya que toca parpadea y una flecha marca el rumbo hacia ella. Cada boya suma **+6 segundos** al reloj. Los choques ya no restan tiempo: dañan la **integridad de casco**, que manda la estadística **CAS** de serie de cada barco: CAS 1 son 75, CAS 2 son 100 y CAS 3 son 125. Una roca quita hasta **26** y te empuja; abordar a otro barco, hasta **8** a cada implicado, con empujón suave y pérdida de arrancada. El daño va según el golpe: rozarse en una montonera navegando en la misma dirección daña poco, estrellarse de frente o contra una roca a velocidad, mucho. Los rivales llevan cuidado sin navegar en conserva: pelean la posición de cerca y se forman montoneras, así que hundirse es un riesgo real, pero en una regata normal acaba a flote la mayoría de la flota. La integridad se ve sobre tu barco y en el panel; los rivales muestran barra cuando están dañados.
 
 A **0 de casco**, el barco se hunde: vela caída, sonido de agua 8-bit y pecio a la deriva del viento, que sigue siendo un obstáculo y se mueve cuando lo chocas. Vale para toda la flota. Si te hundes tú, se ve el hundimiento un momento y la regata termina en el puesto que lleves por boyas y progreso; a igual progreso, un barco a flote va delante de uno hundido. En 2 jugadores, si se hunde uno el otro sigue navegando; si se hunden los dos, termina la regata.
 
@@ -61,33 +61,33 @@ Según el puesto se suman **25-18-15-12-10-8-6-4-2-1** puntos. En campeonato se 
 
 Los puntos y las mejoras pertenecen **al barco, no al patrón**. Cada barco tiene su saldo y sus niveles, guardados en el navegador, y se mantienen igual en 1 jugador, 2 jugadores y campeonato: cambiar de modo o de barco no pierde nada. En 2 jugadores podéis elegir el mismo barco; ambos navegáis con sus mejoras y ambos sumáis puntos a ese barco.
 
-Cada barco nace con estadísticas de serie **VEL** (velocidad), **CEN** (ceñida) y **MAN** (maniobra) bajas y distintas, entre 1 y 3, fijas entre sesiones. Ningún barco viene con todo al máximo: el crecimiento viene del taller, hasta un máximo de 6 por estadística. En la selección se ve la base en amarillo y la mejora en verde, junto al nivel y los puntos de cada barco.
+Cada barco nace con estadísticas de serie **VEL** (velocidad), **CEN** (ceñida), **MAN** (maniobra) y **CAS** (casco) bajas y distintas, entre 1 y 3, fijas entre sesiones. CAS manda en la integridad de serie: 75, 100 o 125. Ningún barco viene con todo al máximo: el crecimiento viene del taller, hasta un máximo de 6 por estadística. En la selección se ve la base en amarillo y la mejora en verde, junto al nivel y los puntos de cada barco.
 
 Cada regata da puntos de taller según el puesto (12-10-8-7-6-5-4-3-2-1, distintos de los puntos del campeonato): ganar da para una mejora inicial y sobran 2, y hasta el último puesto suma algo. Las mejoras, en niveles 0 a 3 con coste de 10, 20 y 30 puntos. Completar un barco cuesta 240 puntos en total: unas 20 regatas ganando siempre, o unas 40 quedando quinto, así que es progresión de varios campeonatos, no de una tarde.
 
 - **Vela**: más velocidad en largos y popa. Se ve más grande.
 - **Quilla**: mejor ceñida y menos abatimiento.
 - **Timón**: gira antes y sale mejor del aproado.
-- **Casco**: +25 de integridad máxima y 10 % menos daño por nivel (100 → 175; en nivel 3, roca de 20 → 14 y abordaje de 6 → 4). Se ve la franja dorada.
+- **Casco**: sube CAS, +25 de integridad máxima y 10 % menos daño por nivel (un CAS 2 pasa de 100 a 175; en nivel 3, un golpe típico de roca baja de 26 a 18 y un abordaje de 8 a 6). Se ve la franja dorada.
 
 ## La flota
 
 Diez barcos de la vela latina de 21 palmos del CN Santa Lucía, cada uno con su casco, su vela y su carácter:
 
-| Barco | Año | De serie |
-|---|---|---|
-| Flecha | 1958 | Equilibrado, buena velocidad |
-| Perla Negra | 1954 | Maniobra fina, ceñida justa |
-| Pinto | 1940 | El decano; ciñe como ninguno |
-| Temporal | | Rápido, timón perezoso |
-| Gitano | 1958 | Buena ceñida, todo en su sitio |
-| Gavira | | Ágil, necesita taller para correr |
-| Tramontana | | Velocidad y ceñida, giro lento |
-| Taka-Tak | | Corre en largos, sufre ciñendo |
-| Sígame | | Maniobrable y constante |
-| Quesos Pedro Díaz | | Ceñida y maniobra, lento de serie |
+| Barco | Año | CAS | De serie |
+|---|---|---|---|
+| Flecha | 1958 | 2 | Equilibrado, buena velocidad |
+| Perla Negra | 1954 | 3 | Maniobra fina, ceñida justa |
+| Pinto | 1940 | 3 | El decano; ciñe como ninguno |
+| Temporal | | 1 | Rápido, timón perezoso |
+| Gitano | 1958 | 2 | Buena ceñida, todo en su sitio |
+| Gavira | | 3 | Ágil, necesita taller para correr |
+| Tramontana | | 1 | Velocidad y ceñida, giro lento |
+| Taka-Tak | | 2 | Corre en largos, sufre ciñendo |
+| Sígame | | 1 | Maniobrable y constante |
+| Quesos Pedro Díaz | | 2 | Ceñida y maniobra, lento de serie |
 
-Los rivales navegan con la misma física, sus estadísticas de serie y distinta pericia: unos ciñen finos, otros viran tarde o llevan el rumbo imperfecto y se despistan de vez en cuando, sin ser imposibles.
+Los rivales navegan con la misma física, sus estadísticas de serie y distinta pericia: unos ciñen finos, otros viran tarde o llevan el rumbo imperfecto y se despistan de vez en cuando, sin ser imposibles. Si quedan aproados, dejan caer la proa por la banda de caída, recuperan arrancada y vuelven a la pelea, también pegados a un borde.
 
 ## Mapas con semilla
 
