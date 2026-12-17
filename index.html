@@ -2515,6 +2515,14 @@
     font-family:"Courier New",monospace; font-weight:700;
     font-size:clamp(10px,2.8vw,12px); overflow-wrap:anywhere;
   }
+  .hall-block{margin-top:18px; text-align:left}
+  .hall-block:first-of-type{margin-top:4px}
+  .hall-block>h3{
+    margin:0 0 10px; padding:6px 8px; color:#07122e; background:#ffd23f;
+    text-align:center; font-size:clamp(12px,3.6vw,16px); line-height:1.4;
+    box-shadow:0 4px 0 #040a20;
+  }
+  .hall-block .hall-section{margin-top:14px}
   .hall-section{margin-top:16px; text-align:left}
   .hall-section h3{
     margin:0 0 8px; color:#ffd23f; text-align:center;
@@ -2898,15 +2906,22 @@
     <div class="overlay" id="hall" hidden>
       <div class="hall-wrap">
         <h2>★ HALL DE LA FAMA</h2>
-        <p class="hall-sub">Tus récords y tu flota</p>
-        <div class="hall-grid" id="hallSummary"></div>
-        <section class="hall-section" aria-labelledby="hallTimesTitle">
-          <h3 id="hallTimesTitle">MEJORES TIEMPOS</h3>
-          <div id="hallTimes"></div>
+        <p class="hall-sub">Lo tuyo como patrón y lo de cada barco</p>
+        <section class="hall-block" aria-labelledby="hallPatronTitle">
+          <h3 id="hallPatronTitle">PATRÓN</h3>
+          <div class="hall-grid" id="hallPatron"></div>
+          <section class="hall-section" aria-labelledby="hallTimesTitle">
+            <h3 id="hallTimesTitle">MEJORES TIEMPOS</h3>
+            <div id="hallTimes"></div>
+          </section>
         </section>
-        <section class="hall-section" aria-labelledby="hallBoatsTitle">
-          <h3 id="hallBoatsTitle">CARABELAS Y FLOTA</h3>
-          <div id="hallBoats"></div>
+        <section class="hall-block" aria-labelledby="hallFleetTitle">
+          <h3 id="hallFleetTitle">FLOTA</h3>
+          <div class="hall-grid" id="hallFleet"></div>
+          <section class="hall-section" aria-labelledby="hallBoatsTitle">
+            <h3 id="hallBoatsTitle">BARCOS</h3>
+            <div id="hallBoats"></div>
+          </section>
         </section>
       </div>
       <div class="btn-row hall-back">
@@ -6657,17 +6672,21 @@
     var bestChamp = rec.bestChampPlace
       ? rec.bestChampPlace + 'º' + (rec.bestChampPoints ? ' · ' + rec.bestChampPoints + ' PTS' : '')
       : profile.unlockStats.champPodiums ? 'PODIO' : '—';
-    document.getElementById("hallSummary").innerHTML =
-      hallCard("VICTORIAS", rec.wins, rec.races ? rec.races + " regatas" : "aún sin regatas") +
+    // PATRÓN: lo ganado navegando tú. FLOTA: lo que guarda cada barco.
+    document.getElementById("hallPatron").innerHTML =
+      hallCard("VICTORIAS", rec.wins, "regatas ganadas") +
+      hallCard("REGATAS", rec.races, "terminadas") +
       hallCard("PODIOS", rec.podiums, "mejor puesto " + (rec.bestPlace ? rec.bestPlace + "º" : "—")) +
       hallCard("CARABELAS", profile.unlockStats.champWins,
         rec.champPlayed ? rec.champPlayed + (rec.champPlayed === 1 ? " jugada" : " jugadas") : "aún sin jugar") +
-      hallCard("MEJOR CARABELA", bestChamp, fleetTrophies + " trofeos en la flota") +
+      hallCard("MEJOR CARABELA", bestChamp, "tu mejor general") +
+      hallCard("RÉCORD PUNTOS", fmtNum(rec.bestScore), "puntos de juego");
+    document.getElementById("hallFleet").innerHTML =
       hallCard("BARCOS", unlockedCount + "/" + FLEET.length, "desbloqueados") +
+      hallCard("TROFEOS", fleetTrophies, "Carabelas de la flota") +
       hallCard("LEYENDAS", legendCount,
         profile.legendNotches.reduce(function (a, b) { return a + b; }, 0) +
         " muescas · nivel máx. " + rec.maxLevel) +
-      hallCard("RÉCORD PUNTOS", fmtNum(rec.bestScore), "puntos de juego") +
       hallCard("TALLER FLOTA", fmtNum(workshopPoints), "pts entre barcos");
     var timesEl = document.getElementById("hallTimes");
     timesEl.innerHTML = rec.bestTimes.length
