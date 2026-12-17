@@ -2000,40 +2000,68 @@
     html.is-mobile.is-duo .cabinet.no-fs #soundBtn{left:calc(50% + 4px)}
   }
 
-  /* ---------- móvil: instrumentación siempre legible ----------
-     Con campeonato, casco y viento de nombre largo, la franja única
-     en Courier de 13px sumaba más ancho del disponible y el
-     ellipsis recortaba valores. Fuente estrecha del sistema, algo
-     mayor en altura pero mucho menos ancha por carácter, fondo más
-     opaco y sin recorte: caben los cinco instrumentos enteros. */
+  /* ---------- móvil: instrumentación en dos filas, sin desbordes ----------
+     La franja única dependía de una fuente estrecha que iOS no tiene:
+     al caer a Arial normal, el peor caso (CAMP R10/10, 225p ♥175,
+     TRAM 18kn, LARGO 12kn!) se apretaba contra los bordes. Solución:
+     rejilla de columnas fijas en dos filas finas en vertical — arriba
+     tiempo, modo/boya y puntos/casco; abajo viento con previsión y
+     navegación — con fuente del sistema que escala con el ancho.
+     Cada celda tiene sitio de sobra en el peor caso: nada se sale,
+     nada se recorta, sin ellipsis. En apaisado sobra ancho y va en
+     una sola fila con la misma rejilla. */
   html.is-mobile .hud{
+    display:grid !important; gap:0;
     width:calc(100vw - 12px); max-width:calc(100vw - 12px);
-    justify-content:space-between; padding:4px 2px;
-    background:rgba(5,14,38,.86); border-color:rgba(64,110,190,.9);
+    padding:3px 2px; overflow:hidden;
+    background:rgba(5,14,38,.88); border:2px solid rgba(64,110,190,.9);
+    border-radius:12px;
   }
-  html.is-mobile .hud .cell{padding:0 4px; overflow:visible}
+  html.is-mobile.is-portrait .hud{grid-template-columns:repeat(6,minmax(0,1fr))}
+  html.is-mobile.is-portrait .hud .cell:nth-child(1),
+  html.is-mobile.is-portrait .hud .cell:nth-child(2),
+  html.is-mobile.is-portrait .hud .cell:nth-child(3){grid-column:span 2}
+  html.is-mobile.is-portrait .hud .cell:nth-child(4),
+  html.is-mobile.is-portrait .hud .cell:nth-child(5){
+    grid-column:span 3; border-top:1px solid rgba(127,178,255,.28);
+  }
+  html.is-mobile.is-landscape .hud{grid-template-columns:repeat(5,minmax(0,1fr))}
+  html.is-mobile .hud .cell{
+    display:flex !important; flex-direction:row !important; flex-wrap:nowrap;
+    align-items:center; justify-content:center; gap:5px;
+    min-width:0; padding:2px 4px; overflow:hidden;
+    background:none; border:0; box-shadow:none;
+  }
+  html.is-mobile .hud .cell + .cell{border-left:1px solid rgba(127,178,255,.28)}
+  html.is-mobile.is-portrait .hud .cell:nth-child(4){border-left:0}
+  html.is-mobile .hud .cell:nth-child(2){
+    flex-direction:column !important; align-items:center; gap:0;
+  }
   html.is-mobile .hud .value,
   html.is-mobile .hud .cell:nth-child(4) .value,
   html.is-mobile #sailPoint{
-    font-family:"Arial Narrow","Helvetica Neue Condensed",Arial,sans-serif;
-    font-weight:700; font-size:14px; line-height:1.15; letter-spacing:.2px;
+    font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+    font-weight:700; font-size:clamp(12px,3.6vw,14.5px); line-height:1.2;
+    letter-spacing:0; white-space:nowrap; font-variant-numeric:tabular-nums;
     overflow:visible; text-overflow:clip; text-shadow:0 1px 2px #040a20;
   }
   html.is-mobile #hudRaceLabel{
-    font-family:"Arial Narrow","Helvetica Neue Condensed",Arial,sans-serif;
-    font-size:11px; line-height:1.1; letter-spacing:.4px; color:#ffd23f;
+    display:block !important;
+    font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+    font-weight:700; font-size:clamp(10px,3vw,12px); line-height:1.15;
+    letter-spacing:.3px; color:#ffd23f; white-space:nowrap;
     text-shadow:0 1px 2px #040a20;
   }
   html.is-mobile .wind-forecast{
-    font-family:"Arial Narrow","Helvetica Neue Condensed",Arial,sans-serif;
-    font-size:11px; color:#cfe4ff;
+    display:block !important; margin:0;
+    font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+    font-weight:700; font-size:clamp(10px,3vw,12px); line-height:1.2;
+    color:#cfe4ff; white-space:nowrap;
   }
-  @media (max-width:360px){
-    html.is-mobile .hud .value,
-    html.is-mobile .hud .cell:nth-child(4) .value,
-    html.is-mobile #sailPoint{font-size:12.5px}
-    html.is-mobile #hudRaceLabel{font-size:10px}
-    html.is-mobile .hud .cell{padding:0 3px}
+  /* El panel vertical crece una fila: la rosa baja lo justo para no
+     solaparse con él. La clasificación va abajo y no se toca. */
+  html.is-mobile.is-portrait .compass{
+    top:calc(82px + env(safe-area-inset-top,0px));
   }
 </style>
 </head>
