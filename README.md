@@ -47,7 +47,7 @@ Los puntos y las mejoras pertenecen **al barco, no al patrón**. Cada barco tien
 
 Cada barco nace con estadísticas de serie **VEL** (velocidad), **CEN** (ceñida) y **MAN** (maniobra) bajas y distintas, entre 1 y 3, fijas entre sesiones. Ningún barco viene con todo al máximo: el crecimiento viene del taller, hasta un máximo de 6 por estadística. En la selección se ve la base en amarillo y la mejora en verde, junto al nivel y los puntos de cada barco.
 
-Las mejoras, en niveles 0 a 3 con coste de 10, 20 y 35 puntos:
+Cada regata da puntos de taller según el puesto (12-10-8-7-6-5-4-3-2-1, distintos de los puntos del campeonato): ganar da para una mejora inicial y sobran 2, y hasta el último puesto suma algo. Las mejoras, en niveles 0 a 3 con coste de 10, 20 y 30 puntos. Completar un barco cuesta 240 puntos en total: unas 20 regatas ganando siempre, o unas 40 quedando quinto, así que es progresión de varios campeonatos, no de una tarde.
 
 - **Vela**: más velocidad en largos y popa. Se ve más grande.
 - **Quilla**: mejor ceñida y menos abatimiento.

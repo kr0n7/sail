@@ -2171,9 +2171,11 @@
         resultado</b> con puesto, tiempo y semilla del mapa.</p>
 
         <h3>TALLER RPG Y MEJORAS</h3>
-        <p>Según tu puesto ganas <b>puntos de taller</b> (25-18-15-12-10-8-6-4-2-1) para el barco
-        con el que has navegado. Se gastan en ese mismo barco,
-        en niveles 0 a 3, con coste <b>10 / 20 / 35</b> puntos, y se guardan en este navegador:</p>
+        <p>Según tu puesto ganas <b>puntos de taller</b> (12-10-8-7-6-5-4-3-2-1, distintos de los
+        del campeonato) para el barco con el que has navegado. Se gastan en ese mismo barco,
+        en niveles 0 a 3, con coste <b>10 / 20 / 30</b> puntos, y se guardan en este navegador.
+        Ganar da para una mejora inicial; completar un barco cuesta 240 puntos en total,
+        así que es cosa de varias regatas, no de una tarde:</p>
         <ul>
           <li><b>Vela:</b> más velocidad en largos y popa. Se ve más grande.</li>
           <li><b>Quilla:</b> mejor ceñida y menos abatimiento.</li>
@@ -2462,7 +2464,11 @@
     { key: "timon", stat: "man", name: "TIMÓN", desc: "gira antes y sale del aproado" },
     { key: "casco", name: "CASCO", desc: "las rocas penalizan menos" }
   ];
-  var UP_COST = [10, 20, 35];
+  var UP_COST = [10, 20, 30];
+  // Puntos de taller por puesto, separados de los del campeonato:
+  // ganar da para una mejora inicial y sobran 2; completar un barco
+  // cuesta 240 puntos (20 regatas ganando, 40 quedando quinto).
+  var TALLER_POINTS = [12, 10, 8, 7, 6, 5, 4, 3, 2, 1];
   function emptyUpgrades() { return FLEET.map(function () { return { vela:0, quilla:0, timon:0, casco:0 }; }); }
   function cleanCount(v) { v = Math.floor(Number(v)); return isFinite(v) && v > 0 ? v : 0; }
   function cleanLevel(v) { return Math.min(3, cleanCount(v)); }
@@ -3299,12 +3305,12 @@
     champScore += raceScore;
     // Puntos de taller según puesto, al barco usado en cualquier modo.
     // Si en 2P ambos llevan el mismo, ambos suman a ese barco.
-    var taller1 = RACE_POINTS[myPos - 1];
+    var taller1 = TALLER_POINTS[myPos - 1];
     profile.boatWallet[selectedIdx] += taller1;
     var taller2 = 0, myPos2 = 0;
     if (boat2) {
       myPos2 = order.indexOf(boat2) + 1;
-      taller2 = RACE_POINTS[myPos2 - 1];
+      taller2 = TALLER_POINTS[myPos2 - 1];
       profile.boatWallet[selected2Idx] += taller2;
     }
     // Récords guardados
