@@ -2920,6 +2920,16 @@
     // hasta que los tramos salen navegables: así el mapa cubre todo el
     // campo como el clásico, pero nunca se repite el recorrido. Las
     // zonas van en fracciones del campo; en 480x300 son las de siempre.
+    //
+    // Las restricciones se escalan con la proporción del campo y se
+    // relajan por fases si no sale mapa: antes eran absolutas y en
+    // campos como 480x300 (o cuadrados) la zona superior izquierda
+    // caía entera dentro del área evitada de la rosa/HUD, así que
+    // ningún intento colocaba esa boya y TODAS las regatas caían al
+    // mapa clásico de reserva, idéntico siempre. Ahora el área
+    // evitada es preferencia, no veto: si una zona no tiene sitio
+    // libre, la boya va bajo la rosa semitransparente antes que
+    // repetir mapa.
     var portrait = H > W;
     var cells = [];
     if (portrait) {
@@ -2936,23 +2946,46 @@
     var rockCount = 3 + Math.floor(rand() * 3);
     var jitterX = (portrait ? 0.307 : 0.171) * W;
     var jitterY = (portrait ? 0.171 : 0.307) * H;
+    // Escalas del campo: longitudes de tramo con la diagonal,
+    // longitud total con la raíz del área (el clásico 480x300 = 1).
+    var diagScale = Math.max(0.85, Math.min(1.05, Math.hypot(W, H) / 566));
+    var areaScale = 0.85 + 0.15 * Math.sqrt(W * H / 144000);
+    var lenMinScale = Math.max(0.7, Math.min(1.1, Math.sqrt(W * H / 144000)));
+    // Separación entre boyas según el tamaño de zona: en campos
+    // casi cuadrados las zonas son estrechas y 72px no cabe.
+    var cellSepCap = 0.8 * Math.min(portrait ? W / 2 : W / 4,
+                                     portrait ? H / 4 : H / 2);
+    // Fases de relajación: [separación boyas, separación salida,
+    // primer tramo mínimo, tramo mínimo, tramo máximo,
+    // longitud mínima, longitud máxima, coseno de giro prohibido]
+    var phases = [
+      [72, 52, 128, 95, 300, 1050, 1800, -0.86],
+      [64, 46, 110, 80, 340, 950, 1950, -0.90],
+      [54, 40, 90, 65, 420, 800, 2200, -0.95]
+    ];
     for (var attempt = 0; attempt < 240; attempt++) {
+      var ph = phases[attempt < 90 ? 0 : (attempt < 170 ? 1 : 2)];
+      var minSep = Math.min(ph[0], cellSepCap), startSep = ph[1];
       var points = [], cellOk = true;
       for (var ci = 0; ci < cells.length && cellOk; ci++) {
-        var placed = null;
+        var placed = null, fallback = null;
         for (var t = 0; t < 90 && !placed; t++) {
           var x = cells[ci][0] + rand() * jitterX;
           var y = cells[ci][1] + rand() * jitterY;
-          if (avoidFieldSpot(x, y)) continue; // nada escondido tras rosa, chips o timón
           var ok = true, i;
           for (i = 0; i < START_SLOTS.length && ok; i++) {
-            if (dist2(x, y, START_SLOTS[i][0], START_SLOTS[i][1]) < 52 * 52) ok = false;
+            if (dist2(x, y, START_SLOTS[i][0], START_SLOTS[i][1]) < startSep * startSep) ok = false;
           }
           for (i = 0; i < points.length && ok; i++) {
-            if (dist2(x, y, points[i][0], points[i][1]) < 72 * 72) ok = false;
+            if (dist2(x, y, points[i][0], points[i][1]) < minSep * minSep) ok = false;
           }
-          if (ok) placed = [Math.round(x), Math.round(y)];
+          if (!ok) continue;
+          if (!avoidFieldSpot(x, y)) placed = [Math.round(x), Math.round(y)];
+          else if (!fallback) fallback = [Math.round(x), Math.round(y)];
         }
+        // Sin sitio libre en la zona: vale bajo la rosa/HUD
+        // semitransparente antes que caer a la reserva repetida.
+        if (!placed) placed = fallback;
         if (placed) points.push(placed); else cellOk = false;
       }
       if (!cellOk) continue;
@@ -2964,12 +2997,12 @@
           var tmp = order[si]; order[si] = order[sj]; order[sj] = tmp;
         }
         if (Math.hypot(order[0][0] - START_SLOTS[0][0],
-                       order[0][1] - START_SLOTS[0][1]) < 128) continue;
+                       order[0][1] - START_SLOTS[0][1]) < ph[2] * diagScale) continue;
         var legsOk = true;
         for (var li = 1; li < order.length && legsOk; li++) {
           var leg = Math.hypot(order[li][0] - order[li - 1][0],
                                order[li][1] - order[li - 1][1]);
-          if (leg < 95 || leg > 300) legsOk = false;
+          if (leg < ph[3] * diagScale || leg > ph[4] * diagScale) legsOk = false;
           else if (li > 1) {
             var v1x = order[li - 1][0] - order[li - 2][0];
             var v1y = order[li - 1][1] - order[li - 2][1];
@@ -2977,30 +3010,34 @@
             var v2y = order[li][1] - order[li - 1][1];
             var cos = (v1x * v2x + v1y * v2y) /
               (Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y));
-            if (cos < -0.86) legsOk = false; // nada de volver sobre tus pasos
+            if (cos < ph[7]) legsOk = false; // nada de volver sobre tus pasos
           }
         }
         if (!legsOk) continue;
         var length = courseLength(order);
-        if (length >= 1100 && length <= 1780) buoys = order;
+        if (length >= ph[5] * lenMinScale && length <= ph[6] * areaScale) buoys = order;
       }
       if (!buoys) continue;
       var legs = [[START_SLOTS[0], buoys[0]]];
       for (var gi = 1; gi < buoys.length; gi++) legs.push([buoys[gi - 1], buoys[gi]]);
+      var rockScale = Math.max(0.7, Math.min(1, Math.sqrt(W * H / 144000)));
+      var rockSep = (attempt < 90 ? 60 : (attempt < 170 ? 54 : 46)) * rockScale;
       var rocks = [], rtries = 0;
       while (rocks.length < rockCount && rtries++ < 420) {
         var rx = 46 + rand() * (W - 92), ry = 46 + rand() * (H - 92);
         var rr = 11 + Math.round(rand() * 8);
-        if (avoidFieldSpot(rx, ry)) continue;
+        // Área evitada también como preferencia: solo se acepta
+        // bajo rosa/HUD si ya van muchos intentos sin sitio libre.
+        if (avoidFieldSpot(rx, ry) && rtries < 300) continue;
         var rok = true, j;
         for (j = 0; j < buoys.length && rok; j++) {
-          if (dist2(rx, ry, buoys[j][0], buoys[j][1]) < 52 * 52) rok = false;
+          if (dist2(rx, ry, buoys[j][0], buoys[j][1]) < 52 * rockScale * 52 * rockScale) rok = false;
         }
         for (j = 0; j < START_SLOTS.length && rok; j++) {
-          if (dist2(rx, ry, START_SLOTS[j][0], START_SLOTS[j][1]) < 60 * 60) rok = false;
+          if (dist2(rx, ry, START_SLOTS[j][0], START_SLOTS[j][1]) < rockSep * rockSep) rok = false;
         }
         for (j = 0; j < rocks.length && rok; j++) {
-          if (dist2(rx, ry, rocks[j][0], rocks[j][1]) < 60 * 60) rok = false;
+          if (dist2(rx, ry, rocks[j][0], rocks[j][1]) < rockSep * rockSep) rok = false;
         }
         for (j = 0; j < legs.length && rok; j++) {
           if (segDist(rx, ry, legs[j][0][0], legs[j][0][1], legs[j][1][0], legs[j][1][1]) < rr + 14) rok = false;
@@ -3010,12 +3047,27 @@
       if (rocks.length < rockCount) continue;
       return { buoys: buoys, rocks: rocks, length: courseLength(buoys) };
     }
-    // Reserva: el mapa clásico reescalado al campo actual.
+    // Reserva: el mapa clásico reescalado, pero variado con la
+    // semilla (posiciones con jitter, orden barajado, rocas y radios
+    // propios) para que ni siquiera la reserva se repita entre
+    // regatas. Misma semilla, mismo mapa de reserva.
+    var jx = Math.min(30, W * 0.07), jy = Math.min(30, H * 0.07);
     var classicBuoys = CLASSIC_BUOYS.map(function (b) {
-      return [Math.round(b[0] * W / 480), Math.round(b[1] * H / 300)];
+      var bx = b[0] * W / 480 + (rand() * 2 - 1) * jx;
+      var by = b[1] * H / 300 + (rand() * 2 - 1) * jy;
+      return [Math.round(Math.max(34, Math.min(W - 34, bx))),
+              Math.round(Math.max(40, Math.min(H - 40, by)))];
     });
+    for (var ci2 = classicBuoys.length - 1; ci2 > 0; ci2--) {
+      var cj = Math.floor(rand() * (ci2 + 1));
+      var ctmp = classicBuoys[ci2]; classicBuoys[ci2] = classicBuoys[cj]; classicBuoys[cj] = ctmp;
+    }
     var classicRocks = CLASSIC_ROCKS.slice(0, rockCount).map(function (r) {
-      return [Math.round(r[0] * W / 480), Math.round(r[1] * H / 300), r[2]];
+      var rx2 = r[0] * W / 480 + (rand() * 2 - 1) * jx * 1.6;
+      var ry2 = r[1] * H / 300 + (rand() * 2 - 1) * jy * 1.6;
+      return [Math.round(Math.max(40, Math.min(W - 40, rx2))),
+              Math.round(Math.max(40, Math.min(H - 40, ry2))),
+              11 + Math.round(rand() * 8)];
     });
     return { buoys: classicBuoys, rocks: classicRocks, length: courseLength(classicBuoys) };
   }
