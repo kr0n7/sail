@@ -277,6 +277,8 @@
   .end-ranking li.top2 { color: #e8eef7; }
   .end-ranking li.top3 { color: #e0a266; }
   .end-ranking li.me { color: #ffd23f; text-decoration: underline; text-underline-offset: 3px; }
+  /* Hundidos en rojo, también si es el jugador (conserva el subrayado). */
+  .end-ranking li.sunk { color: #ff6b6b; }
   /* ---------- entrega de premios: podio final ---------- */
   .overlay.podium { background: rgba(4, 12, 38, .94); overflow: hidden; overflow-y: auto; }
   .podium .trophy { width: 44px; height: 44px; margin-bottom: 2px; animation: trophy-bob 1.6s steps(2) infinite; }
@@ -323,6 +325,8 @@
   }
   .podium-rest li { white-space: nowrap; }
   .podium-rest li.me { color: #ffd23f; }
+  .podium-rest li.sunk { color: #ff6b6b; }
+  .podium-col.sunk .podium-name, .podium-col.sunk .podium-pts { color: #ff6b6b; }
   /* Trofeo Carabela de Plata: anuncio del premio y elección de la mejora
      gratuita cuando gana el jugador. */
   .podium-prize {
@@ -4988,7 +4992,8 @@
       var place = standings.indexOf(idx) + 1;
       var f = FLEET[idx];
       var wins = champWins[idx];
-      return '<div class="podium-col place' + place + (idx === selectedIdx ? " me" : "") + '">' +
+      return '<div class="podium-col place' + place + (idx === selectedIdx ? " me" : "") +
+        (isSunkIdx(idx) ? " sunk" : "") + '">' +
         '<div class="medal" aria-hidden="true">' + place + '</div>' +
         '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' +
         '<rect x="7" y="1" width="2" height="10" fill="#8a5a2b"/>' +
@@ -5007,7 +5012,8 @@
         '</div>';
     }).join("");
     document.getElementById("podiumRest").innerHTML = standings.slice(3).map(function (idx, i) {
-      return "<li" + (idx === selectedIdx ? ' class="me"' : "") + ">" +
+      var cls = (idx === selectedIdx ? "me" : "") + (isSunkIdx(idx) ? " sunk" : "");
+      return "<li" + (cls.trim() ? ' class="' + cls.trim() + '"' : "") + ">" +
         (i + 4) + "º " + FLEET[idx].label +
         (championshipStars(idx) ? " " + championshipStars(idx) : "") +
         " · " + champPoints[idx] + " PTS</li>";
@@ -5164,9 +5170,13 @@
         (i + 1) + " " + r.fleet.label + " · " + prog + " · " + champPoints[r.idx] + "p</li>";
     }).join("");
   }
+  function isSunkIdx(idx) {
+    return racers.some(function (r) { return r.idx === idx && r.sunk; });
+  }
   function renderEndRanking() {
     document.getElementById("endRanking").innerHTML = champStandings().map(function (idx, i) {
-      var cls = (i < 3 ? "top" + (i + 1) : "") + (idx === selectedIdx ? " me" : "");
+      var cls = (i < 3 ? "top" + (i + 1) : "") + (idx === selectedIdx ? " me" : "") +
+        (isSunkIdx(idx) ? " sunk" : "");
       return "<li" + (cls ? ' class="' + cls.trim() + '"' : "") + ">" +
         '<span class="rank-boat">' + (i + 1) + "º " + FLEET[idx].label + "</span>" +
         '<span class="rank-pts">' + champPoints[idx] +
