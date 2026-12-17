@@ -2347,23 +2347,23 @@
     font-size:clamp(8.5px,2.35vw,11px); line-height:1.75;
   }
 
-  /* ---------- semilla manual y enlace de revancha 17 dic ----------
-     Una sola fila compacta en selección de modo: etiqueta, campo
-     de seis dígitos y botón 1P, con el estado en una línea corta
-     debajo. Todo con minmax(0,1fr) y anchos cerrados para que
-     nada se salga en móvil, ni en vertical ni en apaisado. */
+  /* ---------- código MAPA y enlace de revancha 17 dic ----------
+     Una sola fila mínima en selección de modo: «MAPA:» y el
+     código de seis dígitos. Sin botón ni texto de estado: al
+     escribirlo queda listo para 1 jugador y Enter entra directo.
+     Ancho cerrado y minmax(0,1fr) para que nada se salga en
+     móvil, ni en vertical ni en apaisado. */
   .seed-row{
-    display:grid; grid-template-columns:auto minmax(0,1fr) auto;
-    align-items:center; gap:6px 8px;
-    width:min(640px,100%); margin-top:10px;
-    container-type:inline-size;
+    display:grid; grid-template-columns:auto minmax(0,1fr);
+    align-items:center; gap:8px;
+    width:min(340px,100%); margin-top:9px;
   }
   .seed-row label{
     font-size:11px; line-height:1.3; color:#ffd23f; white-space:nowrap;
     text-shadow:2px 2px 0 #040a20;
   }
   .seed-row input{
-    width:100%; min-width:0; height:46px; box-sizing:border-box;
+    width:100%; min-width:0; height:42px; box-sizing:border-box;
     border:3px solid #1d3f8f; border-radius:0; outline:none;
     background:#07122e; color:#fff; text-align:center;
     font-family:"Courier New",monospace; font-weight:700;
@@ -2375,50 +2375,23 @@
   }
   .seed-row input:focus{border-color:#ffd23f}
   .seed-row input[aria-invalid="true"]{border-color:#e63946}
-  .seed-row .seed-btn{
-    min-width:76px; height:46px; min-height:46px;
-    padding:6px 12px; font-size:12px; letter-spacing:0;
-    white-space:nowrap;
-  }
-  .seed-status{
-    grid-column:1 / -1; margin:0; min-height:15px;
-    font-family:"Courier New",monospace; font-weight:700;
-    font-size:12px; line-height:1.25; color:#a9ccff;
-    white-space:nowrap; overflow:hidden; text-overflow:clip;
-  }
-  .seed-status.ready{color:#7ee2a0}
-  .seed-status.invalid{color:#ff8a94}
   html.is-mobile #modeMenu .seed-row{
-    width:100%; margin-top:8px; gap:4px 7px;
+    width:min(320px,100%); margin-top:7px; gap:7px;
   }
   html.is-mobile #modeMenu .seed-row label{font-size:10px}
   html.is-mobile #modeMenu .seed-row input{
-    height:44px; font-size:18px; letter-spacing:3px; padding:4px 6px;
+    height:40px; font-size:18px; letter-spacing:3px; padding:4px 6px;
   }
-  html.is-mobile #modeMenu .seed-row .seed-btn{
-    min-width:68px; height:44px; min-height:44px;
-    padding:5px 9px; font-size:11px;
-  }
-  html.is-mobile #modeMenu .seed-status{font-size:11px; min-height:14px}
-  html.is-mobile.is-landscape #modeMenu .seed-row{margin-top:5px}
-  html.is-mobile.is-landscape #modeMenu .seed-row input,
-  html.is-mobile.is-landscape #modeMenu .seed-row .seed-btn{
-    height:38px; min-height:38px;
-  }
-  html.is-mobile.is-landscape #modeMenu .seed-status{
-    font-size:10.5px; min-height:13px;
-  }
-  html.is-mobile.is-landscape #modeMenu .seed-row{width:min(760px,100%)}
+  html.is-mobile.is-landscape #modeMenu .seed-row{margin-top:4px}
+  html.is-mobile.is-landscape #modeMenu .seed-row input{height:34px}
   /* Con el teclado abierto el viewport se encoge: la selección de
-     modo puede hacer scroll en vez de recortar la fila de semilla. */
+     modo puede hacer scroll en vez de recortar la fila MAPA. */
   html.is-mobile #modeMenu:focus-within{
     justify-content:flex-start; overflow-y:auto;
   }
   @media (max-width:340px){
-    .seed-row{gap:4px 6px}
+    .seed-row{gap:6px}
     .seed-row label{font-size:9px}
-    .seed-row .seed-btn{min-width:60px; padding-inline:7px}
-    .seed-status{font-size:10.5px}
   }
 
   /* ---------- panel fuera del campo 17 dic ----------
@@ -2491,11 +2464,7 @@
   html.is-mobile.is-landscape .ctl.turn,
   html.is-mobile .ctl.small{bottom:8px}
 
-  /* ---------- hall de la fama + semilla manual oculta 17 dic ----------
-     La semilla manual queda en el código para el futuro, pero fuera
-     de la interfaz: era ruido en selección de modo. El enlace
-     ?semilla= sigue precargando la revancha 1P. */
-  #modeMenu .seed-row{display:none !important}
+  /* ---------- hall de la fama 17 dic ---------- */
   #modeMenu #recordsLine{display:none}
   #modeMenu .mode-actions{
     display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
@@ -2660,8 +2629,23 @@
   }
   html.is-mobile #modeMenu .btn-row{margin-top:7px !important}
   html.is-mobile #modeMenu .btn-row .btn{height:44px; min-height:44px}
-  html.is-mobile.is-landscape #modeMenu .mode-btn{min-height:42px}
-  html.is-mobile.is-landscape #modeMenu .btn-row .btn{height:40px; min-height:40px}
+  /* Apaisado con fila MAPA: un punto más compacto para que los
+     seis modos, el código y VOLVER/INSTRUCCIONES sigan enteros
+     en pantalla sin scroll. */
+  html.is-mobile.is-landscape #modeMenu h1{margin-bottom:2px}
+  html.is-mobile.is-landscape #modeMenu .pick{margin-bottom:2px}
+  html.is-mobile.is-landscape #modeMenu .mode-btns{gap:3px}
+  html.is-mobile.is-landscape #modeMenu .mode-btn{
+    min-height:38px; padding-top:3px; padding-bottom:3px;
+  }
+  html.is-mobile.is-landscape #modeMenu .mode-btn .mode-title{
+    font-size:13px; line-height:1.2;
+  }
+  html.is-mobile.is-landscape #modeMenu .mode-btn .mode-desc{
+    font-size:11px; line-height:1.25;
+  }
+  html.is-mobile.is-landscape #modeMenu .btn-row{margin-top:5px !important}
+  html.is-mobile.is-landscape #modeMenu .btn-row .btn{height:38px; min-height:38px}
 
   /* ---------- botón largo 2P y «...» junto a la vela ----------
      El botón es flex en fila: las dos líneas de «SIGUIENTE:
@@ -2801,13 +2785,11 @@
           <span class="mode-desc">Récords, tiempos y flota</span>
         </button>
       </div>
-      <form class="seed-row" id="seedForm" autocomplete="off" novalidate hidden aria-hidden="true">
-        <label for="seedInput">SEMILLA</label>
-        <input id="seedInput" name="semilla" type="text" inputmode="numeric"
-          pattern="[0-9]{6}" maxlength="6" placeholder="6 DÍGITOS"
-          aria-describedby="seedStatus" aria-invalid="false">
-        <button class="btn go seed-btn" id="seedBtn" type="submit">▶ 1P</button>
-        <p class="seed-status" id="seedStatus" aria-live="polite">Revancha en 1P · vacío = azar</p>
+      <form class="seed-row" id="seedForm" autocomplete="off" novalidate>
+        <label for="seedInput">MAPA:</label>
+        <input id="seedInput" name="mapa" type="text" inputmode="numeric"
+          pattern="[0-9]{6}" maxlength="6" placeholder="CÓDIGO"
+          aria-label="Código de mapa" aria-invalid="false">
       </form>
       <div class="btn-row mode-actions" style="margin-top:14px">
         <button class="btn secondary back" id="modeHomeBtn">◀ VOLVER</button>
@@ -2960,8 +2942,10 @@
         barcos desbloqueados y estrellas.</p>
 
         <h3>COMPARTIR Y REVANCHA</h3>
-        <p>Cada mapa es distinto. Al acabar puedes <b>compartir</b> tu resultado con la
-        clasificación y un enlace de revancha: quien lo abra navegará el mismo mapa.</p>
+        <p>Cada regata lleva su código <b>MAPA</b>. Escríbelo en <b>MAPA:</b>, en la
+        selección de modo, y entra en <b>1 jugador</b> para repetirla. Al acabar puedes
+        <b>compartir</b> tu resultado con la clasificación y un enlace de revancha:
+        quien lo abra navegará el mismo mapa.</p>
 
         <h3>GUARDADO</h3>
         <p>Tu progreso se guarda <b>en este navegador</b>: mejoras, puntos, desbloqueos,
@@ -3298,9 +3282,10 @@
   var gameMode = "champ"; // single | duo | champ
   var selected2Idx = 3, pickFor = 1, boat2 = null, score2 = 0;
   var mapSeed = 0, rngState = 1;
-  /* Semilla de revancha: la escrita a mano o la que trae el enlace
-     ?semilla=NNNNNN queda pendiente y se aplica a la próxima regata
-     de 1 jugador. No se consume al generar el mapa de la selección
+  /* Código MAPA de revancha: el escrito a mano o el que trae el
+     enlace ?mapa=NNNNNN queda pendiente y se aplica a la próxima
+     regata de 1 jugador. Los enlaces antiguos ?semilla= siguen
+     funcionando. No se consume al generar el mapa de la selección
      de barco, porque pressStart vuelve a preparar la regata; se
      limpia al zarpar de verdad para que la siguiente salga al azar. */
   function parseSeedValue(value) {
@@ -3313,12 +3298,14 @@
   var seedUrlInvalid = false;
   function seedFromUrl() {
     try {
-      var raw = new URLSearchParams(window.location.search).get("semilla");
+      var params = new URLSearchParams(window.location.search);
+      var raw = params.get("mapa");
+      if (raw === null) raw = params.get("semilla");
       var seed = parseSeedValue(raw);
       seedUrlInvalid = raw !== null && !seed;
       return seed;
     } catch (e) {
-      var match = /[?&]semilla=(\d{6})(?:&|$)/.exec(window.location.search || "");
+      var match = /[?&](?:mapa|semilla)=(\d{6})(?:&|$)/.exec(window.location.search || "");
       return match ? parseSeedValue(match[1]) : null;
     }
   }
@@ -3327,15 +3314,15 @@
     try {
       var url = new URL(window.location.href);
       url.hash = "";
-      url.searchParams.set("semilla", String(seed));
+      url.searchParams.delete("semilla");
+      url.searchParams.set("mapa", String(seed));
       return url.toString();
     } catch (e) {
-      return "?semilla=" + seed;
+      return "?mapa=" + seed;
     }
   }
-  function refreshSeedUi(message, invalid) {
+  function refreshSeedUi(invalid) {
     var input = document.getElementById("seedInput");
-    var status = document.getElementById("seedStatus");
     var desc = document.getElementById("modeSingleDesc");
     if (input && document.activeElement !== input) {
       input.value = pendingSeed ? String(pendingSeed) : "";
@@ -3343,20 +3330,12 @@
     if (input) input.setAttribute("aria-invalid",
       invalid || seedUrlInvalid ? "true" : "false");
     if (desc) desc.textContent = pendingSeed
-      ? "Semilla " + pendingSeed + " lista"
-      : seedUrlInvalid ? "Semilla del enlace no válida"
+      ? "MAPA " + pendingSeed + " listo"
+      : invalid || seedUrlInvalid ? "MAPA no válido"
       : "Una regata contra la flota";
-    if (status) {
-      status.textContent = message || (pendingSeed
-        ? pendingSeed + " lista para tu próxima regata 1P"
-        : seedUrlInvalid ? "Semilla del enlace no válida"
-        : "Revancha en 1P · vacío = azar");
-      status.classList.toggle("ready", !!pendingSeed && !invalid);
-      status.classList.toggle("invalid", !!invalid || seedUrlInvalid);
-    }
   }
   function seedRand(seed) { rngState = seed >>> 0 || 1; }
-  function rand() { // mulberry32: mismo mapa para la misma semilla
+  function rand() { // mulberry32: mismo código, mismo mapa
     rngState = (rngState + 0x6D2B79F5) >>> 0;
     var t = rngState;
     t = Math.imul(t ^ (t >>> 15), t | 1);
@@ -3893,7 +3872,7 @@
   /* Compartir resultado: Web Share si el navegador lo ofrece; si no,
      copiar al portapapeles y avisar en la propia pantalla. La
      clasificación completa viaja en el propio texto y el enlace
-     lleva la semilla para reproducir mapa y parrilla en 1P. */
+     lleva el código MAPA para reproducir mapa y parrilla en 1P. */
   function buildShareText(o) {
     var lines = ["⛵ Sailmaniac — vela latina de 21 palmos"];
     if (o.final) {
@@ -3911,7 +3890,7 @@
           (row.delta === null || row.delta === undefined ? "" : " (+" + row.delta + ")"));
       });
     }
-    lines.push("Semilla del mapa: " + o.seed + " (misma semilla, mismo mapa y parrilla)");
+    lines.push("MAPA: " + o.seed);
     lines.push("Revancha en 1P: " + seedShareUrl(o.seed));
     return lines.join("\n");
   }
@@ -4377,7 +4356,7 @@
       });
     }
     // Número de rocas de este mapa (3 a 5), primera tirada de la
-    // semilla: misma semilla, mismo número y mismas posiciones.
+    // código MAPA: mismo código, mismo número y mismas posiciones.
     var rockCount = 3 + Math.floor(rand() * 3);
     var jitterX = (portrait ? 0.307 : 0.171) * W;
     var jitterY = (portrait ? 0.171 : 0.307) * H;
@@ -4488,9 +4467,9 @@
       return { buoys: buoys, rocks: rocks, length: courseLength(buoys) };
     }
     // Reserva: el mapa clásico reescalado, pero variado con la
-    // semilla (posiciones con jitter, orden barajado, rocas y radios
-    // propios) para que ni siquiera la reserva se repita entre
-    // regatas. Misma semilla, mismo mapa de reserva.
+    // código MAPA (posiciones con jitter, orden barajado, rocas y
+    // radios propios) para que ni siquiera la reserva se repita
+    // entre regatas. Mismo código, mismo mapa de reserva.
     var jx = Math.min(30, W * 0.07), jy = Math.min(30, H * 0.07);
     var classicBuoys = CLASSIC_BUOYS.map(function (b) {
       var bx = b[0] * W / 480 + (rand() * 2 - 1) * jx;
@@ -4547,8 +4526,8 @@
     // Parrilla sorteada entera en cada regata: los diez huecos de la
     // línea se barajan y se reparten a toda la flota, jugadores
     // incluidos; nadie tiene sitio fijo ni primera fila. El sorteo
-    // sale de la semilla del mapa con su propio generador, así la
-    // misma semilla reproduce mapa y parrilla aunque el menú llame
+    // sale del código MAPA con su propio generador, así el mismo
+    // código reproduce mapa y parrilla aunque el menú llame
     // a resetRace al cambiar de barco.
     var gridState = (mapSeed ^ 0x9E3779B9) >>> 0 || 1;
     function gridRand() { // mulberry32, como rand() pero aparte
@@ -4707,7 +4686,7 @@
     document.getElementById("taller").hidden = true;
     fitField(); // franjas visibles: el campo ya tiene su alto de regata
     // El mapa se generó con el campo a alto completo de menú; se
-    // regenera con la misma semilla sobre la geometría real de la
+    // regenera con el mismo código MAPA sobre la geometría real de la
     // regata (panel y clasificación fuera), sin comprimirlo.
     seedRand(mapSeed);
     var raceMap = generateMap();
@@ -4894,7 +4873,7 @@
       "🔧 Taller de " + boat.fleet.name + ": <b>+" + taller1 + " pts</b> (el barco tiene " + boatWallet(selectedIdx) + ")" +
       (boat2 ? " · J2 " + boat2.fleet.name + ": <b>" + myPos2 + "º</b>, 🔧 +" + taller2 + " pts" +
         (selected2Idx === selectedIdx ? " al mismo barco" : " (el barco tiene " + boatWallet(selected2Idx) + ")") : "") + "<br>" +
-      "Semilla del mapa: <b>" + mapSeed + "</b><br>" +
+      "MAPA: <b>" + mapSeed + "</b><br>" +
       (gameMode === "champ"
         ? "Siguiente: <b>REGATA " + (raceNumber + 1) + "/" + TOTAL_RACES + " · " + nextVenue.name + "</b>, mapa nuevo al azar"
         : "Mapa nuevo al azar en la siguiente regata") +
@@ -4948,7 +4927,7 @@
       champPoints[selectedIdx] + " PTS</b><br>" +
       "Puntos de juego totales: <b>" + fmtNum(champScore) + "</b> · Récord: <b>" + fmtNum(best) + "</b><br>" +
       "🔧 Taller de " + boat.fleet.name + ": el barco tiene <b>" + boatWallet(selectedIdx) +
-      " pts</b> · Semilla del último mapa: <b>" + mapSeed + "</b>" +
+      " pts</b> · MAPA: <b>" + mapSeed + "</b>" +
       unlockBannerHtml() + legendBannerHtml();
     // Anuncio del Trofeo Carabela de Plata y, si ganó el jugador, elección
     // de la mejora gratuita. Si sale del podio sin elegir, el premio
@@ -6187,7 +6166,7 @@
     ctx.fillText(cdTitle, W / 2, countdownTitleY);
     ctx.fillStyle = "#a9ccff";
     ctx.font = "10px 'Press Start 2P', monospace";
-    ctx.fillText(currentVenue.name + " · SEMILLA " + mapSeed, W / 2, countdownTitleY + 24);
+    ctx.fillText(currentVenue.name + " · MAPA " + mapSeed, W / 2, countdownTitleY + 24);
     ctx.fillStyle = "#ffd23f";
     ctx.font = "64px 'Press Start 2P', monospace";
     ctx.fillText(n > 0 ? String(n) : "¡VAMOS!", W / 2, H / 2 + 18);
@@ -6439,7 +6418,7 @@
     if (modeIndicator) modeIndicator.textContent = gameMode === "champ"
       ? modeLabelText(false)
       : "MODO · " + modeLabelText(false) +
-        (gameMode === "single" && pendingSeed ? " · SEMILLA " + pendingSeed : "");
+        (gameMode === "single" && pendingSeed ? " · MAPA " + pendingSeed : "");
     var menuHowto = document.getElementById("menuHowto");
     if (menuHowto) menuHowto.innerHTML = gameMode === "champ"
       ? "Trofeo Carabela de Plata: <b>10 regatas</b>, cada pantalla con un <b>mapa nuevo al azar</b> " +
@@ -6541,7 +6520,7 @@
             '<span class="hall-time">' + fmtTime(entry.time) + '</span>' +
             '<span class="hall-boat-name">' + boatName +
             (entry.pos ? ' · ' + entry.pos + 'º' : '') +
-            (entry.seed ? ' <span class="hall-seed">#' + entry.seed + '</span>' : '') +
+            (entry.seed ? ' <span class="hall-seed">MAPA ' + entry.seed + '</span>' : '') +
             '</span></li>';
         }).join("") + '</ol>'
       : '<p class="hall-empty">Aún sin tiempos. Termina una regata y entra en el hall.</p>';
@@ -6766,11 +6745,7 @@
     var clean = seedInput.value.replace(/\D/g, "").slice(0, 6);
     if (clean !== seedInput.value) seedInput.value = clean;
     pendingSeed = parseSeedValue(clean);
-    if (!clean) refreshSeedUi();
-    else if (pendingSeed) refreshSeedUi();
-    else refreshSeedUi(clean.length === 6
-      ? "Semilla de 100000 a 999999"
-      : "Escribe los 6 dígitos", true);
+    refreshSeedUi(!!clean && !pendingSeed);
   });
   document.getElementById("seedForm").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -6778,9 +6753,7 @@
     var seed = parseSeedValue(seedInput.value);
     if (!seed) {
       pendingSeed = null;
-      refreshSeedUi(seedInput.value.length === 6
-        ? "Semilla de 100000 a 999999"
-        : "Escribe los 6 dígitos", true);
+      refreshSeedUi(true);
       seedInput.focus();
       seedInput.select();
       beep(160, 0.12);
@@ -7164,7 +7137,7 @@
       target.tagName === "TEXTAREA" || target.tagName === "SELECT" ||
       target.isContentEditable);
     if (typing) {
-      // Escribir la semilla no debe disparar atajos de modo ni de
+      // Escribir el código MAPA no debe disparar atajos de modo ni de
       // regata; ENTER lo recoge el formulario y ESC sale del campo.
       if (k === "Escape") target.blur();
       return;
