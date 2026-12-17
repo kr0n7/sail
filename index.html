@@ -1839,6 +1839,87 @@
     color:#ffd23f; animation:blink 1s steps(2) infinite;
   }
   #modeMenu.keyboard-cursor .mode-btn.mode-selected .mode-desc{color:#fff}
+
+  /* ---------- móvil 17 dic (12): sin fantasmas, barras simétricas ----------
+     1. Caracteres por detrás: el overlay móvil era rgba .97 y el canvas
+     (nombres de la flota, boyas) asomaba entre tarjetas y botones.
+     En móvil todo menú es opaco sólido y el campo queda oculto de
+     verdad mientras haya un overlay abierto. */
+  html.is-mobile .overlay,
+  html.is-mobile .overlay.splash,
+  html.is-mobile .overlay.podium{background:#040c26}
+  html.is-mobile .stage:has(.overlay:not([hidden])) canvas{visibility:hidden}
+  html.is-mobile .stage:has(.overlay:not([hidden])) .compass{display:none !important}
+  /* 2. Barra inferior uniforme en todos los modos: misma altura,
+     columnas equilibradas y letra que cabe. Elección de barco tres
+     columnas iguales (antes 1.25/.65/1.2, ZARPAR enorme y MODO
+     apretado); fin y podio, principal a todo el ancho y resto 2x2;
+     pausa 2x2; modos dos iguales; taller e instrucciones, una. */
+  html.is-mobile #menu .btn-row,
+  html.is-mobile #modeMenu .btn-row,
+  html.is-mobile #taller .btn-row,
+  html.is-mobile #end .btn-row,
+  html.is-mobile #podium .btn-row,
+  html.is-mobile #pause .btn-row{
+    display:grid; gap:8px; align-items:stretch; flex-wrap:nowrap;
+  }
+  html.is-mobile #menu .btn-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+  html.is-mobile #modeMenu .btn-row{grid-template-columns:repeat(2,minmax(0,1fr)); width:100%}
+  html.is-mobile #taller .btn-row{grid-template-columns:minmax(0,1fr)}
+  html.is-mobile #end .btn-row,
+  html.is-mobile #podium .btn-row,
+  html.is-mobile #pause .btn-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.is-mobile #end .btn-row .btn:first-child,
+  html.is-mobile #podium .btn-row .btn:first-child{grid-column:1 / -1}
+  html.is-mobile #menu .btn-row .btn,
+  html.is-mobile #modeMenu .btn-row .btn,
+  html.is-mobile #taller .btn-row .btn,
+  html.is-mobile #end .btn-row .btn,
+  html.is-mobile #podium .btn-row .btn,
+  html.is-mobile #pause .btn-row .btn,
+  html.is-mobile .manual .manual-back .btn{
+    width:100%; min-width:0; height:48px; min-height:48px;
+    padding:6px 4px; font-size:11px; letter-spacing:0; line-height:1.25;
+    white-space:normal; overflow:hidden; text-overflow:ellipsis;
+    display:flex; align-items:center; justify-content:center; text-align:center;
+  }
+  html.is-mobile #menu #startBtn{font-size:12px}
+  html.is-mobile #menu #menuModeBtn,
+  html.is-mobile #menu #menuInstructionsBtn{font-size:10px; padding:6px 2px}
+  html.is-mobile #taller #tallerBackBtn{font-size:12px}
+  html.is-mobile .manual .manual-back{
+    display:grid; grid-template-columns:minmax(0,1fr); gap:8px;
+  }
+  /* 3. CONTINUAR CAMPEONATO sin guardado: visible pero desactivado.
+     Antes btn.hidden no ocultaba nada (.mode-btn display:flex gana al
+     [hidden] del navegador) y el botón se veía activo pero no hacía
+     nada al tocarlo. Ahora dice «Sin campeonato guardado» y no se
+     puede pulsar ni seleccionar con teclado. */
+  .mode-btn[hidden]{display:none !important}
+  .mode-btn:disabled{
+    background:#0a1738; border-color:#263b6b; color:#8fa8cf;
+    box-shadow:0 6px 0 #040a20; transform:none; cursor:not-allowed;
+  }
+  .mode-btn:disabled .mode-desc{color:#7d94bd}
+  .mode-btn:disabled:hover,
+  .mode-btn:disabled:focus-visible,
+  .mode-btn:disabled:active{
+    background:#0a1738; border-color:#263b6b; outline:none;
+    box-shadow:0 6px 0 #040a20; transform:none;
+  }
+  .mode-btn:disabled::before{color:transparent; animation:none}
+  html.is-mobile #modeMenu .mode-btn:disabled:active{
+    background:#0a1738; border-color:#263b6b;
+    box-shadow:0 6px 0 #040a20; transform:none;
+  }
+
+  /* Apaisado: CONTINUAR ahora siempre ocupa su fila; se compacta el
+     menú de modos para que INSTRUCCIONES siga dentro de pantalla. */
+  html.is-mobile.is-landscape #modeMenu .mode-btn{min-height:42px; padding-top:4px; padding-bottom:4px}
+  html.is-mobile.is-landscape #modeMenu .mode-btns{gap:4px}
+  html.is-mobile.is-landscape #modeMenu .pick{margin-bottom:4px}
+  html.is-mobile.is-landscape #modeMenu .btn-row .btn{height:40px; min-height:40px}
+  html.is-mobile.is-landscape #modeMenu .records-line{display:none}
 </style>
 </head>
 <body>
@@ -1942,9 +2023,9 @@
           <span class="mode-title">2 JUGADORES</span>
           <span class="mode-desc">Misma pantalla, mismo viento</span>
         </button>
-        <button class="mode-btn" id="continueChampBtn" hidden>
+        <button class="mode-btn" id="continueChampBtn" disabled aria-disabled="true">
           <span class="mode-title">CONTINUAR CAMPEONATO</span>
-          <span class="mode-desc" id="continueChampDesc">Retoma donde lo dejaste</span>
+          <span class="mode-desc" id="continueChampDesc">Sin campeonato guardado</span>
         </button>
         <button class="mode-btn" id="modeChampBtn">
           <span class="mode-title">CAMPEONATO · 10 REGATAS</span>
@@ -2477,15 +2558,17 @@
     var btn = document.getElementById("continueChampBtn");
     if (!btn) return null;
     var saved = loadSavedChamp();
-    var show = !!saved && (saved.raceNumber > 1 ||
-      saved.champPoints.some(function (n) { return n > 0; }));
-    btn.hidden = !show;
-    if (show) {
-      document.getElementById("continueChampDesc").textContent =
-        "Regata " + saved.raceNumber + "/" + TOTAL_RACES + " · " +
-        FLEET[saved.selectedIdx].name + " · " + saved.champPoints[saved.selectedIdx] + " PTS";
-    }
-    return show ? saved : null;
+    // Siempre visible: con guardado se puede continuar (también en la
+    // regata 1 recién empezada); sin guardado queda desactivado y lo
+    // dice, en vez de parecer activo y no hacer nada al tocarlo.
+    btn.hidden = false;
+    btn.disabled = !saved;
+    btn.setAttribute("aria-disabled", saved ? "false" : "true");
+    document.getElementById("continueChampDesc").textContent = saved ?
+      "Regata " + saved.raceNumber + "/" + TOTAL_RACES + " · " +
+      FLEET[saved.selectedIdx].name + " · " + saved.champPoints[saved.selectedIdx] + " PTS" :
+      "Sin campeonato guardado";
+    return saved;
   }
   function continueChampionship() {
     var saved = loadSavedChamp();
@@ -4326,7 +4409,7 @@
       !document.documentElement.classList.contains("is-touch"));
   }
   function visibleModeBtns() {
-    return modeBtnEls.filter(function (el) { return el && !el.hidden; });
+    return modeBtnEls.filter(function (el) { return el && !el.hidden && !el.disabled; });
   }
   function clearModeSelection() {
     modeSelIdx = -1; modeKeyboardCursor = false;
@@ -4364,7 +4447,7 @@
     refreshModeSelection();
   }
   function activateModeEl(el) {
-    if (!el) return;
+    if (!el || el.disabled) return;
     if (el.id === "modeTallerBtn") openTaller("mode");
     else if (el.id === "continueChampBtn") continueChampionship();
     else chooseMode({ modeSingleBtn: "single", modeDuoBtn: "duo", modeChampBtn: "champ" }[el.id]);
