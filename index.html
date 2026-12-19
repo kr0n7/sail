@@ -385,12 +385,16 @@
     .prize-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .podium-prize { padding: 10px; }
   }
-  /* Vela dorada permanente del campeón en la selección: el patrón y
-     el acento propios se conservan sobre el oro. */
-  .boat-opt.champion .sail-main { fill: #f7c948; }
-  .boat-opt.champion { border-color: #c9a24d; }
-  /* Leyenda: franja plateada sobre la vela, también sobre la dorada
-     de campeón. Se gana con puntos de un barco ya completo. */
+  /* Velas de premio en las tarjetas: la plateada del campeón de la
+     Carabela y, por encima de ella, la dorada de los 500 puntos de
+     leyenda. El patrón y el acento propios se conservan sobre el
+     metal que luzca. */
+  .boat-opt.champion .sail-main { fill: #d7e0ec; }
+  .boat-opt.champion { border-color: #aebdd2; }
+  .boat-opt.gold .sail-main { fill: #f7c948; }
+  .boat-opt.gold { border-color: #c9a24d; }
+  /* Leyenda: franja plateada sobre la vela, sea del metal que sea.
+     Se gana con puntos de un barco ya completo. */
   .boat-opt .legend-stripe { display:none; fill:#e8eef7; stroke:#8fa3bf; stroke-width:.35; }
   .boat-opt.legend .legend-stripe { display:block; }
   .legend-notches { fill:none; stroke:#07122e; stroke-width:.42; stroke-linecap:round; }
@@ -407,7 +411,6 @@
   .boat-opt .unlock-hint { display: none; color: #ffd23f; font-size: 8px; line-height: 1.5; }
   .boat-opt.locked .unlock-hint { display: block; }
   .unlock-banner { color: #ffd23f; }
-  .boat-stars { color: #ffd23f; }
   .confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
   .confetti span {
     position: absolute; top: -14px; width: 7px; height: 11px;
@@ -2639,7 +2642,6 @@
   .hall-times .hall-time{color:#fff; white-space:nowrap}
   .hall-times .hall-seed{color:#a9ccff; white-space:nowrap}
   .hall-boat-name{min-width:0; color:#fff; overflow-wrap:anywhere}
-  .hall-boat-name .hall-stars{color:#ffd23f}
   .hall-boat-name .hall-medals{white-space:nowrap}
   .hall-legend{display:block;color:#e8eef7}
   .hall-diver{color:#7fd4ff; white-space:nowrap}
@@ -3061,7 +3063,7 @@
       <button class="press-start" id="pressStartBtn"><span class="blink">▶ PRESS START</span></button>
       <p class="splash-hint">1P · 2P · CARABELA DE PLATA · TALLER RPG</p>
       <p class="splash-secret" id="splashSecret" aria-hidden="true">...</p>
-      <p class="splash-version" aria-label="Versión 1.2.0">v1.2.0</p>
+      <p class="splash-version" aria-label="Versión 1.2.1">v1.2.1</p>
     </div>
 
     <div class="overlay" id="modeMenu" hidden>
@@ -3313,13 +3315,14 @@
         por <b>10, 20 y 30</b> puntos. Las mejoras son del barco y se conservan en todos los modos.
         Ojo: si chetas mucho un barco, luego correrá contra ti con esas mejoras, y ganarle
         con otro será el verdadero desafío.</p>
-        <p>Con el barco a tope, los puntos siguen sumando. Al reunir <b>100</b>, gana la
+        <p>Con el barco a tope, los puntos siguen sumando hacia sus velas grandes.
+        Al reunir <b>500</b>, la vela se vuelve <b>dorada</b>. Al reunir <b>1000</b>, gana la
         <b>◆ leyenda</b>: una franja plateada permanente en la vela. Cada <b>250</b> puntos
         más, una muesca nueva en la franja.</p>
 
         <h3>CARABELA Y HALL DE LA FAMA</h3>
         <p>En la Carabela sumas puntos por puesto en cada regata. El campeón se lleva
-        <b>vela dorada</b>, una <b>estrella ★</b> y <b>+1 nivel de taller gratis</b> para su barco.
+        <b>vela plateada</b>, una <b>estrella ★</b> y <b>+1 nivel de taller gratis</b> para su barco.
         El <b>2º</b> gana una <b>medalla de plata 🥈</b> permanente y el <b>3º</b> una
         <b>de bronce 🥉</b>, acumulables por barco en el hall, sin ventaja mecánica.</p>
         <p>En el <b>hall de la fama</b> están tus mejores tiempos, victorias, podios, puntos,
@@ -3348,13 +3351,7 @@
           </li>
         </ul>
 
-        <h3>NOVEDADES</h3>
-        <p><b>v1.2.0</b> — Nuevo tablón 🗞 ESTADO DE LA FLOTA en el menú de modos: títulos, ausencias y tiempo de la última regata, parejas de pique, histórico y el bar del club. Los títulos de la flota (buzo oficial, el pirata, el martillo, el eterno segundo, el farolillo rojo, el fantasma) ya no se ganan para siempre: los ostenta el barco que más lleve y se los quita quien le supere. Taller en una sola pantalla, con botón de mejora en cada stat de cada barco. Estrellas de leyenda con número (3★) en vez de ristras de estrellas. Desbloqueos reequilibrados: los primeros piden un poco más y Quesos Pedro Díaz un poco menos. Más motivos de ausencia en la clasificación final.</p>
-        <p><b>v1.1.1</b> — Lista de cambios junto a la versión, aquí abajo.</p>
-        <p><b>v1.1.0</b> — La flota tiene memoria: si abordas fuerte o hundes a alguien, te guardan distancia. Rachas visibles, parejas de pique y ceremonia de podio en la Carabela. Tiempo al azar (sol, nublado, lluvia) y parrilla de 4 a 10 barcos: quien no sale, 0 puntos y su motivo en la clasificación; con menos de 4 se cancela. Al terminar, cada barco pone proa al sur, al bar. Medallas de plata y bronce permanentes para 2º y 3º de la Carabela, sin ventaja mecánica. La clasificación final siempre se simula hasta que llega o se hunde toda la flota.</p>
-        <p><b>v1.0.0</b> — Primera versión: Press Start, 1P/2P, Trofeo Carabela de Plata, taller RPG por barco, Hall de la Fama, mapas con código MAPA y flota de vela latina de Santa Lucía.</p>
-
-        <p class="manual-version">SAILMANIAC · v1.2.0</p>
+        <p class="manual-version">SAILMANIAC · v1.2.1</p>
 
         <div class="manual-back"><button class="btn secondary back" id="instructionsBackBtn">◀ VOLVER</button></div>
       </div>
@@ -3756,11 +3753,15 @@
     { key: "casco", stat: "cas", name: "CASCO", desc: "+25 integridad y menos daño por nivel" }
   ];
   var UP_COST = [10, 20, 30];
-  // Leyenda: 100 puntos de taller reunidos con el barco ya completo
-  // (unas 9 victorias o 17 regatas medias a tope). Marca permanente.
-  // Los puntos sobrantes siguen sumando sin techo: cada 250 extra
-  // sobre esos 100 añade una muesca a la franja plateada.
-  var LEGEND_POINTS = 100;
+  // Economía de vela y leyenda (v1.2.1): los puntos de taller
+  // reunidos con el barco ya completo empujan dos escalones de vela.
+  // A los 500, la vela dorada; a los 1000, el trofeo LEYENDA
+  // permanente (la franja plateada). Los puntos sobrantes siguen
+  // sumando sin techo: cada 250 extra sobre los 1000 añade una
+  // muesca a la franja. La vela plateada es otra cosa: el premio
+  // del campeón de la Carabela (ver awardChampionshipPrize).
+  var GOLD_POINTS = 500;
+  var LEGEND_POINTS = 1000;
   var LEGEND_NOTCH_POINTS = 250;
   // Puntos de taller por puesto, separados de los del campeonato:
   // ganar da para una mejora inicial y sobran 2; completar un barco
@@ -3794,10 +3795,15 @@
     var out = { version: 2, boatWallet: FLEET.map(function () { return 0; }),
                 upgrades: emptyUpgrades(),
                 // Trofeo Carabela de Plata por barco: campeonatos ganados
-                // (vela dorada permanente) y mejoras gratuitas aún sin
+                // (vela plateada de campeón) y mejoras gratuitas aún sin
                 // elegir cuando el campeón fue el jugador.
                 trophies: FLEET.map(function () { return 0; }),
                 pendingTrophyUpgrades: FLEET.map(function () { return 0; }),
+                // Vela dorada ya lucida: hasta la v1.2.0 era el premio
+                // del campeón y quien la tenía la conserva (migración
+                // en normalizeProfile); desde la v1.2.1 se gana a los
+                // GOLD_POINTS puntos de leyenda (syncLegend la marca).
+                goldSails: FLEET.map(function () { return false; }),
                 // Medallas permanentes por barco: 2º (plata) y 3º
                 // (bronce) de cada Carabela cerrada, también rivales.
                 // Solo honor en el hall: sin ventaja ni puntos.
@@ -3871,6 +3877,16 @@
     }
     if (Array.isArray(raw.trophies)) {
       FLEET.forEach(function (f, i) { out.trophies[i] = cleanCount(raw.trophies[i]); });
+    }
+    if (Array.isArray(raw.goldSails)) {
+      FLEET.forEach(function (f, i) { if (raw.goldSails[i]) out.goldSails[i] = true; });
+    } else {
+      // Migración v1.2.1: guardados anteriores no tienen el campo.
+      // Hasta la v1.2.0 la vela dorada era el premio del campeón:
+      // quien ya la lucía (trofeos > 0) la conserva tal cual.
+      FLEET.forEach(function (f, i) {
+        if (out.trophies[i] > 0) out.goldSails[i] = true;
+      });
     }
     if (Array.isArray(raw.pendingTrophyUpgrades)) {
       FLEET.forEach(function (f, i) {
@@ -3967,6 +3983,11 @@
           return { t: "duel", race: cleanCount(e.race), a: da, b: db,
                    hits: cleanCount(e.hits), winner: dw };
         }
+        if (e.t === "champ") {
+          var cw = okIdx(e.winner);
+          if (cw < 0) return null;
+          return { t: "champ", race: cleanCount(e.race), winner: cw };
+        }
         return null;
       }).filter(Boolean).slice(0, 20);
     }
@@ -4041,6 +4062,7 @@
       var u = out.upgrades[i];
       var maxed = u.vela + u.quilla + u.timon + u.casco >= 12;
       if (maxed) out.legendPoints[i] = Math.max(out.legendPoints[i], out.boatWallet[i]);
+      if (out.legendPoints[i] >= GOLD_POINTS) out.goldSails[i] = true;
       if (out.legendPoints[i] >= LEGEND_POINTS) out.legends[i] = true;
       // Muescas ya ganadas antes de existir el contador: se derivan
       // de los puntos guardados y quedan persistidas en el perfil.
@@ -4087,6 +4109,9 @@
   // estrella («7★»). Antes era una estrella por campeonato y con
   // barcos muy jugados la ristra se salía de la tarjeta y de la
   // pantalla (visto en la selección con un FLECHA de 3 campeonatos).
+  // Desde la v1.2.1 el conteo ya no va pegado al nombre en ninguna
+  // superficie: vive solo en la línea NV de las tarjetas (selección
+  // y taller) y en el registro del barco en el hall (🏆×N).
   function championshipStars(idx) {
     var n = trophyCount(idx);
     return n ? n + "★" : "";
@@ -4096,6 +4121,19 @@
   }
   function legendPoints(idx) { return profile.legendPoints[idx] || 0; }
   function isLegend(idx) { return !!profile.legends[idx]; }
+  // Escalones de vela (v1.2.1): la plateada es del campeón de la
+  // Carabela; la dorada, a los GOLD_POINTS puntos de leyenda o si
+  // ya se lucía de antes (goldSails, regla de abuelo). La dorada
+  // manda: un barco con las dos luce la dorada.
+  function hasGoldSail(idx) {
+    return !!((profile.goldSails && profile.goldSails[idx]) ||
+              legendPoints(idx) >= GOLD_POINTS);
+  }
+  function sailDisplayFill(idx) {
+    if (hasGoldSail(idx)) return "#f7c948";
+    if (trophyCount(idx) > 0) return "#d7e0ec";
+    return FLEET[idx].sail;
+  }
   // Muescas de la franja: una por cada 250 puntos extra sobre los
   // 100 de leyenda, sin techo. El contador guardado manda si es mayor
   // (marca permanente), los puntos mandan si han seguido sumando.
@@ -4110,8 +4148,15 @@
     return n <= 5 ? " " + "▮".repeat(n) : " ▮×" + n;
   }
   function legendNextNotchIn(idx) {
-    var extra = Math.max(0, legendPoints(idx) - LEGEND_POINTS);
-    return LEGEND_NOTCH_POINTS - (extra % LEGEND_NOTCH_POINTS);
+    // Puntos que faltan para la siguiente muesca: la primera cae a
+    // LEGEND_POINTS + LEGEND_NOTCH_POINTS y luego cada 250. Para un
+    // leyenda de abuelo (marca anterior a la v1.2.1 con menos de
+    // LEGEND_POINTS) la cuenta sale de la misma fórmula.
+    var pts = legendPoints(idx);
+    var next = LEGEND_POINTS +
+      (Math.floor(Math.max(0, pts - LEGEND_POINTS) / LEGEND_NOTCH_POINTS) + 1) *
+      LEGEND_NOTCH_POINTS;
+    return next - pts;
   }
   function isDiver(idx) { return !!(profile.divers && profile.divers[idx]); }
   /* Títulos tontos de acumulación: no se ganan para siempre como el
@@ -4196,6 +4241,11 @@
   function syncLegend(idx, announce) {
     if (boatMaxed(idx) && legendPoints(idx) < boatWallet(idx)) {
       profile.legendPoints[idx] = boatWallet(idx);
+    }
+    // Vela dorada a los GOLD_POINTS: marca permanente en cuanto el
+    // contador la cruza, como la de leyenda.
+    if (!profile.goldSails[idx] && legendPoints(idx) >= GOLD_POINTS) {
+      profile.goldSails[idx] = true;
     }
     var gained = false;
     if (!profile.legends[idx] && legendPoints(idx) >= LEGEND_POINTS) {
@@ -4324,7 +4374,7 @@
     return true;
   }
   /* Trofeo Carabela de Plata, una vez por campeonato terminado: el barco
-     ganador suma un trofeo y luce vela dorada permanente. Además se
+     ganador suma un trofeo y luce vela plateada permanente. Además se
      lleva +1 nivel de taller gratis: lo elige el jugador en el podio
      (o luego en el taller, queda pendiente en el perfil) y, si el
      campeón es un rival, se aplica solo a su punto más flojo.
@@ -4513,7 +4563,7 @@
     var lines = ["⛵ Sailmaniac — vela latina de 21 palmos"];
     if (o.final) {
       lines.push(o.boatName + ": " + o.pos + "º en la Carabela de Plata · " + o.points + " PTS" +
-        (o.trophy ? " · 🏆 Trofeo Carabela de Plata y vela dorada" : ""));
+        (o.trophy ? " · 🏆 Trofeo Carabela de Plata y vela plateada" : ""));
     } else {
       lines.push(o.boatName + ": " + o.pos + "º de " + o.total +
         (o.sunk ? " · Hundido" : o.time ? " · Tiempo " + o.time : " · Boyas " + o.buoys + " de 8"));
@@ -5613,6 +5663,13 @@
       holdersBefore[def.key] = profile.titleHolders[def.key];
     });
     var histNew = [];
+    // Ganar una Carabela también es hito del histórico del tablón:
+    // el conteo de campeonatos ya no va pegado al nombre, así que
+    // el registro guarda quién la ganó y en qué regata se cerró.
+    if (championshipPrize) {
+      histNew.push({ t: "champ", race: rec.races,
+                     winner: championshipPrize.winnerIdx });
+    }
     syncTitles().forEach(function (ch) {
       histNew.push({ t: "title", key: ch.key, from: holdersBefore[ch.key],
                      to: ch.holder, n: ch.count, race: rec.races });
@@ -5764,13 +5821,13 @@
         '<div class="medal" aria-hidden="true">' + place + '</div>' +
         '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' +
         '<rect x="7" y="1" width="2" height="10" fill="#8a5a2b"/>' +
-        '<path d="M9 2 L14 10 L9 10 Z" fill="' + (trophyCount(idx) ? "#f7c948" : f.sail) + '"/>' +
+        '<path d="M9 2 L14 10 L9 10 Z" fill="' + sailDisplayFill(idx) + '"/>' +
         (isLegend(idx) ? '<path d="M9 7.4 L12.6 10 L9 10 Z" fill="#e8eef7" stroke="#8fa3bf" stroke-width=".35"/>' +
           legendNotchSvg(idx) : '') +
         '<path d="M9 5 L12 10 L9 10 Z" fill="' + f.accent + '"/>' +
         '<path d="M7 4 L3 10 L7 10 Z" fill="' + f.accent + '"/>' +
         '<path d="M2 11 L14 11 L12 14 L4 14 Z" fill="' + f.hull + '"/></svg>' +
-        '<div class="podium-name">' + f.name + (championshipStars(idx) ? " " + championshipStars(idx) : "") +
+        '<div class="podium-name">' + f.name +
         (isLegend(idx) ? ' <span class="legend-mark">◆' + legendNotchMarks(idx) + '</span>' : '') + '</div>' +
         '<div class="podium-pts">' + champPoints[idx] + ' PTS</div>' +
         '<div class="podium-wins">' + (wins ? wins + (wins === 1 ? " VICTORIA" : " VICTORIAS") : "SIN VICTORIAS") +
@@ -5790,7 +5847,6 @@
       var cls = (idx === selectedIdx ? "me" : "") + (isSunkIdx(idx) ? " sunk" : "");
       return "<li" + (cls.trim() ? ' class="' + cls.trim() + '"' : "") + ">" +
         (i + 4) + "º " + FLEET[idx].label +
-        (championshipStars(idx) ? " " + championshipStars(idx) : "") +
         " · " + champPoints[idx] + " PTS</li>";
     }).join("");
     document.getElementById("podiumText").innerHTML =
@@ -5812,9 +5868,9 @@
     if (prize && prizeEl) {
       var winner = FLEET[prize.winnerIdx];
       var prizeHtml = '<span class="prize-title">🏆 TROFEO CARABELA DE PLATA · ' +
-        winner.name + " " + championshipStars(prize.winnerIdx) + "</span>" +
-        "<b>" + winner.name + "</b> se lleva la <b>vela dorada permanente</b> " +
-        "y una estrella por esta Carabela (" + prize.trophies + " en total). " +
+        winner.name + "</span>" +
+        "<b>" + winner.name + "</b> se lleva la <b>vela plateada permanente</b> " +
+        "y suma una Carabela más (" + prize.trophies + " en total). " +
         (prize.silverIdx !== null && prize.silverIdx !== undefined
           ? "🥈 <b>" + FLEET[prize.silverIdx].name + "</b> suma medalla de plata (" +
             prize.silverMedals + " en total) " : "") +
@@ -7135,9 +7191,9 @@
     ctx.beginPath(); ctx.moveTo(-3, -13); ctx.lineTo(10, 10); ctx.lineTo(0, 10); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = "rgba(4,10,32,0.85)"; ctx.lineWidth = 0.8; ctx.lineJoin = "round";
     ctx.beginPath(); ctx.moveTo(-3, -13); ctx.lineTo(10, 10); ctx.lineTo(-10, 10); ctx.closePath(); ctx.stroke();
-    // vela latina caída sobre el agua, entena cruzada; dorada si el
-    // barco ha ganado el Trofeo Carabela de Plata
-    ctx.fillStyle = trophyCount(r.idx) ? "#f7c948" : c.sail;
+    // vela latina caída sobre el agua, entena cruzada; del metal
+    // de su escalón (plateada de campeón, dorada a los 500)
+    ctx.fillStyle = sailDisplayFill(r.idx);
     ctx.beginPath();
     ctx.moveTo(-2, -10); ctx.lineTo(r.sinkSide * 19, 7); ctx.lineTo(r.sinkSide * 5, 11); ctx.lineTo(-6, 8);
     ctx.closePath(); ctx.fill();
@@ -7218,14 +7274,20 @@
     ctx.beginPath();
     ctx.moveTo(heelShift * 0.6, -13); ctx.lineTo(boom, 9); ctx.lineTo(0, 9);
     ctx.closePath(); ctx.clip();
-    // Vela dorada permanente del campeón, con su patrón y acento
-    // propios encima para que el barco siga reconociéndose.
-    ctx.fillStyle = trophyCount(r.idx) ? "#f7c948" : c.sail;
+    // Vela según su escalón (plateada de campeón, dorada a los 500
+    // puntos de leyenda), con su patrón y acento propios encima
+    // para que el barco siga reconociéndose.
+    ctx.fillStyle = sailDisplayFill(r.idx);
     ctx.fillRect(-18, -14, 36, 24);
-    if (trophyCount(r.idx)) {
+    if (hasGoldSail(r.idx)) {
       ctx.fillStyle = "rgba(255,243,196,0.55)";
       ctx.fillRect(-18, -14, 36, 5);
       ctx.fillStyle = "rgba(201,162,77,0.45)";
+      ctx.fillRect(-18, 5, 36, 5);
+    } else if (trophyCount(r.idx)) {
+      ctx.fillStyle = "rgba(255,255,255,0.55)";
+      ctx.fillRect(-18, -14, 36, 5);
+      ctx.fillStyle = "rgba(130,150,180,0.45)";
       ctx.fillRect(-18, 5, 36, 5);
     }
     ctx.fillStyle = c.accent;
@@ -7250,7 +7312,7 @@
     ctx.moveTo(heelShift * 0.6, -13); ctx.lineTo(boom * 0.55, 9); ctx.lineTo(0, 9);
     ctx.closePath(); ctx.fill();
     if (isLegend(r.idx)) {
-      // Franja plateada de leyenda sobre patrón y vela dorada, con
+      // Franja plateada de leyenda sobre patrón y vela, con
       // una muesca oscura por cada 250 puntos extra, repartidas por
       // el ancho visible de la vela (el recorte hace el resto).
       ctx.fillStyle = "#e8eef7"; ctx.fillRect(-18, 4, 36, 3);
@@ -7267,9 +7329,11 @@
     }
     ctx.restore();
     // borde de la vela latina y su entena, trazo limpio en grande;
-    // en el campeón, ribete dorado oscuro
-    ctx.strokeStyle = trophyCount(r.idx) ? "#8a5a2b" : "rgba(4,10,32,0.55)";
-    ctx.lineWidth = trophyCount(r.idx) ? 1.3 : 0.7; ctx.lineJoin = "round";
+    // ribete oscuro del metal que luzca (oro o plata de campeón)
+    ctx.strokeStyle = hasGoldSail(r.idx) ? "#8a5a2b"
+      : trophyCount(r.idx) ? "#5f7189" : "rgba(4,10,32,0.55)";
+    ctx.lineWidth = hasGoldSail(r.idx) ? 1.3 : trophyCount(r.idx) ? 1.1 : 0.7;
+    ctx.lineJoin = "round";
     ctx.beginPath();
     ctx.moveTo(heelShift * 0.6, -13); ctx.lineTo(boom, 9); ctx.lineTo(0, 9);
     ctx.closePath(); ctx.stroke();
@@ -7310,10 +7374,9 @@
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     racers.forEach(function (r) {
       if (r.gone) return; // ya está en el bar
-      // Campeonatos junto al nombre, en formato «N★».
-      var stars = championshipStars(r.idx);
+      // Nombre a secas sobre el barco: el conteo de Carabelas ya
+      // no va pegado al nombre (vive en la línea NV y en el hall).
       var label = (r.isPlayer ? "J1 " : r.isPlayer2 ? "J2 " : "") + r.fleet.label +
-        (stars ? " " + stars : "") +
         (isLegend(r.idx) ? " ◆" + legendNotchMarks(r.idx) : "") +
         (r.rivalHeat >= 0.5 ? " ⚔" : "");
       var half = ctx.measureText(label).width / 2;
@@ -7586,6 +7649,7 @@
     var skillDots = "●".repeat(dots) + "○".repeat(5 - dots);
     var stats = boatStatsHtml(i);
     return '<button class="boat-opt' + (trophyCount(i) ? " champion" : "") +
+      (hasGoldSail(i) ? " gold" : "") +
       (isLegend(i) ? " legend" : "") + '" data-boat="' + i + '" role="radio" aria-checked="false" ' +
       'aria-label="' + f.name + (f.year ? " (" + f.year + ")" : "") + '">' +
       '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' +
@@ -7596,8 +7660,7 @@
       '<path d="M9 5 L12 10 L9 10 Z" fill="' + f.accent + '"/>' +
       '<path d="M7 4 L3 10 L7 10 Z" fill="' + f.accent + '"/>' +
       '<path d="M2 11 L14 11 L12 14 L4 14 Z" fill="' + f.hull + '"/></svg>' +
-      '<span class="boat-name">' + f.name +
-      '<span class="boat-stars">' + (championshipStars(i) ? " " + championshipStars(i) : "") + '</span></span>' +
+      '<span class="boat-name">' + f.name + '</span>' +
       (f.year ? '<span class="year">' + f.year + '</span>' : '<span class="year">21 PALMOS</span>') +
       '<span class="skill" title="Pericia del rival en el juego">' + skillDots + '</span>' +
       '<span class="boat-stats">' + stats + '</span>' +
@@ -7638,9 +7701,8 @@
         : boatStatsHtml(i);
       var hintEl = el.querySelector(".unlock-hint");
       if (hintEl) hintEl.innerHTML = locked ? unlockHintText(i) : "";
-      var starsEl = el.querySelector(".boat-stars");
-      if (starsEl) starsEl.textContent = championshipStars(i) ? " " + championshipStars(i) : "";
       el.classList.toggle("champion", trophyCount(i) > 0);
+      el.classList.toggle("gold", hasGoldSail(i));
       el.classList.toggle("legend", isLegend(i));
       var notchEl = el.querySelector(".legend-notches");
       if (notchEl) notchEl.innerHTML = legendNotchSvg(i).replace(/^<g[^>]*>|<\/g>$/g, "");
@@ -7649,7 +7711,8 @@
         : FLEET[i].name + (locked ? ", bloqueado. " + unlockHintText(i).replace(/<br>/g, " ") :
           ", nivel " + boatLevel(i) + " de 12, " + boatWallet(i) +
           " puntos de taller del barco") +
-          (trophyCount(i) ? ", vela dorada, " + trophyCount(i) +
+          (trophyCount(i) ? ", " + (hasGoldSail(i) ? "vela dorada" : "vela plateada") +
+            ", " + trophyCount(i) +
             (trophyCount(i) === 1 ? " campeonato ganado" : " campeonatos ganados") : "") +
           (isLegend(i) ? ", leyenda con franja plateada en la vela" +
             (legendNotches(i) ? " y " + legendNotches(i) +
@@ -7688,7 +7751,7 @@
         "(boyas y rocas). Pasa las <b>8 boyas en orden</b>; cada boya suma <b>+6 segundos</b>. " +
         "Choques al casco: roca <b>-26</b>, barco <b>-8</b>, a 0 te hundes. Según tu puesto sumas <b>25-18-15-12-10-8-6-4-2-1</b> puntos " +
         "y se acumulan: al final, <b>podio para los tres primeros</b>: campeón con " +
-        "vela dorada, ★ y mejora gratis; 2º y 3º, medalla permanente en el hall."
+        "vela plateada, ★ y mejora gratis; 2º y 3º, medalla permanente en el hall."
       : gameMode === "duo"
       ? "<b>2 jugadores</b>, misma pantalla y mismo viento: cada uno elige barco y pasa las " +
         "<b>8 boyas en orden</b> contra ocho rivales. Cada boya suma <b>+6 segundos</b>; " +
@@ -7743,7 +7806,7 @@
       (profile.trophies.reduce(function (a, b) { return a + b; }, 0)
         ? "<br>🏆 Trofeos Carabela de Plata de la flota: <b>" +
           profile.trophies.reduce(function (a, b) { return a + b; }, 0) +
-          "</b> · una ★ y vela dorada por Carabela ganada" : "");
+          "</b> · una ★ y vela plateada por Carabela ganada" : "");
   }
 
   function hallCard(label, value, note) {
@@ -7797,10 +7860,8 @@
       '<ol class="hall-boats">' + boatDisplayOrder().map(function (idx) {
         var locked = !isUnlocked(idx);
         var secretLocked = locked && idx === SECRET_IDX;
-        var stars = championshipStars(idx);
         return '<li><span class="hall-boat-name">' +
           (secretLocked ? "?" : FLEET[idx].label) +
-          (stars ? ' <span class="hall-stars">' + stars + '</span>' : '') +
           (trophyCount(idx) ? ' 🏆×' + trophyCount(idx) : '') +
           (medalMarks(idx) ? ' <span class="hall-medals">' + medalMarks(idx) + '</span>' : '') +
           (!secretLocked ? titlesHeldBy(idx).map(function (def) {
@@ -7937,6 +7998,11 @@
     hist.forEach(function (e) {
       if (e.t === "duel" && skipDuel) { skipDuel = false; return; }
       if (e.t === "absent" && skipAbsent) { skipAbsent = false; return; }
+      if (e.t === "champ") {
+        items.push("<li>Regata " + e.race + ": 🏆 <b>" +
+          boatPublicName(e.winner) + "</b> gana la Carabela de Plata.</li>");
+        return;
+      }
       if (e.t === "title") {
         var def = titleDef(e.key);
         var label = def ? def.label : e.key;
@@ -8280,6 +8346,7 @@
       : isLegend(idx) ? '<span class="legend-mark">◆ LEYENDA' + legendNotchMarks(idx) + '</span>'
       : boatMaxed(idx) ? "◆ " + Math.min(legendPoints(idx), LEGEND_POINTS) + "/" + LEGEND_POINTS : "";
     return '<div class="boat-opt taller-card' + (trophyCount(idx) ? " champion" : "") +
+      (hasGoldSail(idx) ? " gold" : "") +
       (isLegend(idx) ? " legend" : "") + (locked ? " locked" : "") +
       (idx === SECRET_IDX ? " secret" : "") + '">' +
       '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' +
@@ -8291,8 +8358,7 @@
       '<path d="M9 5 L12 10 L9 10 Z" fill="' + f.accent + '"/>' +
       '<path d="M7 4 L3 10 L7 10 Z" fill="' + f.accent + '"/>' +
       '<path d="M2 11 L14 11 L12 14 L4 14 Z" fill="' + f.hull + '"/></svg>' +
-      '<span class="boat-name">' + (secretLocked ? "?" : f.name) +
-      '<span class="boat-stars">' + (secretLocked || !championshipStars(idx) ? "" : " " + championshipStars(idx)) + '</span></span>' +
+      '<span class="boat-name">' + (secretLocked ? "?" : f.name) + '</span>' +
       '<span class="year">' + (secretLocked ? "🔒" : (f.year || "21 PALMOS")) + '</span>' +
       '<div class="taller-stats">' + rows + '</div>' +
       '<span class="boat-nv">' + foot + '</span>' +
