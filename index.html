@@ -779,6 +779,11 @@
   }
   .boat-stats .bar { color:#ffd23f; font-size:15px; }
   .boat-stats .bar-up { color:#2ec45e; font-size:15px; }
+  /* La línea NV + puntos + campeonatos es la más ancha de la tarjeta:
+     en un barco a tope con puntos y «N★» se salía por los lados aun
+     con el formato compacto de estrellas. Va un cuerpo menor, como
+     el pie de las tarjetas del taller. */
+  .boat-stats .nv-line { font-size:11.5px; letter-spacing:0; }
   #menu .boat-opt.selected {
     border-color:#ffd23f; background:#7d1620;
     box-shadow:0 6px 0 #040a20, 0 0 0 3px #ffd23f;
@@ -837,6 +842,43 @@
   .up-buy:active:not(:disabled) { transform:translateY(3px); box-shadow:0 2px 0 #14532d; }
   .up-buy:disabled { background:#33415e; color:#a9bede; box-shadow:0 5px 0 #040a20; cursor:default; }
   #tallerBackBtn { font-size:clamp(15px,3.2vw,20px); padding:18px 40px; min-height:64px; }
+  /* Taller nuevo (dic 2026): rejilla de tarjetas con el aspecto de la
+     elección de barco (la tarjeta reutiliza .boat-opt), un botón
+     compacto de mejora por stat dentro de cada tarjeta y la
+     explicación de los stats en una leyenda fija debajo. */
+  .taller-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(258px,1fr));
+    gap:12px; width:min(1080px,100%); }
+  .taller-card { cursor:default; font-size:10.5px; }
+  .taller-stats { font-family:"Courier New",monospace; font-weight:700; color:#cfe4ff;
+    width:100%; display:flex; flex-direction:column; gap:5px; margin-top:2px; }
+  .tstat { display:flex; align-items:center; justify-content:space-between; gap:6px; min-width:0; }
+  .tstat-txt { font-size:13px; letter-spacing:.5px; white-space:nowrap; min-width:0; }
+  .tstat-txt .bar { color:#ffd23f; font-size:14px; }
+  .tstat-txt .bar-up { color:#2ec45e; font-size:14px; }
+  .tup { font-family:inherit; cursor:pointer; background:#2ec45e; color:#07122e;
+    border:3px solid #040a20; box-shadow:0 3px 0 #14532d; padding:5px 6px;
+    font-size:9px; line-height:1.25; min-width:54px; min-height:34px; flex-shrink:0; }
+  .tup:active:not(:disabled) { transform:translateY(2px); box-shadow:0 1px 0 #14532d; }
+  .tup:disabled { background:#33415e; color:#a9bede; box-shadow:0 3px 0 #040a20; cursor:default; }
+  .boat-nv { font-family:"Courier New",monospace; font-weight:700; font-size:11.5px;
+    color:#cfe4ff; letter-spacing:.5px; }
+  .boat-legend-line { font-size:9px; }
+  .taller-free { color:#ffd23f; font-size:8.5px; line-height:1.5; }
+  .taller-card.locked .taller-stats { filter:grayscale(.85); opacity:.55; }
+  .taller-legend { width:min(880px,100%); background:#0b1e4b; border:4px solid #1d3f8f;
+    box-shadow:0 6px 0 #040a20; padding:12px 16px; text-align:left; }
+  .taller-legend h4 { margin:0 0 8px; font-size:11px; color:#ffd23f; font-weight:normal; line-height:1.6; }
+  .taller-legend p { font-family:"Courier New",monospace; font-weight:700; margin:0 0 6px;
+    font-size:13.5px; line-height:1.45; color:#cfe4ff; }
+  .taller-legend p b { color:#fff; }
+  .taller-legend p:last-child { margin-bottom:0; }
+  html.is-mobile .taller-grid { grid-template-columns:1fr 1fr; gap:8px; width:100%; }
+  html.is-mobile .taller-card { font-size:9.5px; }
+  html.is-mobile .tstat-txt { font-size:10.5px; }
+  html.is-mobile .tstat-txt .bar, html.is-mobile .tstat-txt .bar-up { font-size:11px; }
+  html.is-mobile .tup { min-width:47px; min-height:32px; font-size:8px; padding:4px; }
+  html.is-mobile .boat-nv { font-size:10px; }
+  html.is-mobile .taller-legend p { font-size:12.5px; }
   /* Móvil: sigue grande; solo se recorta el adorno para que quepa */
   @media (max-width:640px) {
     #modeMenu h1 { font-size:24px; }
@@ -2601,6 +2643,92 @@
   .hall-boat-name .hall-medals{white-space:nowrap}
   .hall-legend{display:block;color:#e8eef7}
   .hall-diver{color:#7fd4ff; white-space:nowrap}
+  /* Títulos de acumulación del hall y pantalla ESTADO DE LA FLOTA:
+     listas de títulos con dueño, ausencias, histórico y ambiente. */
+  .hall-titles,.fleet-hist,.fleet-ambient{
+    list-style:none; margin:0; padding:0;
+    font-family:"Courier New",monospace; font-weight:700;
+    font-size:clamp(12px,3.4vw,14px); line-height:1.35;
+  }
+  .hall-titles li{
+    display:grid; align-items:center; gap:8px; min-width:0;
+    grid-template-columns:minmax(0,1fr) auto auto;
+    padding:7px 8px; background:#07122e; border:2px solid #1d3f8f;
+  }
+  .hall-titles li + li,.fleet-hist li + li,.fleet-ambient li + li{border-top:0}
+  .hall-title-name{color:#ffd23f; text-transform:uppercase; min-width:0; overflow-wrap:anywhere}
+  .hall-title-holder{color:#fff; white-space:nowrap}
+  .hall-title-holder.vacant{color:#8fa8c8; font-style:italic}
+  .hall-title-count{color:#a9ccff; white-space:nowrap; text-align:right}
+  .hall-titles-note{
+    color:#a9ccff; margin:2px 0 8px;
+    font-family:"Courier New",monospace; font-weight:700;
+    font-size:clamp(11px,3vw,12.5px); line-height:1.45;
+  }
+  .hall-title-chip{margin-left:2px}
+  #fleet{
+    --hall-pad-left:max(10px,env(safe-area-inset-left,0px));
+    --hall-pad-right:max(10px,env(safe-area-inset-right,0px));
+    flex-direction:column; align-items:center;
+    justify-content:flex-start; overflow:hidden;
+    padding:calc(12px + env(safe-area-inset-top,0px))
+      var(--hall-pad-right) 0 var(--hall-pad-left);
+  }
+  #fleet .hall-wrap{
+    flex:1 1 auto; flex-shrink:1; min-height:0;
+    width:min(680px,100%); overflow-y:auto; overflow-x:hidden;
+    overscroll-behavior:contain; scrollbar-width:thin;
+    padding:2px 2px 16px;
+  }
+  #fleet .hall-back{
+    position:static; flex:0 0 auto; align-self:stretch; z-index:9;
+    display:grid; grid-template-columns:minmax(0,1fr);
+    width:auto; margin:0 calc(-1 * var(--hall-pad-right)) 0
+      calc(-1 * var(--hall-pad-left));
+    padding:8px var(--hall-pad-right)
+      calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))
+      var(--hall-pad-left);
+    background:#040c26; border-top:3px solid #1d3f8f;
+    box-shadow:0 -10px 22px rgba(0,0,0,.55);
+  }
+  #fleet .hall-back .btn{
+    justify-self:center; width:min(680px,100%); min-width:0;
+    height:48px; min-height:48px; padding:6px 4px;
+    font-size:12px; letter-spacing:0; white-space:nowrap;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .fleet-absent li{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+  .fleet-reason{color:#a9ccff; text-align:right; overflow-wrap:anywhere}
+  .fleet-lines{
+    margin:0; padding:9px 8px; background:#07122e; border:2px solid #1d3f8f;
+    color:#e8eef7; font-family:"Courier New",monospace; font-weight:700;
+    font-size:clamp(12px,3.4vw,14px); line-height:1.55;
+  }
+  .fleet-lines b{color:#ffd23f}
+  .fleet-hist li,.fleet-ambient li{
+    padding:7px 8px; background:#07122e; border:2px solid #1d3f8f; color:#e8eef7;
+  }
+  .fleet-hist b{color:#ffd23f}
+  .fleet-ambient li{display:grid; grid-template-columns:24px minmax(0,1fr); gap:8px}
+  .fleet-ambient .amb-icon{text-align:center}
+  /* Tablón compacto y con cada categoría diferenciada por su banda:
+     cabeceras más bajas y de un color por sección, filas con menos
+     aire que en el hall. Solo dentro de #fleet. */
+  #fleet .hall-block{margin-top:12px}
+  #fleet .hall-block>h3{margin-bottom:6px; padding:4px 8px}
+  #fleet .fs-titles>h3{background:#ffd23f}
+  #fleet .fs-absent>h3{background:#7ee2a0}
+  #fleet .fs-weather>h3{background:#7fd4ff}
+  #fleet .fs-feuds>h3{background:#ff8a94}
+  #fleet .fs-history>h3{background:#a9ccff}
+  #fleet .fs-bar>h3{background:#ffb35c}
+  #fleet .hall-titles li,#fleet .hall-boats li,
+  #fleet .fleet-hist li,#fleet .fleet-ambient li{padding:5px 7px}
+  #fleet .fleet-lines{padding:6px 8px; line-height:1.45}
+  #fleet .hall-empty{padding:7px 8px}
+  /* Títulos en el tablón: versión resumida de la lista del hall. */
+  .fleet-titles{font-size:clamp(11px,3vw,12.5px)}
+  .fleet-titles li{padding:4px 7px}
   .hall-legend-progress{display:block;color:#a9ccff}
   .hall-boat-state{color:#7ee2a0; white-space:nowrap; text-align:right}
   .hall-boat-state.locked{color:#ff8a94}
@@ -2933,7 +3061,7 @@
       <button class="press-start" id="pressStartBtn"><span class="blink">▶ PRESS START</span></button>
       <p class="splash-hint">1P · 2P · CARABELA DE PLATA · TALLER RPG</p>
       <p class="splash-secret" id="splashSecret" aria-hidden="true">...</p>
-      <p class="splash-version" aria-label="Versión 1.1.1">v1.1.1</p>
+      <p class="splash-version" aria-label="Versión 1.2.0">v1.2.0</p>
     </div>
 
     <div class="overlay" id="modeMenu" hidden>
@@ -2964,6 +3092,10 @@
         <button class="mode-btn" id="hallBtn">
           <span class="mode-title">★ HALL DE LA FAMA</span>
           <span class="mode-desc">Récords, tiempos y flota</span>
+        </button>
+        <button class="mode-btn" id="fleetBtn">
+          <span class="mode-title">🗞 ESTADO DE LA FLOTA</span>
+          <span class="mode-desc">Trofeos, ausencias y el tablón del club</span>
         </button>
       </div>
       <form class="seed-row" id="seedForm" autocomplete="off" novalidate>
@@ -3005,6 +3137,11 @@
         <section class="hall-block" aria-labelledby="hallFleetTitle">
           <h3 id="hallFleetTitle">FLOTA</h3>
           <div class="hall-grid" id="hallFleet"></div>
+          <section class="hall-section" aria-labelledby="hallTitlesTitle">
+            <h3 id="hallTitlesTitle">TÍTULOS DE LA FLOTA</h3>
+            <p class="hall-titles-note">Van al barco que más lleva de cada cosa; si otro le supera, se los quita. No son para siempre.</p>
+            <div id="hallTitles"></div>
+          </section>
           <section class="hall-section" aria-labelledby="hallBoatsTitle">
             <h3 id="hallBoatsTitle">BARCOS</h3>
             <div id="hallBoats"></div>
@@ -3013,6 +3150,40 @@
       </div>
       <div class="btn-row hall-back">
         <button class="btn secondary back" id="hallBackBtn">◀ VOLVER</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="fleet" hidden>
+      <div class="hall-wrap">
+        <h2>🗞 ESTADO DE LA FLOTA</h2>
+        <p class="hall-sub" id="fleetWeek">El tablón del club</p>
+        <section class="hall-block fleet-sec fs-titles" aria-labelledby="fleetTitlesTitle">
+          <h3 id="fleetTitlesTitle">🏆 TROFEOS</h3>
+          <div id="fleetTitles"></div>
+        </section>
+        <section class="hall-block fleet-sec fs-absent" aria-labelledby="fleetAbsentTitle">
+          <h3 id="fleetAbsentTitle">🏁 ÚLTIMA REGATA</h3>
+          <div id="fleetAbsences"></div>
+        </section>
+        <section class="hall-block fleet-sec fs-weather" aria-labelledby="fleetWeatherTitle">
+          <h3 id="fleetWeatherTitle">🌦 EL TIEMPO</h3>
+          <div id="fleetWeather"></div>
+        </section>
+        <section class="hall-block fleet-sec fs-feuds" aria-labelledby="fleetFeudsTitle">
+          <h3 id="fleetFeudsTitle">⚔ PAREJAS DE PIQUE</h3>
+          <div id="fleetFeuds"></div>
+        </section>
+        <section class="hall-block fleet-sec fs-history" aria-labelledby="fleetHistoryTitle">
+          <h3 id="fleetHistoryTitle">📜 HISTÓRICO</h3>
+          <div id="fleetHistory"></div>
+        </section>
+        <section class="hall-block fleet-sec fs-bar" aria-labelledby="fleetBarTitle">
+          <h3 id="fleetBarTitle">🍺 EL BAR DEL CLUB</h3>
+          <div id="fleetBar"></div>
+        </section>
+      </div>
+      <div class="btn-row hall-back">
+        <button class="btn secondary back" id="fleetBackBtn">◀ VOLVER</button>
       </div>
     </div>
 
@@ -3178,11 +3349,12 @@
         </ul>
 
         <h3>NOVEDADES</h3>
+        <p><b>v1.2.0</b> — Nuevo tablón 🗞 ESTADO DE LA FLOTA en el menú de modos: títulos, ausencias y tiempo de la última regata, parejas de pique, histórico y el bar del club. Los títulos de la flota (buzo oficial, el pirata, el martillo, el eterno segundo, el farolillo rojo, el fantasma) ya no se ganan para siempre: los ostenta el barco que más lleve y se los quita quien le supere. Taller en una sola pantalla, con botón de mejora en cada stat de cada barco. Estrellas de leyenda con número (3★) en vez de ristras de estrellas. Desbloqueos reequilibrados: los primeros piden un poco más y Quesos Pedro Díaz un poco menos. Más motivos de ausencia en la clasificación final.</p>
         <p><b>v1.1.1</b> — Lista de cambios junto a la versión, aquí abajo.</p>
         <p><b>v1.1.0</b> — La flota tiene memoria: si abordas fuerte o hundes a alguien, te guardan distancia. Rachas visibles, parejas de pique y ceremonia de podio en la Carabela. Tiempo al azar (sol, nublado, lluvia) y parrilla de 4 a 10 barcos: quien no sale, 0 puntos y su motivo en la clasificación; con menos de 4 se cancela. Al terminar, cada barco pone proa al sur, al bar. Medallas de plata y bronce permanentes para 2º y 3º de la Carabela, sin ventaja mecánica. La clasificación final siempre se simula hasta que llega o se hunde toda la flota.</p>
         <p><b>v1.0.0</b> — Primera versión: Press Start, 1P/2P, Trofeo Carabela de Plata, taller RPG por barco, Hall de la Fama, mapas con código MAPA y flota de vela latina de Santa Lucía.</p>
 
-        <p class="manual-version">SAILMANIAC · v1.1.1</p>
+        <p class="manual-version">SAILMANIAC · v1.2.0</p>
 
         <div class="manual-back"><button class="btn secondary back" id="instructionsBackBtn">◀ VOLVER</button></div>
       </div>
@@ -3272,14 +3444,23 @@
       return ua - ub || UNLOCK_LADDER.indexOf(a) - UNLOCK_LADDER.indexOf(b);
     }).concat([SECRET_IDX]);
   }
+  /* Escalera reequilibrada (dic 2026): antes Tramontana caía con un
+     solo podio y Gavira con una sola victoria (podían salir sin
+     querer en la primera regata), y Quesos pedía ser campeón con 3
+     barcos, un muro. Ahora cada peldaño pide un poco más que el
+     anterior: podios y victorias sueltas abajo, resultados de
+     Carabela en medio, y Quesos baja a campeón con 2 barcos. El
+     secreto sigue siendo el último y el más duro: campeón con cada
+     uno de los diez. Subir una condición nunca re-bloquea un barco:
+     el perfil guarda los desbloqueos y checkUnlocks solo suma. */
   var UNLOCK_RULES = {
-    6: { stat: "podiums", need: 1, hint: "1 PODIO<br>REGATA" },          // Tramontana (8)
-    5: { stat: "wins", need: 1, hint: "GANA 1<br>REGATA" },                 // Gavira
-    2: { stat: "podiums", need: 3, hint: "3 PODIOS<br>REGATA" },           // Pinto
-    1: { stat: "wins", need: 3, hint: "GANA 3<br>REGATAS" },                 // Perla Negra
+    6: { stat: "podiums", need: 2, hint: "2 PODIOS<br>REGATA" },          // Tramontana (8)
+    5: { stat: "wins", need: 2, hint: "GANA 2<br>REGATAS" },                 // Gavira
+    2: { stat: "podiums", need: 5, hint: "5 PODIOS<br>REGATA" },           // Pinto
+    1: { stat: "wins", need: 4, hint: "GANA 4<br>REGATAS" },                 // Perla Negra
     4: { stat: "champPodiums", need: 1, hint: "PODIO<br>CAMPEON." },  // Gitano
     0: { stat: "champWins", need: 1, hint: "GANA 1<br>CAMPEON." },         // Flecha
-    9: { stat: "champWinBoats", need: 3, hint: "CAMPEÓN<br>3 BARCOS" } // Quesos Pedro Díaz
+    9: { stat: "champWinBoats", need: 2, hint: "CAMPEÓN<br>2 BARCOS" } // Quesos Pedro Díaz
   };
   // Vientos del Mediterráneo con su nombre local en el Mar Menor,
   // Cartagena y Levante, por sector de procedencia cada 45° desde el N:
@@ -3630,6 +3811,29 @@
                 // Buzo oficial: marca permanente del barco que se ha
                 // hundido tres veces en una misma Carabela.
                 divers: FLEET.map(function () { return false; }),
+                // Contadores de por vida por barco para los títulos
+                // de acumulación del hall (buzo, pirata, martillo...):
+                // se suman donde ya pasan las cosas (hundirse, daño
+                // de roca o de barco, puestos y ausencias de regata).
+                sinkTotal: FLEET.map(function () { return 0; }),
+                rockHits: FLEET.map(function () { return 0; }),
+                boatHits: FLEET.map(function () { return 0; }),
+                secondPlaces: FLEET.map(function () { return 0; }),
+                lastPlaces: FLEET.map(function () { return 0; }),
+                absences: FLEET.map(function () { return 0; }),
+                // Títulos de acumulación: los ostenta solo el barco
+                // que más lleva de cada cosa (-1 = vacante). Se
+                // recalculan con syncTitles() y solo cambian si otro
+                // barco supera en estricto al que los tiene.
+                titleHolders: { buzo: -1, pirata: -1, martillo: -1,
+                                segundo: -1, farolillo: -1, fantasma: -1 },
+                // Tablón de la flota: ausencias de la última regata
+                // disputada, tiempo que se corrió en ella e
+                // histórico acotado de hitos (títulos, ausencias y
+                // duelos de pique), escrito al cerrar cada regata.
+                lastAbsences: [],
+                lastWeather: null,
+                history: [],
                 // Desbloqueo: barcos elegibles, contadores de logros y
                 // campeonatos ganados por el jugador con cada barco
                 // (los trofeos cuentan también los de rivales; esto no).
@@ -3691,6 +3895,80 @@
     }
     if (Array.isArray(raw.divers)) {
       FLEET.forEach(function (f, i) { if (raw.divers[i]) out.divers[i] = true; });
+    }
+    // Contadores de títulos: perfiles anteriores no los tienen y
+    // quedan a cero, sin inventar nada.
+    ["sinkTotal", "rockHits", "boatHits", "secondPlaces", "lastPlaces",
+     "absences"].forEach(function (k) {
+      if (Array.isArray(raw[k])) {
+        FLEET.forEach(function (f, i) { out[k][i] = cleanCount(raw[k][i]); });
+      }
+    });
+    if (raw.titleHolders && typeof raw.titleHolders === "object") {
+      Object.keys(out.titleHolders).forEach(function (k) {
+        var v = Math.floor(Number(raw.titleHolders[k]));
+        out.titleHolders[k] = isFinite(v) && v >= 0 && v < FLEET.length ? v : -1;
+      });
+    }
+    // Migración del buzo: quien ya era buzo oficial se había hundido
+    // tres veces en una misma Carabela, así que su contador de por
+    // vida nace con ese mínimo sabido, ni uno más.
+    FLEET.forEach(function (f, i) {
+      if (out.divers[i] && out.sinkTotal[i] < 3) out.sinkTotal[i] = 3;
+    });
+    if (Array.isArray(raw.lastAbsences)) {
+      out.lastAbsences = raw.lastAbsences.map(function (a) {
+        if (!a || typeof a !== "object") return null;
+        var idx = Math.floor(Number(a.idx));
+        if (!isFinite(idx) || idx < 0 || idx >= FLEET.length) return null;
+        return { idx: idx, reason: typeof a.reason === "string" ? a.reason : "" };
+      }).filter(Boolean).slice(0, FLEET.length);
+    }
+    if (raw.lastWeather && typeof raw.lastWeather === "object" &&
+        ["sol", "nublado", "lluvia"].indexOf(raw.lastWeather.sky) >= 0) {
+      var lw = raw.lastWeather;
+      out.lastWeather = {
+        sky: lw.sky,
+        windName: typeof lw.windName === "string" ? lw.windName : "",
+        knots: cleanCount(lw.knots),
+        names: Array.isArray(lw.names)
+          ? lw.names.filter(function (n) { return typeof n === "string"; }).slice(0, 8) : [],
+        shift: Math.max(-360, Math.min(360, Math.floor(Number(lw.shift)) || 0)),
+        gust: Math.max(0, Math.min(1, Number(lw.gust) || 0)),
+        proj: Math.max(-90, Math.min(90, Math.floor(Number(lw.proj)) || 0)),
+        dk: lw.dk > 0 ? 1 : lw.dk < 0 ? -1 : 0
+      };
+    }
+    if (Array.isArray(raw.history)) {
+      out.history = raw.history.map(function (e) {
+        if (!e || typeof e !== "object") return null;
+        function okIdx(v) {
+          v = Math.floor(Number(v));
+          return isFinite(v) && v >= 0 && v < FLEET.length ? v : -1;
+        }
+        if (e.t === "title") {
+          var to = okIdx(e.to);
+          if (to < 0 || typeof e.key !== "string") return null;
+          return { t: "title", key: e.key, from: okIdx(e.from), to: to,
+                   n: cleanCount(e.n), race: cleanCount(e.race) };
+        }
+        if (e.t === "absent") {
+          var list = Array.isArray(e.list) ? e.list.map(function (a) {
+            if (!a || typeof a !== "object") return null;
+            var idx = okIdx(a.idx);
+            return idx < 0 ? null
+              : { idx: idx, reason: typeof a.reason === "string" ? a.reason : "" };
+          }).filter(Boolean) : [];
+          return list.length ? { t: "absent", race: cleanCount(e.race), list: list } : null;
+        }
+        if (e.t === "duel") {
+          var da = okIdx(e.a), db = okIdx(e.b), dw = okIdx(e.winner);
+          if (da < 0 || db < 0) return null;
+          return { t: "duel", race: cleanCount(e.race), a: da, b: db,
+                   hits: cleanCount(e.hits), winner: dw };
+        }
+        return null;
+      }).filter(Boolean).slice(0, 20);
     }
     if (Array.isArray(raw.unlocked)) {
       FLEET.forEach(function (f, i) { if (raw.unlocked[i]) out.unlocked[i] = true; });
@@ -3805,9 +4083,13 @@
     if (bronzeMedalCount(idx)) parts.push("🥉×" + bronzeMedalCount(idx));
     return parts.join(" ");
   }
-  // Una estrella por campeonato ganado, acumulable y permanente.
+  // Campeonatos ganados, acumulables y permanentes: número + una
+  // estrella («7★»). Antes era una estrella por campeonato y con
+  // barcos muy jugados la ristra se salía de la tarjeta y de la
+  // pantalla (visto en la selección con un FLECHA de 3 campeonatos).
   function championshipStars(idx) {
-    return "★".repeat(trophyCount(idx));
+    var n = trophyCount(idx);
+    return n ? n + "★" : "";
   }
   function boatMaxed(idx) {
     return boatLevel(idx) >= 12;
@@ -3832,6 +4114,83 @@
     return LEGEND_NOTCH_POINTS - (extra % LEGEND_NOTCH_POINTS);
   }
   function isDiver(idx) { return !!(profile.divers && profile.divers[idx]); }
+  /* Títulos tontos de acumulación: no se ganan para siempre como el
+     buzo de antes (al final lo tendría toda la flota); los ostenta
+     solo el barco que más lleva de cada cosa y se los quita quien
+     le supere en estricto. Con empate en lo alto, el que lo tiene
+     lo conserva. Cada título pide un mínimo para no irse con el
+     primero que pasa; el buzo conserva el suyo histórico: tres
+     hundimientos. Sin nadie en el mínimo, el título está vacante. */
+  var ACCUM_TITLES = [
+    { key: "buzo", label: "buzo oficial", stat: "sinkTotal", min: 3, unit: "hundimientos" },
+    { key: "pirata", label: "el pirata", stat: "boatHits", min: 5, unit: "abordajes" },
+    { key: "martillo", label: "el martillo", stat: "rockHits", min: 5, unit: "rocas golpeadas" },
+    { key: "segundo", label: "el eterno segundo", stat: "secondPlaces", min: 3, unit: "segundos puestos" },
+    { key: "farolillo", label: "el farolillo rojo", stat: "lastPlaces", min: 3, unit: "últimos puestos" },
+    { key: "fantasma", label: "el fantasma", stat: "absences", min: 3, unit: "ausencias" }
+  ];
+  var HISTORY_MAX = 20; // entradas del histórico del tablón
+  function titleDef(key) {
+    for (var i = 0; i < ACCUM_TITLES.length; i++) {
+      if (ACCUM_TITLES[i].key === key) return ACCUM_TITLES[i];
+    }
+    return null;
+  }
+  function titleCount(def, idx) { return (profile[def.stat] || [])[idx] || 0; }
+  function resolveTitleHolder(def) {
+    var holder = profile.titleHolders ? profile.titleHolders[def.key] : -1;
+    if (typeof holder !== "number" || holder < 0 || holder >= FLEET.length) holder = -1;
+    var best = -1, bestCount = 0;
+    FLEET.forEach(function (f, i) {
+      var c = titleCount(def, i);
+      if (c > bestCount) { bestCount = c; best = i; }
+    });
+    if (bestCount < def.min) return -1; // nadie llega: vacante
+    if (holder >= 0 && titleCount(def, holder) >= bestCount) return holder;
+    return best;
+  }
+  // Recalcula los dueños y devuelve los cambios a un dueño nuevo
+  // (para que el cierre de regata los apunte en el histórico).
+  function syncTitles() {
+    if (!profile.titleHolders) profile.titleHolders = {};
+    var changes = [];
+    ACCUM_TITLES.forEach(function (def) {
+      var h = resolveTitleHolder(def);
+      if (profile.titleHolders[def.key] !== h) {
+        profile.titleHolders[def.key] = h;
+        if (h >= 0) changes.push({ key: def.key, holder: h, count: titleCount(def, h) });
+      }
+    });
+    return changes;
+  }
+  function titlesHeldBy(idx) {
+    return ACCUM_TITLES.filter(function (def) {
+      return resolveTitleHolder(def) === idx;
+    });
+  }
+  // Nombre público de un barco: el secreto, mientras siga cerrado,
+  // es «?» en el hall y en el tablón, como en el resto del juego.
+  function boatPublicName(idx) {
+    return idx === SECRET_IDX && !isUnlocked(idx) ? "?" : FLEET[idx].label;
+  }
+  // Lista de títulos con dueño y cifra. La completa vive en el
+  // hall; el tablón pinta la resumida (compact): filas bajas y la
+  // vacante sin la coletilla de «nadie llega a N».
+  function accumTitlesHtml(compact) {
+    return '<ol class="hall-titles' + (compact ? " fleet-titles" : "") + '">' +
+      ACCUM_TITLES.map(function (def) {
+      var holder = profile.titleHolders ? profile.titleHolders[def.key] : -1;
+      var held = typeof holder === "number" && holder >= 0 && holder < FLEET.length;
+      return '<li><span class="hall-title-name">' + def.label + '</span>' +
+        (held
+          ? '<span class="hall-title-holder">' + boatPublicName(holder) + '</span>' +
+            '<span class="hall-title-count">' + titleCount(def, holder) + ' ' + def.unit + '</span>'
+          : '<span class="hall-title-holder vacant">vacante</span>' +
+            '<span class="hall-title-count">' +
+            (compact ? "mín. " + def.min : 'nadie llega a ' + def.min) + '</span>') +
+        '</li>';
+    }).join("") + '</ol>';
+  }
   var lastLegends = [];
   var lastLegendNotches = [];
   function syncLegend(idx, announce) {
@@ -4227,11 +4586,17 @@
   var ABSENT_REASONS = ["borrachera en el puerto", "resaca de campeonato",
     "palo roto", "vela rajada", "se durmió la siesta", "timón roto",
     "la tripulación, de boda", "fiesta en Santa Lucía",
-    "se le escapó el barco", "cumpleaños de la suegra"];
+    "se le escapó el barco", "cumpleaños de la suegra",
+    "se le enredó la red en la quilla", "plaga de medusas en el pantalán",
+    "el remolque, con la rueda pinchada", "está calafateando el casco",
+    "se fue a calar las redes", "le tocó cuidar a los nietos",
+    "el pantalán está en obras", "el Levante lo dejó en tierra",
+    "perdió la llave del candado", "se le partió el remo al salir"];
   var ABSENT_REASONS_SUNK = ["sigue achicando agua", "el casco aún gotea",
     "rescatando el palo del fondo", "secando la vela en el puerto",
     "el buzo aún busca el timón", "reparando el hundimiento",
-    "aún escupiendo agua del Mar Menor", "miedo escénico tras hundirse"];
+    "aún escupiendo agua del Mar Menor", "miedo escénico tras hundirse",
+    "el parche no aguantó", "aún le sale agua por las orejas"];
   var absentList = []; // {idx, reason, sunkPrev} de esta regata
   var lastSunkIdx = {}; // hundidos de la regata anterior
   var raceCancelled = false; // menos de 4 barcos presentados
@@ -4286,6 +4651,11 @@
   // cruzan el campo a favor de viento. Dentro de una, el barco corre
   // y escora más: se ven venir y se pueden buscar o evitar.
   var gustPatches = [], gustTimer = 3;
+  // Resumen del viento de la regata en curso para el tablón: de
+  // dónde salió la media, qué nombres ha tenido y cuánto han
+  // apretado las rachas. Se anota en updateWind sin tocar la
+  // simulación, y al cerrar la regata se guarda en el perfil.
+  var windStartFrom = 0, windNamesSeen = [], windGustMax = 0;
   var gull = null; // visita con cada racha o rolada; no toca nada
   var gullCooldown = 0, gullGustArmed = true, gullRefFrom = null;
 
@@ -5027,6 +5397,7 @@
       Math.round(16 + courseDifficulty * 0.034) + weather.time));
     score = 0; buoyIdx = 0; elapsed = 0;
     particles = []; wake = []; flash = 0; ironsTimer = 0; bumpNotices = []; sinkEndTimer = null;
+    windStartFrom = wind.meanFrom; windNamesSeen = [WINDS[wind.nameIdx]]; windGustMax = 0;
     gull = null; gullCooldown = 5; gullGustArmed = true; gullRefFrom = null;
     windStreaks = [];
     gustPatches = []; gustTimer = 4 + Math.random() * 3;
@@ -5158,6 +5529,13 @@
       champLastPos[r.idx] = i + 1;
       if (i === 0) champWins[r.idx]++;
       if (i < 3) champPodiums[r.idx]++;
+      // Puestos de por vida para los títulos del hall: los segundos
+      // del eterno segundo y los últimos del farolillo rojo, en
+      // cualquier modo y con la clasificación ya simulada entera.
+      if (i === 1) profile.secondPlaces[r.idx] = (profile.secondPlaces[r.idx] || 0) + 1;
+      if (i === order.length - 1 && order.length >= 4) {
+        profile.lastPlaces[r.idx] = (profile.lastPlaces[r.idx] || 0) + 1;
+      }
     });
     /* Ausentes: 0 puntos de campeonato y 0 de taller (el taller
        solo se reparte a los barcos presentados del jugador, más
@@ -5166,6 +5544,8 @@
     absentList.forEach(function (a) {
       lastRacePoints[a.idx] = 0;
       champLastPos[a.idx] = 99;
+      // Faltar también cuenta de por vida: para el fantasma.
+      profile.absences[a.idx] = (profile.absences[a.idx] || 0) + 1;
     });
     lastSunkIdx = {};
     racers.forEach(function (r) { if (r.sunk) lastSunkIdx[r.idx] = true; });
@@ -5222,6 +5602,64 @@
         profile.unlockStats.champWins++;
         profile.playerChampWins[selectedIdx]++;
       }
+    }
+    /* Tablón de la flota, al cerrar la regata: se recalculan los
+       títulos con los contadores ya actualizados, se guardan las
+       ausencias y el tiempo de esta regata, y el histórico apunta
+       los cambios de manos, el duelo de pique más caliente y las
+       faltas. Acotado a las últimas HISTORY_MAX entradas. */
+    var holdersBefore = {};
+    ACCUM_TITLES.forEach(function (def) {
+      holdersBefore[def.key] = profile.titleHolders[def.key];
+    });
+    var histNew = [];
+    syncTitles().forEach(function (ch) {
+      histNew.push({ t: "title", key: ch.key, from: holdersBefore[ch.key],
+                     to: ch.holder, n: ch.count, race: rec.races });
+    });
+    profile.lastAbsences = absentList.map(function (a) {
+      return { idx: a.idx, reason: a.reason };
+    });
+    if (absentList.length) {
+      histNew.push({ t: "absent", race: rec.races,
+        list: absentList.map(function (a) {
+          return { idx: a.idx, reason: a.reason };
+        }) });
+    }
+    profile.lastWeather = {
+      sky: weather.key,
+      windName: WINDS[wind.nameIdx],
+      knots: wind.displayKnots,
+      names: windNamesSeen.slice(),
+      shift: Math.round(signedDiff(wind.meanFrom, windStartFrom)),
+      gust: Math.round(windGustMax * 100) / 100,
+      proj: Math.round(wind.trend * 20),
+      dk: wind.targetKnots - wind.meanKnots > 0.8 ? 1
+        : wind.targetKnots - wind.meanKnots < -0.8 ? -1 : 0
+    };
+    // Duelo de pique más caliente de la regata: la pareja con más
+    // abordajes entre ellos (hacen falta al menos dos para que sea
+    // duelo y no un roce). El ganador es el que quedó delante en
+    // la clasificación final ya calculada.
+    var duelBest = null, duelSeen = [];
+    racers.forEach(function (r) {
+      if (!r.rivalRef || duelSeen.indexOf(r) >= 0) return;
+      duelSeen.push(r, r.rivalRef);
+      if ((r.rivalHits || 0) < 2) return;
+      if (!duelBest || r.rivalHits > duelBest.hits ||
+          (r.rivalHits === duelBest.hits && r.rivalHeat > duelBest.heat)) {
+        duelBest = { a: r, b: r.rivalRef, hits: r.rivalHits, heat: r.rivalHeat };
+      }
+    });
+    if (duelBest) {
+      var duelWinner = order.indexOf(duelBest.a) <= order.indexOf(duelBest.b)
+        ? duelBest.a : duelBest.b;
+      histNew.push({ t: "duel", race: rec.races, a: duelBest.a.idx,
+                     b: duelBest.b.idx, hits: duelBest.hits,
+                     winner: duelWinner.idx });
+    }
+    if (histNew.length) {
+      profile.history = histNew.concat(profile.history || []).slice(0, HISTORY_MAX);
     }
     checkUnlocks();
     saveProfile();
@@ -5638,6 +6076,11 @@
     if (Math.abs(wind.meanKnots - wind.displayKnots) > 0.9) {
       wind.displayKnots += wind.meanKnots > wind.displayKnots ? 1 : -1;
     }
+    // Anotación para el tablón: nombres por los que ha pasado la
+    // media sostenida y la racha más fuerte de la regata.
+    var seenName = WINDS[wind.nameIdx];
+    if (windNamesSeen[windNamesSeen.length - 1] !== seenName) windNamesSeen.push(seenName);
+    if ((wind.gustLevel || 0) > windGustMax) windGustMax = wind.gustLevel;
   }
 
 
@@ -6111,6 +6554,10 @@
     if (r.sunk) return;
     r.sunk = true; r.hull = 0; r.sinkTime = elapsed; r.sinkAnim = 0;
     r.sinkDist = racerDistToBuoy(r); // progreso logrado, antes de derivar
+    // Contador de por vida para el título de buzo, en cualquier
+    // modo: también cuentan los hundimientos de la simulación del
+    // final, que ya deciden la clasificación y la Carabela.
+    profile.sinkTotal[r.idx] = (profile.sinkTotal[r.idx] || 0) + 1;
     // Tres hundimientos en una misma Carabela y el hall lo recuerda
     // para siempre junto a su nombre. Sin anuncio en regata.
     if (gameMode === "champ") {
@@ -6134,6 +6581,11 @@
   function damageHull(r, amount, source) {
     if (!r || r.sunk || r.finished || state !== "playing") return 0;
     var dealt = hullDamageFor(r, amount);
+    // Los golpes cuentan para los títulos del hall: rocas para el
+    // martillo, abordajes para el pirata. Una vez por golpe: los
+    // llamantes ya llevan su propio enfriamiento entre impactos.
+    if (source === "rock") profile.rockHits[r.idx] = (profile.rockHits[r.idx] || 0) + 1;
+    else if (source === "boat") profile.boatHits[r.idx] = (profile.boatHits[r.idx] || 0) + 1;
     r.hull = Math.max(0, r.hull - dealt);
     if (!simulatingRaceEnd) bumpNotices.push({ x: r.x, y: r.y - 32, life: 1.15,
       text: (r.isPlayer2 ? "J2 " : r.isPlayer ? "J1 " : "") + "-" + dealt + " CASCO" });
@@ -6858,7 +7310,7 @@
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     racers.forEach(function (r) {
       if (r.gone) return; // ya está en el bar
-      // Una estrella junto al nombre por campeonato ganado.
+      // Campeonatos junto al nombre, en formato «N★».
       var stars = championshipStars(r.idx);
       var label = (r.isPlayer ? "J1 " : r.isPlayer2 ? "J2 " : "") + r.fleet.label +
         (stars ? " " + stars : "") +
@@ -7123,9 +7575,9 @@
            "<br>CEN " + bar(f.base.cen, up.quilla) +
            "<br>MAN " + bar(f.base.man, up.timon) +
            "<br>CAS " + bar(f.base.cas, up.casco) +
-           "<br>" + (i === SECRET_IDX && boatLevel(i) >= 12 ? "NV ★ PERFECTO" : "NV " + boatLevel(i) + "/12") +
+           "<br><span class=\"nv-line\">" + (i === SECRET_IDX && boatLevel(i) >= 12 ? "NV ★ PERFECTO" : "NV " + boatLevel(i) + "/12") +
            " · 🔧" + boatWallet(i) + "p" +
-           (championshipStars(i) ? " · " + championshipStars(i) : "") +
+           (championshipStars(i) ? " · " + championshipStars(i) : "") + "</span>" +
            (isLegend(i) ? '<br><span class="legend-mark">◆ LEYENDA' + legendNotchMarks(i) + '</span>'
              : boatMaxed(i) ? "<br>◆ " + Math.min(legendPoints(i), LEGEND_POINTS) + "/" + LEGEND_POINTS : "");
   }
@@ -7325,6 +7777,8 @@
         profile.legendNotches.reduce(function (a, b) { return a + b; }, 0) +
         " muescas · nivel máx. " + rec.maxLevel) +
       hallCard("TALLER FLOTA", fmtNum(workshopPoints), "pts entre barcos");
+    syncTitles();
+    document.getElementById("hallTitles").innerHTML = accumTitlesHtml();
     var timesEl = document.getElementById("hallTimes");
     timesEl.innerHTML = rec.bestTimes.length
       ? '<ol class="hall-times">' + rec.bestTimes.map(function (entry, i) {
@@ -7349,7 +7803,9 @@
           (stars ? ' <span class="hall-stars">' + stars + '</span>' : '') +
           (trophyCount(idx) ? ' 🏆×' + trophyCount(idx) : '') +
           (medalMarks(idx) ? ' <span class="hall-medals">' + medalMarks(idx) + '</span>' : '') +
-          (isDiver(idx) && !secretLocked ? ' <span class="hall-diver">buzo oficial</span>' : '') +
+          (!secretLocked ? titlesHeldBy(idx).map(function (def) {
+            return ' <span class="hall-diver hall-title-chip">' + def.label + '</span>';
+          }).join("") : '') +
           (isLegend(idx) ? '<span class="hall-legend">◆ LEYENDA' +
             legendNotchMarks(idx) + ' · ' + legendPoints(idx) + ' pts · próxima muesca en ' +
             legendNextNotchIn(idx) + '</span>'
@@ -7381,8 +7837,178 @@
     document.getElementById("hall").hidden = true;
     showModeMenu();
   }
+  /* ---------- ESTADO DE LA FLOTA: el tablón del club ----------
+     Datos reales del perfil (títulos, ausencias y tiempo de la
+     última regata, histórico), escritos al cerrar cada regata.
+     Lo único inventado es el bar, y va con semilla de semana ISO
+     para que el tablón sea el mismo toda la semana. */
+  var BAR_BEER = [
+    "Hay cerveza fría: el bar cumple.",
+    "Sin cerveza desde el jueves: se brinda con agua y mala cara.",
+    "La cerveza llega el viernes, dicen. Llevan tres viernes diciéndolo."
+  ];
+  var BAR_GIN = [
+    "Gin-tonics sin racionar: que aproveche.",
+    "Gin-tonics racionados: uno por patrón, y gracias.",
+    "Sin hielo: el gin-tonic va templado, como los ingleses."
+  ];
+  function isoWeekInfo() {
+    var d = new Date();
+    var date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    var dayNum = (date.getUTCDay() + 6) % 7; // lunes = 0
+    date.setUTCDate(date.getUTCDate() - dayNum + 3); // jueves de esta semana
+    var firstThu = new Date(Date.UTC(date.getUTCFullYear(), 0, 4));
+    var fDay = (firstThu.getUTCDay() + 6) % 7;
+    firstThu.setUTCDate(firstThu.getUTCDate() - fDay + 3);
+    return { year: date.getUTCFullYear(),
+             week: 1 + Math.round((date - firstThu) / 6048e5) };
+  }
+  function hashStr(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+    return h >>> 0;
+  }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function fleetWeatherHtml() {
+    var lw = profile.lastWeather;
+    if (!lw) {
+      return '<p class="hall-empty">Aún no se ha corrido ninguna regata: el parte del club está en blanco.</p>';
+    }
+    var sky = WEATHERS.filter(function (w) { return w.key === lw.sky; })[0] || WEATHERS[0];
+    var lines = [];
+    lines.push(sky.icon + " <b>" + sky.name + "</b> · Viento de <b>" + lw.windName +
+      "</b>, " + lw.knots + " kn, el de la última regata.");
+    var rol = lw.names.length > 1
+      ? "Roló por " + lw.names.join(" → ") + " (" +
+        (lw.shift > 0 ? "+" : "") + lw.shift + "° netos)"
+      : "Sin rolada: se mantuvo (" +
+        (lw.shift > 0 ? "+" : "") + lw.shift + "° netos)";
+    lines.push(rol + (lw.gust >= 0.45
+      ? " · Rachas de las que aprietan ⚡."
+      : " · Rachas suaves."));
+    lines.push("Previsión del panel al cerrar: " +
+      (Math.abs(lw.proj) < 4 ? "→ ESTABLE"
+        : (lw.proj > 0 ? "↻ ROLA +" : "↺ ROLA -") + Math.abs(lw.proj) + "°") +
+      (lw.dk > 0 ? " ▲ y subiendo" : lw.dk < 0 ? " ▼ y bajando" : "") + ".");
+    return '<p class="fleet-lines">' + lines.join("<br>") + "</p>";
+  }
+  // En el tablón, el barco secreto se enseña siempre como «?» en los
+  // duelos, esté desbloqueado o no: su pareja con el Pinto es
+  // «PINTO × ?» y no se nombra ni se explica en esta pantalla.
+  function duelPublicName(idx) {
+    return idx === SECRET_IDX ? "?" : boatPublicName(idx);
+  }
+  function fleetFeudsHtml() {
+    var lines = [];
+    lines.push("⚔ <b>PINTO × ?</b>: pareja de pique permanente.");
+    var duel = (profile.history || []).filter(function (e) { return e.t === "duel"; })[0];
+    if (duel) {
+      lines.push("Último duelo (regata " + duel.race + "): <b>" +
+        duelPublicName(duel.a) + " × " + duelPublicName(duel.b) + "</b>, " +
+        duel.hits + " abordajes; se lo llevó <b>" +
+        duelPublicName(duel.winner) + "</b>.");
+    } else {
+      lines.push("Sin duelos apuntados todavía: hacen falta dos abordajes " +
+        "entre la misma pareja en una regata.");
+    }
+    return '<p class="fleet-lines">' + lines.join("<br>") + "</p>";
+  }
+  function fleetHistoryHtml() {
+    var hist = profile.history || [];
+    if (!hist.length) {
+      return '<p class="hall-empty">Aún no ha pasado nada que contar. Corre una regata y vuelve al tablón.</p>';
+    }
+    /* Sin repetir lo que ya vive en su sección: el duelo más
+       reciente va en PAREJAS DE PIQUE y las ausencias de la última
+       regata en ÚLTIMA REGATA, así que aquí se saltan esas dos
+       entradas (las mismas, no las antiguas). El líder de ausencias
+       tampoco se cuenta aquí: es el dueño de «el fantasma», arriba
+       en TROFEOS. */
+    var skipDuel = true;
+    var skipAbsent = (profile.lastAbsences || []).length > 0;
+    var items = [];
+    hist.forEach(function (e) {
+      if (e.t === "duel" && skipDuel) { skipDuel = false; return; }
+      if (e.t === "absent" && skipAbsent) { skipAbsent = false; return; }
+      if (e.t === "title") {
+        var def = titleDef(e.key);
+        var label = def ? def.label : e.key;
+        var unit = def ? def.unit : "";
+        items.push("<li>Regata " + e.race + ": " + (e.from >= 0
+          ? "el título de <b>" + label + "</b> cambia de manos: de " +
+            boatPublicName(e.from) + " a <b>" + boatPublicName(e.to) +
+            "</b> (" + e.n + " " + unit + ")."
+          : "estreno de <b>" + label + "</b>: lo coge <b>" +
+            boatPublicName(e.to) + "</b> (" + e.n + " " + unit + ").") + "</li>");
+        return;
+      }
+      if (e.t === "duel") {
+        items.push("<li>Regata " + e.race + ": ⚔ <b>" + duelPublicName(e.a) +
+          " × " + duelPublicName(e.b) + "</b>, " + e.hits +
+          " abordajes entre ellos; se lo llevó <b>" +
+          duelPublicName(e.winner) + "</b>.</li>");
+        return;
+      }
+      var names = e.list.map(function (a) {
+        return boatPublicName(a.idx) + " (" + a.reason + ")";
+      }).join(", ");
+      items.push("<li>Regata " + e.race + ": faltaron " + names + ".</li>");
+    });
+    if (!items.length) {
+      return '<p class="hall-empty">Lo último está arriba, en sus secciones; aún no hay más que contar.</p>';
+    }
+    return '<ol class="fleet-hist">' + items.join("") + "</ol>";
+  }
+  function fleetBarHtml(wk) {
+    var rng = mulberry32(hashStr("sailmaniac-bar-" + wk.year + "-W" + wk.week));
+    var beer = BAR_BEER[Math.floor(rng() * BAR_BEER.length)];
+    var gin = BAR_GIN[Math.floor(rng() * BAR_GIN.length)];
+    return '<ol class="fleet-ambient">' +
+      '<li><span class="amb-icon">🍺</span><span>' + beer + "</span></li>" +
+      '<li><span class="amb-icon">🍸</span><span>' + gin + "</span></li></ol>";
+  }
+  function renderFleet() {
+    syncTitles();
+    var wk = isoWeekInfo();
+    document.getElementById("fleetWeek").textContent =
+      "El tablón del club · semana " + wk.week + " de " + wk.year +
+      " · Se actualiza al cerrar cada regata";
+    document.getElementById("fleetTitles").innerHTML = accumTitlesHtml(true);
+    var abs = profile.lastAbsences || [];
+    document.getElementById("fleetAbsences").innerHTML = abs.length
+      ? '<ol class="hall-boats fleet-absent">' + abs.map(function (a) {
+          return '<li><span class="hall-boat-name">' + boatPublicName(a.idx) +
+            '</span><span class="fleet-reason">' + a.reason + "</span></li>";
+        }).join("") + "</ol>"
+      : '<p class="hall-empty">Sin ausencias en la última regata: milagro en el pantalán.</p>';
+    document.getElementById("fleetWeather").innerHTML = fleetWeatherHtml();
+    document.getElementById("fleetFeuds").innerHTML = fleetFeudsHtml();
+    document.getElementById("fleetHistory").innerHTML = fleetHistoryHtml();
+    document.getElementById("fleetBar").innerHTML = fleetBarHtml(wk);
+  }
+  function openFleet() {
+    document.getElementById("modeMenu").hidden = true;
+    var el = document.getElementById("fleet");
+    renderFleet();
+    el.hidden = false; el.scrollTop = 0;
+    var wrap = el.querySelector(".hall-wrap");
+    if (wrap) wrap.scrollTop = 0;
+    state = "fleet";
+    clearInput(); updateHud(); startMusic();
+  }
+  function closeFleet() {
+    document.getElementById("fleet").hidden = true;
+    showModeMenu();
+  }
   function showModeMenu() {
-    ["menu", "end", "podium", "pause", "taller", "splash", "instructions", "hall"].forEach(function (id) {
+    ["menu", "end", "podium", "pause", "taller", "splash", "instructions", "hall", "fleet"].forEach(function (id) {
       document.getElementById(id).hidden = true;
     });
     document.getElementById("modeMenu").hidden = false;
@@ -7413,6 +8039,9 @@
   });
   document.getElementById("hallBackBtn").addEventListener("click", function (e) {
     e.currentTarget.blur(); closeHall();
+  });
+  document.getElementById("fleetBackBtn").addEventListener("click", function (e) {
+    e.currentTarget.blur(); closeFleet();
   });
   function dismissSplash() {
     if (state !== "splash") return;
@@ -7464,7 +8093,7 @@
   // Selección de modo visible: fondo rojo, borde amarillo y cursor ▶.
   // Se mueve con el ratón, el foco o ↑/↓; ENTER activa el marcado.
   // Por defecto, campeonato, como antes con ENTER.
-  var modeBtnEls = ["modeSingleBtn", "modeDuoBtn", "continueChampBtn", "modeChampBtn", "modeTallerBtn", "hallBtn"]
+  var modeBtnEls = ["modeSingleBtn", "modeDuoBtn", "continueChampBtn", "modeChampBtn", "modeTallerBtn", "hallBtn", "fleetBtn"]
     .map(function (id) { return document.getElementById(id); });
   var modeSelIdx = 3; // campeonato, como antes con ENTER (solo escritorio)
   var finePointerMq = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -7519,6 +8148,7 @@
     if (!el || el.disabled) return;
     if (el.id === "modeTallerBtn") openTaller("mode");
     else if (el.id === "hallBtn") openHall();
+    else if (el.id === "fleetBtn") openFleet();
     else if (el.id === "continueChampBtn") continueChampionship();
     else chooseMode({ modeSingleBtn: "single", modeDuoBtn: "duo", modeChampBtn: "champ" }[el.id]);
   }
@@ -7606,83 +8236,86 @@
     e.currentTarget.blur(); shareResult("podiumShareFeedback");
   });
   /* Taller: compra de mejoras del barco, con vuelta a la pantalla
-     desde la que se abrió (modo, fin de regata o podio). Desde modos
-     se elige cualquier barco de la flota; tras una regata en 2P se
-     muestran los barcos usados (uno solo si ambos llevaron el mismo). */
+     desde la que se abrió (modo, fin de regata o podio). Una sola
+     pantalla: la rejilla de barcos tal y como se ven al elegir
+     barco, cada stat con su botón de mejora dentro de la tarjeta
+     y la explicación de los stats debajo. Comprar actualiza las
+     tarjetas al momento, sin pantallas intermedias. */
   var tallerReturn = "mode";
   var tallerBoatIdx = 0;
-  function tallerBoatIndices() {
-    if (tallerReturn === "end" && gameMode === "duo") {
-      return selected2Idx === selectedIdx ? [selectedIdx] : [selectedIdx, selected2Idx];
-    }
-    return [tallerBoatIdx];
+  function tallerBarHtml(base, bonus) {
+    return '<span class="bar">' + "▮".repeat(base) + '</span>' +
+           '<span class="bar-up">' + "▮".repeat(bonus) + "</span>" +
+           "▯".repeat(6 - base - bonus) + " " + base + "+" + bonus + "/6";
+  }
+  function tallerCardHtml(idx) {
+    var f = FLEET[idx], up = profile.upgrades[idx];
+    var locked = !isUnlocked(idx);
+    var secretLocked = locked && idx === SECRET_IDX;
+    var freePrize = !locked && pendingTrophyUpgrades(idx) > 0;
+    var rows = UPGRADES.map(function (u) {
+      var lvl = up[u.key];
+      var label = u.stat.toUpperCase();
+      if (secretLocked) {
+        return '<div class="tstat"><span class="tstat-txt">' + label + ' ??????</span></div>';
+      }
+      var btn = "";
+      if (!locked) {
+        var maxed = lvl >= 3 || f.base[u.stat] + lvl >= 6;
+        var cost = maxed ? null : UP_COST[lvl];
+        var afford = !maxed && (freePrize || boatWallet(idx) >= cost);
+        btn = '<button class="tup" data-boat="' + idx + '" data-up="' + u.key + '"' +
+          (afford ? "" : " disabled") +
+          ' aria-label="Mejorar ' + u.name.toLowerCase() + ' de ' + f.name + '">' +
+          (maxed ? "MÁX" : freePrize ? "GRATIS" : "+" + cost + "p") + '</button>';
+      }
+      return '<div class="tstat"><span class="tstat-txt">' + label + " " +
+        tallerBarHtml(f.base[u.stat], lvl) + '</span>' + btn + '</div>';
+    }).join("");
+    var foot = secretLocked ? "NV ?/12"
+      : (idx === SECRET_IDX && boatLevel(idx) >= 12 ? "NV ★ PERFECTO" : "NV " + boatLevel(idx) + "/12") +
+        " · 🔧" + boatWallet(idx) + "p" +
+        (championshipStars(idx) ? " · " + championshipStars(idx) : "");
+    var legendLine = secretLocked ? ""
+      : isLegend(idx) ? '<span class="legend-mark">◆ LEYENDA' + legendNotchMarks(idx) + '</span>'
+      : boatMaxed(idx) ? "◆ " + Math.min(legendPoints(idx), LEGEND_POINTS) + "/" + LEGEND_POINTS : "";
+    return '<div class="boat-opt taller-card' + (trophyCount(idx) ? " champion" : "") +
+      (isLegend(idx) ? " legend" : "") + (locked ? " locked" : "") +
+      (idx === SECRET_IDX ? " secret" : "") + '">' +
+      '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' +
+      '<rect x="7" y="1" width="2" height="10" fill="#8a5a2b"/>' +
+      '<path class="sail-main" d="M9 2 L14 10 L9 10 Z" fill="' + f.sail + '"/>' +
+      '<path class="legend-stripe" d="M9 7.4 L12.6 10 L9 10 Z"/>' +
+      '<g class="legend-notches">' +
+        legendNotchSvg(idx).replace(/^<g[^>]*>|<\/g>$/g, "") + '</g>' +
+      '<path d="M9 5 L12 10 L9 10 Z" fill="' + f.accent + '"/>' +
+      '<path d="M7 4 L3 10 L7 10 Z" fill="' + f.accent + '"/>' +
+      '<path d="M2 11 L14 11 L12 14 L4 14 Z" fill="' + f.hull + '"/></svg>' +
+      '<span class="boat-name">' + (secretLocked ? "?" : f.name) +
+      '<span class="boat-stars">' + (secretLocked || !championshipStars(idx) ? "" : " " + championshipStars(idx)) + '</span></span>' +
+      '<span class="year">' + (secretLocked ? "🔒" : (f.year || "21 PALMOS")) + '</span>' +
+      '<div class="taller-stats">' + rows + '</div>' +
+      '<span class="boat-nv">' + foot + '</span>' +
+      (legendLine ? '<span class="boat-legend-line">' + legendLine + '</span>' : "") +
+      (freePrize ? '<span class="taller-free">🏆 MEJORA DE TROFEO GRATIS</span>' : "") +
+      '<span class="unlock-hint">' + (locked ? unlockHintText(idx) : "") + '</span>' +
+      '</div>';
+  }
+  function tallerLegendHtml() {
+    return '<div class="taller-legend"><h4>QUÉ HACE CADA MEJORA</h4>' +
+      UPGRADES.map(function (u) {
+        return '<p><b>' + u.stat.toUpperCase() + " · " + u.name + ":</b> " + u.desc + ".</p>";
+      }).join("") +
+      '<p>Cada nivel suma +1 al stat. Cuestan 10, 20 y 30 puntos según el nivel, y se pagan con los puntos de ese barco.</p></div>';
   }
   function renderTaller() {
-    var indices = tallerBoatIndices();
-    var picker = "";
-    if (indices.length === 1 && tallerReturn !== "end") {
-      picker = '<div class="taller-boat-picker" role="group" aria-label="Barco a mejorar">' +
-        boatDisplayOrder().map(function (i) {
-          var f = FLEET[i];
-          if (!isUnlocked(i)) {
-            return '<button class="taller-boat-chip" disabled>' +
-              (i === SECRET_IDX ? "?" : f.label) + '<br>🔒</button>';
-          }
-          return '<button class="taller-boat-chip' + (i === tallerBoatIdx ? " active" : "") +
-            '" data-taller-boat="' + i + '">' + f.label +
-            (championshipStars(i) ? " " + championshipStars(i) : "") +
-            (isLegend(i) ? " ◆" + legendNotchMarks(i) : "") +
-            '<br>' + (i === SECRET_IDX && boatLevel(i) >= 12 ? "PERFECTO" : "NIVEL " + boatLevel(i)) +
-            ' · 🔧 ' + boatWallet(i) + '</button>';
-        }).join("") + '</div>';
-    }
-    document.getElementById("tallerCols").innerHTML = picker + indices.map(function (idx) {
-      var f = FLEET[idx], up = profile.upgrades[idx];
-      var freePrize = pendingTrophyUpgrades(idx) > 0;
-      var rows = UPGRADES.map(function (u) {
-        var lvl = up[u.key], perfect = f.base[u.stat] + lvl >= 6,
-            maxed = lvl >= 3 || perfect, cost = maxed ? null : UP_COST[lvl];
-        var afford = !maxed && (freePrize || boatWallet(idx) >= cost);
-        return '<div class="up-row"><div class="up-info"><b>' + u.name + '</b>' +
-          '<span class="up-pips" aria-label="Nivel ' + lvl + ' de 3">' +
-          "●".repeat(lvl) + "○".repeat(3 - lvl) + '</span>' +
-           '<span class="up-desc">' + u.desc + (u.stat ? ' · ' + u.stat.toUpperCase() + ' ' + f.base[u.stat] + '+' + lvl + '/6' : '') +
-           (u.key === "casco" ? ' · integridad ' + maxHullFor(f, up) : '') + '</span></div>' +
-          '<button class="up-buy" data-boat="' + idx + '" data-up="' + u.key + '"' +
-          (afford ? "" : " disabled") + '>' +
-          (perfect ? 'PERFECTO<span class="up-cost">★</span>'
-                 : maxed ? 'MÁXIMO<span class="up-cost">●●●</span>'
-                 : freePrize ? 'PREMIO 🏆<span class="up-cost">GRATIS</span>'
-                 : (afford ? "MEJORAR" : "SIN PUNTOS") +
-                   '<span class="up-cost">🔧 ' + cost + ' PTS</span>') +
-          '</button></div>';
-      }).join("");
-      var who = tallerReturn === "end" && gameMode === "duo"
-        ? (selected2Idx === selectedIdx ? "J1+J2 · " : (idx === selectedIdx ? "J1 · " : "J2 · ")) : "";
-      return '<div class="taller-col"><h3>' + who + f.name +
-        (championshipStars(idx) ? " " + championshipStars(idx) : "") +
-        (isLegend(idx) ? ' <span class="legend-mark">◆' + legendNotchMarks(idx) + '</span>' : "") +
-        ' · NIVEL ' + boatLevel(idx) + '/12</h3>' +
-        '<div class="taller-wallet">🔧 ' + boatWallet(idx) + ' puntos de taller de ' + f.name +
-        (trophyCount(idx) ? '<br>🏆 Trofeo Carabela de Plata ×' + trophyCount(idx) +
-          ' · vela dorada ' + championshipStars(idx) : "") +
-        (isLegend(idx) ? '<br><span class="legend-mark">◆ Leyenda:</span> franja plateada permanente' +
-          (legendNotches(idx) ? ' con ' + legendNotches(idx) +
-            (legendNotches(idx) === 1 ? ' muesca' : ' muescas') : '') +
-          '. Los puntos siguen sumando: siguiente muesca en ' + legendNextNotchIn(idx) + ' pts.'
-          : boatMaxed(idx) ? '<br>◆ Leyenda: ' + Math.min(legendPoints(idx), LEGEND_POINTS) +
-            '/' + LEGEND_POINTS + ' puntos con el barco completo; los puntos siguen contando.' : "") +
-        (freePrize ? '<br>🏆 Mejora gratuita de trofeo pendiente: elige una, no cuesta puntos.' : "") +
-        '</div>' + rows + '</div>';
-    }).join("");
-    Array.prototype.forEach.call(document.querySelectorAll("[data-taller-boat]"), function (btn) {
-      btn.addEventListener("click", function () {
-        tallerBoatIdx = parseInt(btn.dataset.tallerBoat, 10);
-        beep(520 + tallerBoatIdx * 55, 0.07);
-        renderTaller();
-      });
-    });
-    Array.prototype.forEach.call(document.querySelectorAll(".up-buy"), function (btn) {
+    var cols = document.getElementById("tallerCols");
+    var scroll = cols.scrollTop;
+    cols.innerHTML = '<div class="taller-grid">' +
+      boatDisplayOrder().map(function (idx) { return tallerCardHtml(idx); }).join("") +
+      '</div>' + tallerLegendHtml();
+    cols.scrollTop = scroll;
+    Array.prototype.forEach.call(cols.querySelectorAll(".tup"), function (btn) {
       btn.addEventListener("click", function () {
         var idx = parseInt(btn.dataset.boat, 10);
         var up = profile.upgrades[idx], key = btn.dataset.up;
@@ -8124,6 +8757,15 @@
       else if (k === "PageUp" && hallWrap) { e.preventDefault(); hallWrap.scrollTop -= hallWrap.clientHeight * 0.8; }
       return;
     }
+    if (state === "fleet") {
+      var fleetWrap = document.querySelector("#fleet .hall-wrap");
+      if (k === "Escape" || k === "Enter") closeFleet();
+      else if ((k === "ArrowDown" || k === "s" || k === "S") && fleetWrap) fleetWrap.scrollTop += 160;
+      else if ((k === "ArrowUp" || k === "w" || k === "W") && fleetWrap) fleetWrap.scrollTop -= 160;
+      else if (k === "PageDown" && fleetWrap) { e.preventDefault(); fleetWrap.scrollTop += fleetWrap.clientHeight * 0.8; }
+      else if (k === "PageUp" && fleetWrap) { e.preventDefault(); fleetWrap.scrollTop -= fleetWrap.clientHeight * 0.8; }
+      return;
+    }
     if (state === "taller") {
       if (k === "Enter" || k === " " || k === "Escape") closeTaller();
       return;
@@ -8557,6 +9199,15 @@
       else if (action === "a" || action === "b") closeHall();
       return;
     }
+    if (state === "fleet") {
+      if (player !== 1) return;
+      var fleetSc = document.querySelector("#fleet .hall-wrap") ||
+        document.getElementById("fleet");
+      if (action === "down") fleetSc.scrollTop += 160;
+      else if (action === "up") fleetSc.scrollTop -= 160;
+      else if (action === "a" || action === "b") closeFleet();
+      return;
+    }
     if (state === "playing" || state === "countdown") {
       if (action === "start" || action === "b") togglePause();
       return;
@@ -8641,7 +9292,7 @@
   function frame(now) {
     var dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    if (state === "splash" || state === "menu" || state === "mode" || state === "taller" || state === "instructions" || state === "hall" || state === "ended" || state === "podium") tGlobal += dt; // mar vivo tras los menús
+    if (state === "splash" || state === "menu" || state === "mode" || state === "taller" || state === "instructions" || state === "hall" || state === "fleet" || state === "ended" || state === "podium") tGlobal += dt; // mar vivo tras los menús
     pollGamepads(now);
     update(dt);
     updateCompass();
@@ -8669,6 +9320,7 @@
     get pickFor() { return pickFor; },
     openInstructions: openInstructions, closeInstructions: closeInstructions,
     openHall: openHall, closeHall: closeHall, renderHall: renderHall,
+    openFleet: openFleet, closeFleet: closeFleet, renderFleet: renderFleet,
     damageHull: damageHull, rankingOrder: rankingOrder, update: update,
     simulateRemainingRace: simulateRemainingRace,
     resolveBoatCollisions: resolveBoatCollisions, driftWreck: driftWreck,
